@@ -8,14 +8,14 @@ public sealed class SkippedStateCase : Ch07Case
     public override string Slug => "skipped-state";
     public override string Title => "Salto di stato";
     public override string Summary =>
-        "Entri come l'operatore Mario Bianchi. L'interfaccia propone solo i passaggi di stato ammessi, ma una pagina rimasta aperta propone quelli di prima: con due schede spedisci un ordine già annullato.";
+        "Entri come l'operatore Mark Bishop. L'interfaccia propone solo i passaggi di stato ammessi, ma una pagina rimasta aperta propone quelli di prima: con due schede spedisci un ordine già annullato.";
     public override string BookReference => "capitolo 7, caso 7.3";
-    public override CodeLocation VulnerableCode => new("Ch07.BusinessLogic/Vulnerable/OrderService.cs", "stato-ordine-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch07.BusinessLogic/Secure/OrderService.cs", "stato-ordine-corretto");
+    public override CodeLocation VulnerableCode => new("Ch07.BusinessLogic/Vulnerable/OrderService.cs", "order-status-vulnerable");
+    public override CodeLocation SecureCode => new("Ch07.BusinessLogic/Secure/OrderService.cs", "order-status-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Mario Bianchi (Operatore). Apri «Ordini» e poi l'ordine ORD-2026-0106 di Ferramenta Nord: è in bozza.",
+        "Dopo l'accesso sei nel gestionale come Mark Bishop (Operatore). Apri «Ordini» e poi l'ordine ORD-2026-0106 di Northside Hardware: è in bozza.",
         "Premi «Approva». L'ordine diventa «Approvato» e i pulsanti diventano «Spedisci» e «Annulla l'ordine».",
         "Apri lo stesso ordine in una seconda scheda: tasto destro sulla scheda del browser › «Duplica». Immagina che sia la scrivania di un collega.",
         "Nella seconda scheda premi «Annulla l'ordine»: l'ordine è «Annullato» e i pulsanti spariscono, perché un ordine annullato non va più avanti.",
@@ -23,7 +23,7 @@ public sealed class SkippedStateCase : Ch07Case
     ];
 
     public override ManualTrial Trial => new(
-        Username: "mario",
+        Username: "mark",
         StartPath: "/orders",
         Vulnerable: new TrialInstructions(
             Steps,

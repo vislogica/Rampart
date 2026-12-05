@@ -2,7 +2,7 @@ namespace Rampart.Web.Chapters.Ch14;
 
 // Dati comuni ai due casi del capitolo 14.
 
-#region libro: campo-sensibile
+#region book: sensitive-field
 // Un'etichetta da mettere sui campi che non devono mai finire nel registro.
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class SensitiveAttribute : Attribute

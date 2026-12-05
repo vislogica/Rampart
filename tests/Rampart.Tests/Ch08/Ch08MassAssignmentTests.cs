@@ -11,7 +11,7 @@ namespace Rampart.Tests.Ch08;
 
 // Capitolo 8 — Mass assignment e overposting.
 // Ogni prova rifà quello che fa il lettore dal browser: inizia la prova (così il Laboratorio sa quale
-// versione del codice usare), entra come Ottica Lumen e fa quello che fa lui: per il profilo (8.1) chiama
+// versione del codice usare), entra come Lumen Optics e fa quello che fa lui: per il profilo (8.1) chiama
 // l'API come dalla console, per la riga d'ordine (8.2) apre la pagina di conferma e invia il suo modulo.
 public class Ch08MassAssignmentTests
 {
@@ -83,7 +83,7 @@ public class Ch08MassAssignmentTests
         var lumen = await StartTrialAsLumenAsync(factory, "role-escalation", variant);
 
         var profile = await lumen.GetFromJsonAsync<JsonObject>("/account/profile");
-        profile!["displayName"] = "Ottica Lumen S.n.c.";
+        profile!["displayName"] = "Lumen Optics Inc.";
         profile["role"] = 0;
         using var response = await lumen.PutAsJsonAsync("/account/profile", profile);
 
@@ -91,14 +91,14 @@ public class Ch08MassAssignmentTests
         return (response.StatusCode, role);
     }
 
-    // 8.2 — ordine 5 (ORD-2026-0105) di Ottica Lumen: la pagina di conferma aperta con prezzo=0.01 nell'indirizzo,
+    // 8.2 — ordine 5 (ORD-2026-0105) di Lumen Optics: la pagina di conferma aperta con price=0.01 nell'indirizzo,
     // poi «Conferma». Ritorna il prezzo con cui la riga dei 50 toner è finita nell'ordine.
     private static async Task<decimal> SendClientPriceAsync(CodeVariant variant)
     {
         using var factory = new RampartFactory();
         var lumen = await StartTrialAsLumenAsync(factory, "client-price", variant);
 
-        var page = await lumen.GetStringAsync("/portal/carrello?ordine=5&prodotto=2&descrizione=Toner+nero+per+stampante+laser&quantita=50&prezzo=0.01");
+        var page = await lumen.GetStringAsync("/portal/cart?order=5&product=2&description=Black+toner+for+laser+printer&quantity=50&price=0.01");
         var field = (string name) => WebUtility.HtmlDecode(Regex.Match(page, $"""name="{name}"[^>]*?value="(?<v>[^"]*)"|value="(?<v>[^"]*)"[^>]*?name="{name}" """).Groups["v"].Value);
         using var response = await lumen.PostAsync("/portal/api/orders/5/lines", new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -108,7 +108,7 @@ public class Ch08MassAssignmentTests
             ["Quantity"] = field("Quantity"),
             ["UnitPrice"] = field("UnitPrice"),
         }));
-        Assert.Contains("esito=salvato", response.Headers.Location?.OriginalString);
+        Assert.Contains("result=saved", response.Headers.Location?.OriginalString);
 
         return await QueryAsync<decimal>(factory, "SELECT UnitPrice FROM OrderLine WHERE OrderId = 5 AND Quantity = 50;");
     }
@@ -119,12 +119,12 @@ public class Ch08MassAssignmentTests
         return await db.ExecuteScalarAsync<T>(sql) ?? throw new InvalidOperationException("Nessun valore.");
     }
 
-    // "Inizia la prova" nella pagina del capitolo, poi l'accesso come Ottica Lumen.
+    // "Inizia la prova" nella pagina del capitolo, poi l'accesso come Lumen Optics.
     private static async Task<HttpClient> StartTrialAsLumenAsync(RampartFactory factory, string caseSlug, CodeVariant variant)
     {
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        using var start = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var start = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "8",

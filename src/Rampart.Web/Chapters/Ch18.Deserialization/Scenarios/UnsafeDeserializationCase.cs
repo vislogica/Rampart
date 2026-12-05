@@ -12,13 +12,13 @@ public sealed class UnsafeDeserializationCase : Ch18Case
     public override string Summary =>
         "Anna importa un ordine da un file JSON che, con il campo $type, chiede di costruire una classe scelta da chi l'ha scritto: la versione vulnerabile la costruisce, la corretta legge sempre un ordine.";
     public override string BookReference => "capitolo 18, caso 18.2";
-    public override CodeLocation VulnerableCode => new("Ch18.Deserialization/Vulnerable/UnsafeDeserialization.cs", "deserializzazione-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch18.Deserialization/Secure/SafeDeserialization.cs", "deserializzazione-corretta");
+    public override CodeLocation VulnerableCode => new("Ch18.Deserialization/Vulnerable/UnsafeDeserialization.cs", "deserialization-vulnerable");
+    public override CodeLocation SecureCode => new("Ch18.Deserialization/Secure/SafeDeserialization.cs", "deserialization-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Anna Rossi, nella pagina «Ordini». In fondo c'è il riquadro «Importa un ordine da file».",
-        "Scarica il file di prova: nella barra degli indirizzi, dopo il nome del sito, scrivi `/lab/file/ordine.json` e premi Invio. Il browser salva `ordine.json`.",
+        "Dopo l'accesso sei nel gestionale come Anna Reed, nella pagina «Ordini». In fondo c'è il riquadro «Importa un ordine da file».",
+        "Scarica il file di prova: nella barra degli indirizzi, dopo il nome del sito, scrivi `/lab/file/order.json` e premi Invio. Il browser salva `ordine.json`.",
         "Aprilo con il Blocco note. Al posto dei campi di un ordine c'è solo `$type`, con il nome di una classe di Rampart: `DangerousType`.",
         "Torna a «Ordini», scegli `ordine.json` nel riquadro dell'importazione e premi «Importa».",
         "Leggi il riquadro. Poi apri con Esplora file la cartella indicata in «File lasciato sul server» e apri `creato-da-dangeroustype.txt` con il Blocco note.",

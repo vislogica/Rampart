@@ -20,12 +20,12 @@ public sealed class DangerousType
         // Metti qui un breakpoint: con la versione vulnerabile il debugger si ferma, perché è
         // il JSON dell'attaccante a far costruire questa classe.
 
-        // PASSO 1: il codice scopre dove sta girando: computer, utente e cartella del programma.
+        // STEP 1: il codice scopre dove sta girando: computer, utente e cartella del programma.
         string computer = Environment.MachineName;
         string user = Environment.UserName;
         string folder = AppContext.BaseDirectory;
 
-        // PASSO 2: lascia un file sul disco del server, accanto al database.
+        // STEP 2: lascia un file sul disco del server, accanto al database.
         string evidencePath = Path.Combine(EvidenceFolder, EvidenceFileName);
         string evidence =
             "File creato dal costruttore di DangerousType (Laboratorio di Rampart, caso 18.2).\n" +

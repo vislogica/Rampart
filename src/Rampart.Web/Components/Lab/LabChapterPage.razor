@@ -134,7 +134,7 @@ else
 
                                 <TrialInstructionsView Instructions="instructions" />
 
-                                <form method="post" action="/lab/prova/inizia" class="mt-4">
+                                <form method="post" action="/lab/trial/start" class="mt-4">
                                     <AntiforgeryToken />
                                     <input type="hidden" name="Chapter" value="@labCase.Chapter" />
                                     <input type="hidden" name="CaseSlug" value="@labCase.Slug" />
@@ -157,9 +157,9 @@ else
 @code {
     [Parameter] public string ChapterSlug { get; set; } = "";
 
-    // Arrivano da "Ho fatto la prova" nella fascia della prova in corso (vedi /lab/prova/fine).
-    [SupplyParameterFromQuery(Name = "provato")] public string? DoneCase { get; set; }
-    [SupplyParameterFromQuery(Name = "versione")] public string? DoneVariant { get; set; }
+    // Arrivano da "Ho fatto la prova" nella fascia della prova in corso (vedi /lab/trial/end).
+    [SupplyParameterFromQuery(Name = "tried")] public string? DoneCase { get; set; }
+    [SupplyParameterFromQuery(Name = "version")] public string? DoneVariant { get; set; }
 
     private ChapterCatalog.ChapterInfo? _chapter;
     private List<BreadcrumbItem> _breadcrumbs = [];

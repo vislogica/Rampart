@@ -19,7 +19,7 @@ else
             <PropertyColumn Property="x => x.ContentType" Title="Tipo" />
             <PropertyColumn Property="x => x.Size" Title="Dimensione (byte)" />
             <TemplateColumn Title="Caricato il">
-                <CellTemplate>@context.Item.UploadedAt.ToString("dd/MM/yyyy HH:mm")</CellTemplate>
+                <CellTemplate>@context.Item.UploadedAt.ToString("MM/dd/yyyy h:mm tt")</CellTemplate>
             </TemplateColumn>
         </Columns>
     </MudDataGrid>
@@ -71,14 +71,14 @@ else
 @code {
     // Esito del controllo dell'immagine (caso 10.1).
     [SupplyParameterFromQuery(Name = "byte")] public string? ImageBytes { get; set; }
-    [SupplyParameterFromQuery(Name = "larghezza")] public string? ImageWidth { get; set; }
-    [SupplyParameterFromQuery(Name = "altezza")] public string? ImageHeight { get; set; }
+    [SupplyParameterFromQuery(Name = "width")] public string? ImageWidth { get; set; }
+    [SupplyParameterFromQuery(Name = "height")] public string? ImageHeight { get; set; }
     [SupplyParameterFromQuery(Name = "mb")] public string? ImageMb { get; set; }
-    [SupplyParameterFromQuery(Name = "controllo")] public string? ImageCheck { get; set; }
+    [SupplyParameterFromQuery(Name = "check")] public string? ImageCheck { get; set; }
 
     // Esito del controllo del testo (caso 10.2).
-    [SupplyParameterFromQuery(Name = "caratteri")] public string? TextLength { get; set; }
-    [SupplyParameterFromQuery(Name = "esito")] public string? TextOutcome { get; set; }
+    [SupplyParameterFromQuery(Name = "chars")] public string? TextLength { get; set; }
+    [SupplyParameterFromQuery(Name = "result")] public string? TextOutcome { get; set; }
 
     // Tempo impiegato dal server, per tutti e due i controlli.
     [SupplyParameterFromQuery(Name = "ms")] public string? Milliseconds { get; set; }

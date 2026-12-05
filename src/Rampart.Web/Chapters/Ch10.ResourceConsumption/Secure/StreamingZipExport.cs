@@ -13,19 +13,19 @@ public static class StreamingZipExport
 
     public sealed record ExportEntry(string Name, string Content);
 
-    #region libro: esportazione-corretta
+    #region book: export-secure
     // Scrive lo ZIP direttamente su 'output' mentre legge gli elementi: in memoria sta sempre
     // un solo elemento alla volta, non l'intero archivio.
     public static async Task WriteAsync(Stream output, IAsyncEnumerable<ExportEntry> entries, CancellationToken ct)
     {
-        // PASSO 1: l'archivio ZIP scrive direttamente sul flusso di uscita, non in memoria.
+        // STEP 1: l'archivio ZIP scrive direttamente sul flusso di uscita, non in memoria.
         using ZipArchive archive = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
         int count = 0;
 
-        // PASSO 2: si leggono gli elementi uno alla volta, man mano che arrivano.
+        // STEP 2: si leggono gli elementi uno alla volta, man mano che arrivano.
         await foreach (ExportEntry item in entries.WithCancellation(ct))
         {
-            // PASSO 3: oltre il numero massimo di elementi ci si ferma.
+            // STEP 3: oltre il numero massimo di elementi ci si ferma.
             count = count + 1;
             bool tooManyEntries = count > MaxEntries;
             if (tooManyEntries)
@@ -33,7 +33,7 @@ public static class StreamingZipExport
                 throw new InvalidOperationException($"Esportazione troppo grande: oltre {MaxEntries} elementi.");
             }
 
-            // PASSO 4: si scrive l'elemento nello ZIP; va subito sul flusso di uscita e la memoria
+            // STEP 4: si scrive l'elemento nello ZIP; va subito sul flusso di uscita e la memoria
             // si libera prima di passare al successivo.
             ZipArchiveEntry entry = archive.CreateEntry(item.Name, CompressionLevel.Optimal);
             await using Stream entryStream = entry.Open();

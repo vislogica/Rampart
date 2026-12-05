@@ -1,4 +1,4 @@
-@page "/portal/carrello"
+@page "/portal/cart"
 @attribute [Authorize(Policy = Policies.Customer)]
 @using System.Globalization
 
@@ -27,23 +27,23 @@
         <input type="hidden" name="Quantity" value="@Quantity" />
         <input type="hidden" name="UnitPrice" value="@_price.ToString(CultureInfo.InvariantCulture)" />
         <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">Conferma</MudButton>
-        <MudButton Href="/portal/catalogo" Variant="Variant.Text">Torna al catalogo</MudButton>
+        <MudButton Href="/portal/catalog" Variant="Variant.Text">Torna al catalogo</MudButton>
     </form>
 </MudPaper>
 
 @code {
-    [SupplyParameterFromQuery(Name = "ordine")] public int OrderId { get; set; }
-    [SupplyParameterFromQuery(Name = "prodotto")] public int ProductId { get; set; }
-    [SupplyParameterFromQuery(Name = "descrizione")] public string? Description { get; set; }
-    [SupplyParameterFromQuery(Name = "quantita")] public int Quantity { get; set; }
-    [SupplyParameterFromQuery(Name = "prezzo")] public string? Price { get; set; }
+    [SupplyParameterFromQuery(Name = "order")] public int OrderId { get; set; }
+    [SupplyParameterFromQuery(Name = "product")] public int ProductId { get; set; }
+    [SupplyParameterFromQuery(Name = "description")] public string? Description { get; set; }
+    [SupplyParameterFromQuery(Name = "quantity")] public int Quantity { get; set; }
+    [SupplyParameterFromQuery(Name = "price")] public string? Price { get; set; }
 
     private decimal _price;
     private List<BreadcrumbItem> _breadcrumbs = [];
 
     protected override void OnParametersSet()
     {
-        _breadcrumbs = [new("Catalogo", "/portal/catalogo"), new("Conferma", null, disabled: true)];
+        _breadcrumbs = [new("Catalogo", "/portal/catalog"), new("Conferma", null, disabled: true)];
         // Il prezzo si legge con il punto decimale (64.00), come lo scrive il catalogo.
         decimal.TryParse(Price, NumberStyles.Number, CultureInfo.InvariantCulture, out _price);
     }

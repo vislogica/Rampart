@@ -1,6 +1,6 @@
 namespace Rampart.Web.Domain;
 
-// Il dominio di Carta & Co., distributore immaginario di forniture per ufficio.
+// Il dominio di Paper & Co., distributore immaginario di forniture per ufficio.
 // Sono classi semplici: Dapper le riempie leggendo le colonne con lo stesso nome.
 
 public enum UserRole { Admin = 0, Operator = 1, Customer = 2 }
@@ -25,10 +25,10 @@ public sealed class Customer
 {
     public int Id { get; init; }
     public string Name { get; init; } = "";
-    public string VatNumber { get; init; } = "";
+    public string TaxId { get; init; } = "";
     public string Email { get; init; } = "";
     public string Address { get; init; } = "";
-    public string Iban { get; init; } = "";
+    public string BankAccount { get; init; } = "";
     public decimal CreditLimit { get; init; }
 }
 
@@ -99,7 +99,7 @@ public sealed class Coupon
 public sealed class CompanySettings
 {
     public string CompanyName { get; init; } = "";
-    public string PaymentIban { get; init; } = "";
+    public string PaymentAccount { get; init; } = "";
 }
 
 public sealed class StoredDocument

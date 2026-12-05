@@ -33,13 +33,13 @@ else
         <MudSimpleTable Dense="true" Elevation="0">
             <tbody>
                 <tr><td style="width:160px"><b>Cliente</b></td><td>@_order.CustomerName</td></tr>
-                <tr><td><b>Data</b></td><td>@_order.OrderDate.ToString("dd/MM/yyyy")</td></tr>
+                <tr><td><b>Data</b></td><td>@_order.OrderDate.ToString("MM/dd/yyyy")</td></tr>
                 <tr><td><b>Note</b></td><td>@(_order.Notes ?? "—")</td></tr>
             </tbody>
         </MudSimpleTable>
     </MudPaper>
 
-    @* Finché l'ordine è in bozza, il cliente può scrivere una nota per Carta & Co. Nel caso 2.2
+    @* Finché l'ordine è in bozza, il cliente può scrivere una nota per Paper & Co. Nel caso 2.2
        del Laboratorio la nota contiene un comando per il browser di chi la legge. *@
     @if (_order.Status == OrderStatus.Draft)
     {
@@ -51,9 +51,9 @@ else
         {
             <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3">La nota non è stata salvata: l'ordine non è tuo o non è più in bozza.</MudAlert>
         }
-        <form method="post" action="@($"/portal/orders/{_order.Id}/nota")" class="mb-4" style="max-width:640px">
+        <form method="post" action="@($"/portal/orders/{_order.Id}/note")" class="mb-4" style="max-width:640px">
             <AntiforgeryToken />
-            <label for="notes" class="mud-typography-body2">Nota per Carta &amp; Co.</label>
+            <label for="notes" class="mud-typography-body2">Nota per Paper &amp; Co.</label>
             <textarea class="rampart-input" id="notes" name="Notes" rows="3">@_order.Notes</textarea>
             <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="mt-2">Salva la nota</MudButton>
         </form>
@@ -65,7 +65,7 @@ else
     @if (_order.Status == OrderStatus.Draft)
     {
         <ActionOutcome Outcome="@LineOutcome" Error="@LineError" SuccessText="Articolo aggiunto all'ordine." />
-        <form method="post" action="@($"/portal/orders/{_order.Id}/righe")" class="d-flex align-end mb-4" style="gap:12px;max-width:720px">
+        <form method="post" action="@($"/portal/orders/{_order.Id}/lines")" class="d-flex align-end mb-4" style="gap:12px;max-width:720px">
             <AntiforgeryToken />
             <div style="flex:1">
                 <label for="product" class="mud-typography-body2">Articolo</label>
@@ -93,11 +93,11 @@ else
         {
             <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@CouponError</MudAlert>
         }
-        <form method="post" action="@($"/portal/orders/{_order.Id}/buono")" class="d-flex align-end mb-4" style="gap:12px;max-width:520px">
+        <form method="post" action="@($"/portal/orders/{_order.Id}/coupon")" class="d-flex align-end mb-4" style="gap:12px;max-width:520px">
             <AntiforgeryToken />
             <div style="flex:1">
                 <label for="coupon" class="mud-typography-body2">Buono sconto</label>
-                <input class="rampart-input" id="coupon" name="Code" placeholder="per esempio BENVENUTO10" />
+                <input class="rampart-input" id="coupon" name="Code" placeholder="per esempio WELCOME10" />
             </div>
             <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary">Applica il buono</MudButton>
         </form>
@@ -130,14 +130,14 @@ else
     [Parameter] public int OrderId { get; set; }
 
     // Esito del salvataggio della nota, dopo il form: "salvata" o "rifiutata".
-    [SupplyParameterFromQuery(Name = "nota")] public string? NoteResult { get; set; }
+    [SupplyParameterFromQuery(Name = "note")] public string? NoteResult { get; set; }
 
     // Esito del modulo «Aggiungi all'ordine».
-    [SupplyParameterFromQuery(Name = "esito")] public string? LineOutcome { get; set; }
-    [SupplyParameterFromQuery(Name = "errore")] public string? LineError { get; set; }
+    [SupplyParameterFromQuery(Name = "result")] public string? LineOutcome { get; set; }
+    [SupplyParameterFromQuery(Name = "error")] public string? LineError { get; set; }
     // Il buono appena applicato (caso 16.1).
-    [SupplyParameterFromQuery(Name = "buono")] public string? Coupon { get; set; }
-    [SupplyParameterFromQuery(Name = "errore-buono")] public string? CouponError { get; set; }
+    [SupplyParameterFromQuery(Name = "coupon")] public string? Coupon { get; set; }
+    [SupplyParameterFromQuery(Name = "coupon-error")] public string? CouponError { get; set; }
 
     [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
     [CascadingParameter] private LabTrialState Trial { get; set; } = default!;

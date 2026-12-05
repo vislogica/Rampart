@@ -20,20 +20,20 @@ public static class PortalEndpoints
         // dall'utente collegato: si cambia solo la nota dei propri ordini.
         // [FromForm] fa scattare la verifica automatica del token antiforgery.
         // La nota si salva così com'è: è testo non fidato, chi la mostra deve codificarla (capitolo 2).
-        app.MapPost("/portal/orders/{orderId:int}/nota", async (int orderId, [FromForm] NoteForm form,
+        app.MapPost("/portal/orders/{orderId:int}/note", async (int orderId, [FromForm] NoteForm form,
             HttpContext http, RampartQueries queries) =>
         {
             var customerId = http.User.GetCustomerId();
             if (customerId is null) return Results.Forbid();
 
             var saved = await queries.UpdateDraftOrderNoteAsync(orderId, customerId.Value, form.Notes);
-            return Results.LocalRedirect($"/portal/orders/{orderId}?nota={(saved ? "salvata" : "rifiutata")}");
+            return Results.LocalRedirect($"/portal/orders/{orderId}?note={(saved ? "salvata" : "rifiutata")}");
         }).RequireAuthorization(Policies.Customer);
 
         // Il riepilogo del cliente collegato (fido e fatture), in JSON. Lo legge il sito pubblico di
-        // Carta & Co., www.cartaeco.example, per mostrarlo nella pagina «Il mio conto»: per questo il
+        // Paper & Co., www.paperco.example, per mostrarlo nella pagina «Il mio conto»: per questo il
         // servizio deve dire al browser quali altri siti possono leggerlo (CORS, capitolo 4, caso 4.2).
-        app.MapGet("/portal/api/situazione", async (HttpContext http, RampartQueries queries) =>
+        app.MapGet("/portal/api/status", async (HttpContext http, RampartQueries queries) =>
         {
             var customerId = http.User.GetCustomerId();
             if (customerId is null) return Results.Forbid();
@@ -51,7 +51,7 @@ public static class PortalEndpoints
             return Results.Ok(new
             {
                 cliente = customer!.Name,
-                partitaIva = customer.VatNumber,
+                partitaIva = customer.TaxId,
                 fido = customer.CreditLimit,
                 fatture = invoices.Select(i => new
                 {

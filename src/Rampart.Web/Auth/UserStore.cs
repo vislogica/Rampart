@@ -36,7 +36,7 @@ public static class RampartClaims
 
 public static class Policies
 {
-    public const string Staff = "Staff";        // amministratori e operatori di Carta & Co.
+    public const string Staff = "Staff";        // amministratori e operatori di Paper & Co.
     public const string Customer = "Customer";  // utenti del portale clienti
 }
 

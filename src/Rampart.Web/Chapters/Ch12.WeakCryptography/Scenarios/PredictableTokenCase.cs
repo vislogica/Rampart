@@ -12,13 +12,13 @@ public sealed class PredictableTokenCase : Ch12Case
     public override string Summary =>
         "Mandi il codice di reset della password a tre utenti con un clic e confronti le email nella posta finta: con System.Random (versione vulnerabile) il seme è l'ora al secondo, quindi i tre codici sono identici e chi conosce l'ora li rifà.";
     public override string BookReference => "capitolo 12, caso 12.2";
-    public override CodeLocation VulnerableCode => new("Ch12.WeakCryptography/Vulnerable/WeakToken.cs", "token-debole-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch12.WeakCryptography/Secure/ResetToken.cs", "token-corretto");
+    public override CodeLocation VulnerableCode => new("Ch12.WeakCryptography/Vulnerable/WeakToken.cs", "weak-token-vulnerable");
+    public override CodeLocation SecureCode => new("Ch12.WeakCryptography/Secure/ResetToken.cs", "token-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Anna Rossi (Amministratrice), nella pagina «Utenti».",
-        "Spunta tre utenti, per esempio `mario`, `lumen` e `verdi`, e premi «Invia il codice di reset agli utenti selezionati». È quello che fa un amministratore quando chiede a tutti di cambiare la password.",
+        "Dopo l'accesso sei nel gestionale come Anna Reed (Amministratrice), nella pagina «Utenti».",
+        "Spunta tre utenti, per esempio `mark`, `lumen` e `greenfield`, e premi «Invia il codice di reset agli utenti selezionati». È quello che fa un amministratore quando chiede a tutti di cambiare la password.",
         "Apri «Posta finta» nel menu: ci sono tre email, una per utente. Apri le email e confronta i tre codici.",
     ];
 

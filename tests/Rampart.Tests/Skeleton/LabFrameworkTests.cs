@@ -24,7 +24,7 @@ public class LabFrameworkTests
         public async Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
         {
             // Il caso usa il client HTTP del Laboratorio, entrando come operatore.
-            var client = await context.Clients.CreateAsync("mario", ct);
+            var client = await context.Clients.CreateAsync("mark", ct);
             var response = await client.GetAsync("/lab", ct);
             run.Log($"Pagina del Laboratorio: {(int)response.StatusCode}");
             if (variant == CodeVariant.Vulnerable) run.Succeeded("finto successo");
@@ -57,7 +57,7 @@ public class LabFrameworkTests
     public async Task Case_page_is_reachable()
     {
         using var factory = CreateFactory();
-        var client = await factory.CreateClientAsAsync("mario");
+        var client = await factory.CreateClientAsAsync("mark");
 
         var response = await client.GetAsync("/lab/ch01/fake");
         var html = await response.Content.ReadAsStringAsync();
@@ -85,7 +85,7 @@ public class LabFrameworkTests
         await client.PostAsync("/auth/login", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
-            ["Username"] = "mario\nAccesso riuscito per l'utente anna.",
+            ["Username"] = "mark\nAccesso riuscito per l'utente anna.",
             ["Password"] = "x",
         }));
 

@@ -13,8 +13,8 @@ public sealed class UploadPathTraversalCase : Ch09Case
     public override string Summary =>
         "Dal dettaglio di un ordine alleghi un file e nel campo «Nome del documento» scrivi un nome che risale di cartella: nella versione vulnerabile il file finisce fuori dalla cartella dei documenti.";
     public override string BookReference => "capitolo 9, caso 9.1";
-    public override CodeLocation VulnerableCode => new("Ch09.FileHandling/Vulnerable/UnsafeDocumentIO.cs", "salva-file-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch09.FileHandling/Secure/DocumentApi.cs", "salva-file-corretto");
+    public override CodeLocation VulnerableCode => new("Ch09.FileHandling/Vulnerable/UnsafeDocumentIO.cs", "save-file-vulnerable");
+    public override CodeLocation SecureCode => new("Ch09.FileHandling/Secure/DocumentApi.cs", "save-file-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
@@ -24,7 +24,7 @@ public sealed class UploadPathTraversalCase : Ch09Case
     ];
 
     public override ManualTrial Trial => new(
-        Username: "mario",
+        Username: "mark",
         StartPath: "/orders/5",
         Vulnerable: new TrialInstructions(
             Steps,

@@ -32,26 +32,26 @@ public sealed class LabProgressStore(ProtectedLocalStorage storage)
 
     public static bool IsComplete(HashSet<string> done, ILabCase labCase)
     {
-        // PASSO 1: la versione corretta va sempre provata.
+        // STEP 1: la versione corretta va sempre provata.
         bool secureTried = done.Contains(LabRegistry.ProgressKey(labCase, CodeVariant.Secure));
         if (!secureTried)
         {
             return false;
         }
 
-        // PASSO 2: capitolo di processo (nessun attacco da lanciare): basta aver segnato il controllo.
+        // STEP 2: capitolo di processo (nessun attacco da lanciare): basta aver segnato il controllo.
         if (labCase.IsProcess)
         {
             return true;
         }
 
-        // PASSO 3: se il caso non ha la versione vulnerabile, basta la prova sulla versione corretta.
+        // STEP 3: se il caso non ha la versione vulnerabile, basta la prova sulla versione corretta.
         if (!labCase.VulnerableAvailable)
         {
             return true;
         }
 
-        // PASSO 4: altrimenti serve anche la prova sulla versione vulnerabile.
+        // STEP 4: altrimenti serve anche la prova sulla versione vulnerabile.
         bool vulnerableTried = done.Contains(LabRegistry.ProgressKey(labCase, CodeVariant.Vulnerable));
         return vulnerableTried;
     }

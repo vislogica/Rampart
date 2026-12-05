@@ -13,8 +13,8 @@ public sealed class DownloadPathTraversalCase : Ch09Case
     public override string Summary =>
         "Dal dettaglio di un ordine apri un documento e cambi il nome nell'indirizzo con uno che risale di cartella: nella versione vulnerabile scarichi un file riservato fuori posto.";
     public override string BookReference => "capitolo 9, caso 9.2";
-    public override CodeLocation VulnerableCode => new("Ch09.FileHandling/Vulnerable/UnsafeDocumentIO.cs", "scarica-file-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch09.FileHandling/Secure/DocumentApi.cs", "scarica-file-corretto");
+    public override CodeLocation VulnerableCode => new("Ch09.FileHandling/Vulnerable/UnsafeDocumentIO.cs", "download-file-vulnerable");
+    public override CodeLocation SecureCode => new("Ch09.FileHandling/Secure/DocumentApi.cs", "download-file-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
@@ -24,7 +24,7 @@ public sealed class DownloadPathTraversalCase : Ch09Case
     ];
 
     public override ManualTrial Trial => new(
-        Username: "mario",
+        Username: "mark",
         StartPath: "/orders/5",
         Vulnerable: new TrialInstructions(
             Steps,

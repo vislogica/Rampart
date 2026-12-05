@@ -14,8 +14,8 @@ public sealed class SecretInCodeCase : Ch06Case
     public override string Summary =>
         "La chiave di firma è scritta nel codice: chi legge il repository la conosce e firma token validi. La versione corretta la legge dalla configurazione.";
     public override string BookReference => "capitolo 6, caso 6.1";
-    public override CodeLocation VulnerableCode => new("Ch06.Secrets/Vulnerable/SecretApi.cs", "segreto-nel-codice-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch06.Secrets/Secure/SecretApi.cs", "segreto-da-configurazione");
+    public override CodeLocation VulnerableCode => new("Ch06.Secrets/Vulnerable/SecretApi.cs", "secret-in-code-vulnerable");
+    public override CodeLocation SecureCode => new("Ch06.Secrets/Secure/SecretApi.cs", "secret-from-configuration");
 
     // Capitolo "di processo": non c'è un attacco da lanciare nell'applicazione. Si cercano i segreti
     // scritti nel codice con un comando e si imparano le abitudini per tenerli fuori (vedi i passi).
@@ -43,7 +43,7 @@ public sealed class SecretInCodeCase : Ch06Case
 
         // L'attaccante costruisce un token che lo dichiara amministratore, firmandolo con la chiave
         // trovata nel codice sorgente.
-        const string payload = "utente=lumen;ruolo=admin";
+        const string payload = "user=lumen;ruolo=admin";
         var signature = Ch06Shared.Sign(payload, KeyReadFromSource);
         run.Log($"L'attaccante legge la chiave di firma nel codice sorgente e firma un token: \"{payload}\".");
 

@@ -8,20 +8,20 @@ namespace Rampart.Web.Chapters.Ch06.Secrets;
 // sono le stesse per tutti.
 public static class DataProtectionConfig
 {
-    #region libro: chiavi-persistenti
+    #region book: persistent-keys
     // Senza questa configurazione le chiavi stanno solo in memoria: a ogni riavvio cambiano, e tutti
     // i cookie di sessione e i token antiforgery già emessi smettono di valere. Qui invece le chiavi
     // si salvano su disco (in produzione: un volume protetto o un gestore di chiavi del cloud).
     public static void Configure(IServiceCollection services, string keyFolder)
     {
-        // PASSO 1: si attiva Data Protection, che firma e cifra i cookie di sessione.
+        // STEP 1: si attiva Data Protection, che firma e cifra i cookie di sessione.
         IDataProtectionBuilder builder = services.AddDataProtection();
 
-        // PASSO 2: le chiavi si salvano in una cartella stabile: sopravvivono ai riavvii.
+        // STEP 2: le chiavi si salvano in una cartella stabile: sopravvivono ai riavvii.
         DirectoryInfo folder = new DirectoryInfo(keyFolder);
         builder.PersistKeysToFileSystem(folder);
 
-        // PASSO 3: stesso nome su tutti i server: così condividono le stesse chiavi.
+        // STEP 3: stesso nome su tutti i server: così condividono le stesse chiavi.
         builder.SetApplicationName("Rampart");
     }
     #endregion

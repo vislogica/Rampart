@@ -22,17 +22,17 @@ public static class Ch13Shared
     // l'operazione con un'eccezione.
     public static async Task IssueInvoiceAsync(DbConnectionFactory factory, IssueInvoiceRequest request)
     {
-        // PASSO 1: si apre la connessione al database.
+        // STEP 1: si apre la connessione al database.
         await using DbConnection connection = await factory.OpenAsync();
 
-        // PASSO 2: si emette la fattura (eccezione se anno e numero sono già usati).
+        // STEP 2: si emette la fattura (eccezione se anno e numero sono già usati).
         string sql =
             """
             UPDATE Invoice
                SET Year = @Year, Number = @Number, Status = 1, IssueDate = date('now'),
                    IssuedCustomerName    = (SELECT Name FROM Customer c WHERE c.Id = Invoice.CustomerId),
                    IssuedCustomerAddress = (SELECT Address FROM Customer c WHERE c.Id = Invoice.CustomerId),
-                   IssuedPaymentIban     = (SELECT PaymentIban FROM CompanySettings)
+                   IssuedPaymentAccount     = (SELECT PaymentAccount FROM CompanySettings)
              WHERE Id = @InvoiceId AND Status = 0;
             """;
         await connection.ExecuteAsync(sql, request);
@@ -48,7 +48,7 @@ public static class Ch13Shared
     {
         string key = Guid.NewGuid().ToString("N");
         PendingErrors[key] = text;
-        return Results.LocalRedirect($"/invoices/{invoiceId}/modifica?errore-emissione={key}");
+        return Results.LocalRedirect($"/invoices/{invoiceId}/edit?issue-error={key}");
     }
 
     // Il messaggio di errore da mostrare nella finestra, se la chiave è nota.
@@ -58,10 +58,10 @@ public static class Ch13Shared
     // Vero se l'ordine appartiene al cliente indicato.
     public static async Task<bool> IsOwnerAsync(DbConnectionFactory factory, int orderId, int customerId)
     {
-        // PASSO 1: si apre la connessione al database.
+        // STEP 1: si apre la connessione al database.
         await using DbConnection connection = await factory.OpenAsync();
 
-        // PASSO 2: si chiede se esiste un ordine con quel numero E di quel cliente.
+        // STEP 2: si chiede se esiste un ordine con quel numero E di quel cliente.
         string sql = "SELECT EXISTS(SELECT 1 FROM SalesOrder WHERE Id = @orderId AND CustomerId = @customerId);";
         object parameters = new { orderId, customerId };
         bool isOwner = await connection.ExecuteScalarAsync<bool>(sql, parameters);

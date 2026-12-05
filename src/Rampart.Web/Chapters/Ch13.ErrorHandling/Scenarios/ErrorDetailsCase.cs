@@ -12,13 +12,13 @@ public sealed class ErrorDetailsCase : Ch13Case
     public override string Summary =>
         "Emetti una fattura in bozza con un numero già usato: la versione vulnerabile mostra nella finestra di errore il messaggio del database, che svela nomi di tabelle, colonne e percorsi del server.";
     public override string BookReference => "capitolo 13, caso 13.1";
-    public override CodeLocation VulnerableCode => new("Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs", "errore-dettagli-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs", "errore-dettagli-corretto");
+    public override CodeLocation VulnerableCode => new("Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs", "error-details-vulnerable");
+    public override CodeLocation SecureCode => new("Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs", "error-details-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Anna Rossi (Amministratrice), nella pagina «Fatture». La fattura 2026/014 esiste già.",
-        "Clicca «Modifica» sulla bozza di Panificio Sole. In fondo alla pagina c'è il riquadro «Emetti la fattura», con il primo numero libero già scritto.",
+        "Dopo l'accesso sei nel gestionale come Anna Reed (Amministratrice), nella pagina «Fatture». La fattura 2026/014 esiste già.",
+        "Clicca «Modifica» sulla bozza di Sunrise Bakery. In fondo alla pagina c'è il riquadro «Emetti la fattura», con il primo numero libero già scritto.",
         "Scrivi 14 nel numero, cioè un numero già usato, e premi «Emetti».",
         "Sopra il modulo si apre una finestra di errore, con l'icona rossa: leggi il messaggio.",
     ];

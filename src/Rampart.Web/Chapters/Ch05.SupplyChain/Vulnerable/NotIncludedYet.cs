@@ -5,7 +5,7 @@ namespace Rampart.Web.Chapters.Ch05.Vulnerable;
 // L'interruttore "Vulnerabile" resta disabilitato; il testo del libro spiega il caso.
 public static class NotIncludedYet
 {
-    #region libro: componenti-vulnerabili-da-integrare
+    #region book: vulnerable-components-to-integrate
     // La "versione vulnerabile" di questo capitolo è semplicemente un pacchetto non aggiornato con
     // una vulnerabilità nota. Si scopre con: dotnet list package --vulnerable --include-transitive.
     #endregion

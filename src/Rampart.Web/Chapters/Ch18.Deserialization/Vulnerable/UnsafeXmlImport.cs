@@ -8,7 +8,7 @@ namespace Rampart.Web.Chapters.Ch18.Vulnerable;
 // un file o un indirizzo indicato dall'XML stesso.
 public static class UnsafeXmlImport
 {
-    #region libro: xml-vulnerabile
+    #region book: xml-vulnerable
     // Impostazioni permissive: la DTD viene elaborata e un resolver apre le risorse esterne.
     // ESEMPIO di attacco: un XML con <!ENTITY segreto SYSTEM "file:///.../appsettings.json"> e
     // <nome>&segreto;</nome> fa aprire al server quel file e lo rimanda dentro il nome del cliente.
@@ -20,17 +20,17 @@ public static class UnsafeXmlImport
 
     public static string? ReadCustomerName(string xml)
     {
-        // PASSO 1: si prepara la lettura del testo XML, con le impostazioni permissive.
+        // STEP 1: si prepara la lettura del testo XML, con le impostazioni permissive.
         using StringReader text = new StringReader(xml);
         using XmlReader reader = XmlReader.Create(text, UnsafeSettings);
 
-        // PASSO 2: si carica il documento. La DTD viene elaborata: se l'XML dichiara un'entità
+        // STEP 2: si carica il documento. La DTD viene elaborata: se l'XML dichiara un'entità
         // esterna (per esempio un file del server), il suo contenuto entra nel documento.
         XmlDocument document = new XmlDocument();
         document.XmlResolver = new XmlUrlResolver();
         document.Load(reader);
 
-        // PASSO 3: si legge il nome del cliente, che ora può contenere il file del server.
+        // STEP 3: si legge il nome del cliente, che ora può contenere il file del server.
         XmlNode? nameNode = document.SelectSingleNode("/cliente/nome");
         if (nameNode is null)
         {

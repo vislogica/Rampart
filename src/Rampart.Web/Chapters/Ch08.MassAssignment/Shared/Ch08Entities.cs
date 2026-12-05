@@ -5,7 +5,7 @@ namespace Rampart.Web.Chapters.Ch08.Entities;
 // Le entità di EF Core del capitolo 8: una classe per tabella, con proprietà che si
 // leggono e si scrivono. Sono le classi che EF Core salva nel database.
 
-#region libro: entita-utente
+#region book: user-entity
 public sealed class User
 {
     public int Id { get; set; }
@@ -19,7 +19,7 @@ public sealed class User
 }
 #endregion
 
-#region libro: entita-riga-ordine
+#region book: order-line-entity
 public sealed class OrderLine
 {
     public int Id { get; set; }

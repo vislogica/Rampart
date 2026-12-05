@@ -17,14 +17,14 @@
                        OnClick="() => _showSteps = !_showSteps">
                 @(_showSteps ? "Nascondi i passi" : "Mostra i passi")
             </MudButton>
-            <form method="post" action="/lab/prova/fine" class="rampart-menu-form">
+            <form method="post" action="/lab/trial/end" class="rampart-menu-form">
                 <AntiforgeryToken />
                 <input type="hidden" name="Done" value="true" />
                 <MudButton ButtonType="ButtonType.Submit" Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary">
                     Ho fatto la prova
                 </MudButton>
             </form>
-            <form method="post" action="/lab/prova/fine" class="rampart-menu-form">
+            <form method="post" action="/lab/trial/end" class="rampart-menu-form">
                 <AntiforgeryToken />
                 <input type="hidden" name="Done" value="false" />
                 <MudButton ButtonType="ButtonType.Submit" Size="Size.Small" Variant="Variant.Text" Color="Color.Inherit">

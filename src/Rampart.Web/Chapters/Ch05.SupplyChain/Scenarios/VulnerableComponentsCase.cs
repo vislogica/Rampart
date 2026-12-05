@@ -15,8 +15,8 @@ public sealed class VulnerableComponentsCase : LabCaseBase
     public override string Owasp => "OWASP A03:2025 Software Supply Chain Failures";
     public override string Iso27001 => "8.8, 5.21";
     public override string TestClass => "—";
-    public override CodeLocation VulnerableCode => new("Ch05.SupplyChain/Vulnerable/NotIncludedYet.cs", "componenti-vulnerabili-da-integrare");
-    public override CodeLocation SecureCode => new("Ch05.SupplyChain/Secure/DependencyHygiene.cs", "controllo-dipendenze");
+    public override CodeLocation VulnerableCode => new("Ch05.SupplyChain/Vulnerable/NotIncludedYet.cs", "vulnerable-components-to-integrate");
+    public override CodeLocation SecureCode => new("Ch05.SupplyChain/Secure/DependencyHygiene.cs", "dependency-check");
 
     public override bool VulnerableAvailable => false;
 

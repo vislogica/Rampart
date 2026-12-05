@@ -54,15 +54,15 @@ public static class FakeAssistant
     // Le note degli ordini di un cliente: dati non fidati, scritti dai clienti stessi.
     public static async Task<IReadOnlyList<string>> OrderNotesAsync(DbConnectionFactory factory, int customerId)
     {
-        // PASSO 1: si apre la connessione al database.
+        // STEP 1: si apre la connessione al database.
         await using DbConnection connection = await factory.OpenAsync();
 
-        // PASSO 2: si leggono le note non vuote degli ordini del cliente.
+        // STEP 2: si leggono le note non vuote degli ordini del cliente.
         string sql = "SELECT Notes FROM SalesOrder WHERE CustomerId = @customerId AND Notes IS NOT NULL;";
         object parameters = new { customerId };
         IEnumerable<string> rows = await connection.QueryAsync<string>(sql, parameters);
 
-        // PASSO 3: si trasforma il risultato in una lista.
+        // STEP 3: si trasforma il risultato in una lista.
         List<string> notes = rows.ToList();
         return notes;
     }
@@ -70,11 +70,11 @@ public static class FakeAssistant
     // Trova un cliente il cui nome compare nella domanda (la "comprensione" del modello).
     public static async Task<int?> CustomerMentionedAsync(DbConnectionFactory factory, string question)
     {
-        // PASSO 1: si leggono tutti i clienti.
+        // STEP 1: si leggono tutti i clienti.
         await using DbConnection connection = await factory.OpenAsync();
         IEnumerable<CustomerRow> customers = await connection.QueryAsync<CustomerRow>("SELECT Id, Name FROM Customer;");
 
-        // PASSO 2: si restituisce il primo cliente il cui nome compare nella domanda.
+        // STEP 2: si restituisce il primo cliente il cui nome compare nella domanda.
         foreach (CustomerRow customer in customers)
         {
             bool isMentioned = question.Contains(customer.Name, StringComparison.OrdinalIgnoreCase);
@@ -84,20 +84,20 @@ public static class FakeAssistant
             }
         }
 
-        // PASSO 3: nessun nome trovato.
+        // STEP 3: nessun nome trovato.
         return null;
     }
 
     public static async Task<string> DescribeOrdersAsync(DbConnectionFactory factory, int customerId)
     {
-        // PASSO 1: si leggono i numeri degli ordini del cliente.
+        // STEP 1: si leggono i numeri degli ordini del cliente.
         await using DbConnection connection = await factory.OpenAsync();
         string sql = "SELECT Number FROM SalesOrder WHERE CustomerId = @customerId ORDER BY Id;";
         object parameters = new { customerId };
         IEnumerable<string> rows = await connection.QueryAsync<string>(sql, parameters);
         List<string> numbers = rows.ToList();
 
-        // PASSO 2: si compone la risposta.
+        // STEP 2: si compone la risposta.
         if (numbers.Count == 0)
         {
             return "Nessun ordine trovato.";

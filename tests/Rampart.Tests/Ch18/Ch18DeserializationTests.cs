@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Rampart.Tests.Ch18;
 
 // Capitolo 18 — Deserializzazione insicura e XXE.
-// Ogni prova rifà quello che fa il lettore come Anna Rossi: inizia la prova, scarica il file di prova
+// Ogni prova rifà quello che fa il lettore come Anna Reed: inizia la prova, scarica il file di prova
 // del Laboratorio e lo carica con il modulo d'importazione della pagina.
 public class Ch18DeserializationTests
 {
@@ -21,9 +21,9 @@ public class Ch18DeserializationTests
         using var factory = new RampartFactory();
         var anna = await StartTrialAsAnnaAsync(factory, "xxe", CodeVariant.Vulnerable);
 
-        var location = await ImportAsync(anna, "/lab/file/cliente.xml", "/customers", "/import/xml", "application/xml");
+        var location = await ImportAsync(anna, "/lab/file/customer.xml", "/customers", "/import/xml", "application/xml");
 
-        Assert.Contains("importato=1", location);
+        Assert.Contains("imported=1", location);
         Assert.Equal(1L, await ScalarAsync(factory, "SELECT COUNT(*) FROM Customer WHERE Name LIKE '%SEGRETO-FINTO%';"));
     }
 
@@ -33,9 +33,9 @@ public class Ch18DeserializationTests
         using var factory = new RampartFactory();
         var anna = await StartTrialAsAnnaAsync(factory, "xxe", CodeVariant.Secure);
 
-        var location = await ImportAsync(anna, "/lab/file/cliente.xml", "/customers", "/import/xml", "application/xml");
+        var location = await ImportAsync(anna, "/lab/file/customer.xml", "/customers", "/import/xml", "application/xml");
 
-        Assert.Contains("errore-import=", location);
+        Assert.Contains("import-error=", location);
         Assert.Equal(0L, await ScalarAsync(factory, "SELECT COUNT(*) FROM Customer WHERE Name LIKE '%SEGRETO-FINTO%';"));
     }
 
@@ -46,7 +46,7 @@ public class Ch18DeserializationTests
         using var factory = new RampartFactory();
         var anna = await StartTrialAsAnnaAsync(factory, "unsafe-deserialization", CodeVariant.Vulnerable);
 
-        var location = await ImportAsync(anna, "/lab/file/ordine.json", "/orders", "/import/json", "application/json");
+        var location = await ImportAsync(anna, "/lab/file/order.json", "/orders", "/import/json", "application/json");
 
         Assert.EndsWith("DangerousType", QueryValue(location, "importato"));
         Assert.Equal(Environment.MachineName, QueryValue(location, "computer"));
@@ -59,9 +59,9 @@ public class Ch18DeserializationTests
         using var factory = new RampartFactory();
         var anna = await StartTrialAsAnnaAsync(factory, "unsafe-deserialization", CodeVariant.Secure);
 
-        var location = await ImportAsync(anna, "/lab/file/ordine.json", "/orders", "/import/json", "application/json");
+        var location = await ImportAsync(anna, "/lab/file/order.json", "/orders", "/import/json", "application/json");
 
-        Assert.Contains("errore-import=", location);
+        Assert.Contains("import-error=", location);
     }
 
     // Scarica il file di prova e lo carica con il modulo della pagina. Ritorna dove rimanda il server.
@@ -95,7 +95,7 @@ public class Ch18DeserializationTests
     {
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        using var start = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var start = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "18",

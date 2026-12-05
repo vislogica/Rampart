@@ -20,25 +20,25 @@ else
         <MudSimpleTable Dense="true" Elevation="0">
             <tbody>
                 <tr><td style="width:180px"><b>Ragione sociale</b></td><td>@_settings.CompanyName</td></tr>
-                <tr><td><b>IBAN su cui pagare</b></td><td><code>@_settings.PaymentIban</code></td></tr>
+                <tr><td><b>IBAN su cui pagare</b></td><td><code>@_settings.PaymentAccount</code></td></tr>
             </tbody>
         </MudSimpleTable>
         <MudText Typo="Typo.caption" Class="mt-2 d-block">
             È l'IBAN che compare sulle fatture emesse da oggi in poi.
         </MudText>
 
-        <form method="post" action="/settings/iban" class="mt-4" style="max-width:480px">
+        <form method="post" action="/settings/bank-account" class="mt-4" style="max-width:480px">
             <AntiforgeryToken />
-            <label for="iban" class="mud-typography-body2">Nuovo IBAN su cui pagare</label>
-            <input class="rampart-input" id="iban" name="Iban" value="@_settings.PaymentIban" required />
+            <label for="bankAccount" class="mud-typography-body2">Nuovo IBAN su cui pagare</label>
+            <input class="rampart-input" id="bankAccount" name="BankAccount" value="@_settings.PaymentAccount" required />
             <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="mt-2">Salva l'IBAN</MudButton>
         </form>
     </MudPaper>
 }
 
 @code {
-    [SupplyParameterFromQuery(Name = "esito")] public string? Outcome { get; set; }
-    [SupplyParameterFromQuery(Name = "errore")] public string? Error { get; set; }
+    [SupplyParameterFromQuery(Name = "result")] public string? Outcome { get; set; }
+    [SupplyParameterFromQuery(Name = "error")] public string? Error { get; set; }
 
     private CompanySettings? _settings;
 

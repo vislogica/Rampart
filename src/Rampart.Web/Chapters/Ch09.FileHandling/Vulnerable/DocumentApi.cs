@@ -54,7 +54,7 @@ public static class DocumentApi
 
             // Si torna all'ordine. Per il Laboratorio la pagina mostra DOVE è finito il file: con un
             // nome normale resta nella cartella dei documenti, con un nome che risale di cartella finisce fuori.
-            return Results.LocalRedirect($"/orders/{orderId}?caricato={Uri.EscapeDataString(writtenPath)}");
+            return Results.LocalRedirect($"/orders/{orderId}?uploaded={Uri.EscapeDataString(writtenPath)}");
         });
     }
 

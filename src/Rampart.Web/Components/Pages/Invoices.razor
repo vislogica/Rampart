@@ -9,13 +9,13 @@
 <PageTitle>Fatture · Rampart</PageTitle>
 <MudText Typo="Typo.h5" Class="mb-4">Fatture</MudText>
 
-<InvoiceGrid Items="_items" ShowCustomer="true" LinkToDetail="true" PaymentIbans="_ibans" />
+<InvoiceGrid Items="_items" ShowCustomer="true" LinkToDetail="true" PaymentAccounts="_bankAccounts" />
 
 @code {
     [CascadingParameter] private LabTrialState Trial { get; set; } = default!;
 
     private IReadOnlyList<Invoice> _items = [];
-    private Dictionary<int, string> _ibans = [];
+    private Dictionary<int, string> _bankAccounts = [];
 
     protected override async Task OnInitializedAsync()
     {
@@ -30,7 +30,7 @@
             var document = await documents.GetDocumentAsync(invoice.Id);
             if (document is not null)
             {
-                _ibans[invoice.Id] = document.PaymentIban;
+                _bankAccounts[invoice.Id] = document.PaymentAccount;
             }
         }
     }

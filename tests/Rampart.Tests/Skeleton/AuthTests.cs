@@ -20,8 +20,8 @@ public class AuthTests(RampartFactory factory) : IClassFixture<RampartFactory>
 
     [Theory]
     [InlineData("anna")]
-    [InlineData("mario")]
-    [InlineData("verdi")]
+    [InlineData("mark")]
+    [InlineData("greenfield")]
     [InlineData("lumen")]
     public async Task Every_demo_user_can_log_in(string username)
     {
@@ -38,9 +38,9 @@ public class AuthTests(RampartFactory factory) : IClassFixture<RampartFactory>
         var client = factory.CreateBrowserClient();
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => Rampart.Web.Lab.LabLogin.LoginAsync(client, "mario", "password-sbagliata"));
+            () => Rampart.Web.Lab.LabLogin.LoginAsync(client, "mark", "password-sbagliata"));
 
-        Assert.Contains("mario", ex.Message);
+        Assert.Contains("mark", ex.Message);
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class AuthTests(RampartFactory factory) : IClassFixture<RampartFactory>
 
         var response = await client.PostAsync("/auth/login", new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["Username"] = "mario",
+            ["Username"] = "mark",
             ["Password"] = SeedData.DemoPassword,
         }));
 
@@ -69,7 +69,7 @@ public class AuthTests(RampartFactory factory) : IClassFixture<RampartFactory>
         var response = await client.PostAsync("/auth/login", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
-            ["Username"] = "mario",
+            ["Username"] = "mark",
             ["Password"] = SeedData.DemoPassword,
             ["ReturnUrl"] = returnUrl,
         }));
@@ -80,7 +80,7 @@ public class AuthTests(RampartFactory factory) : IClassFixture<RampartFactory>
     [Fact]
     public async Task Customer_cannot_open_staff_pages()
     {
-        var client = await factory.CreateClientAsAsync("verdi");
+        var client = await factory.CreateClientAsAsync("greenfield");
 
         var response = await client.GetAsync("/orders");
 
@@ -91,13 +91,13 @@ public class AuthTests(RampartFactory factory) : IClassFixture<RampartFactory>
     [Fact]
     public async Task Switch_user_changes_the_logged_in_user()
     {
-        var client = await factory.CreateClientAsAsync("mario");
+        var client = await factory.CreateClientAsAsync("mark");
         var token = await GetTokenAsync(client, "/login");
 
         var switched = await client.PostAsync("/lab/switch-user", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
-            ["UserId"] = "3",          // Studio Verdi, cliente
+            ["UserId"] = "3",          // Greenfield Studio, cliente
             ["ReturnUrl"] = "/portal",
         }));
         var portal = await client.GetAsync("/portal");

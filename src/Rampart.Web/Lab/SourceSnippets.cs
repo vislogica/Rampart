@@ -1,13 +1,13 @@
 namespace Rampart.Web.Lab;
 
 // Legge i sorgenti dei capitoli (inclusi nell'assembly) e ne estrae le regioni
-// "#region libro: nome". Le stesse regioni finiscono nel libro: il codice stampato
+// "#region book: nome". Le stesse regioni finiscono nel libro: il codice stampato
 // è sempre quello che compila e gira.
 public sealed record Snippet(string File, int FirstLine, IReadOnlyList<string> Lines);
 
 public static class SourceSnippets
 {
-    private const string Marker = "#region libro:";
+    private const string Marker = "#region book:";
 
     public static Snippet? Get(CodeLocation location)
     {

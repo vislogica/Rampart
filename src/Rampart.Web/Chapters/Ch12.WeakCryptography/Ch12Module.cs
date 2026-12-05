@@ -5,7 +5,7 @@ namespace Rampart.Web.Chapters.Ch12;
 // Capitolo 12 — Crittografia debole.
 // Le azioni sono quelle vere della pagina /users, riservata agli amministratori, registrate una volta
 // per versione; risponde quella scelta dal cookie della prova, fuori da una prova la corretta:
-//   POST /users/nuovo            «Aggiungi un utente»          (caso 12.1, hash debole)
+//   POST /users/new            «Aggiungi un utente»          (caso 12.1, hash debole)
 //   POST /users/reset-password   «Invia il codice di reset»    (caso 12.2, codice prevedibile)
 // Il risultato si guarda nella pagina «Vista database» (le impronte delle password) e nella
 // «Posta finta» (i codici arrivati agli utenti).

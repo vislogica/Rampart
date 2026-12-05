@@ -1,4 +1,4 @@
-@page "/invoices/{InvoiceId:int}/modifica"
+@page "/invoices/{InvoiceId:int}/edit"
 @attribute [Authorize(Policy = Policies.Staff)]
 @inject RampartQueries Queries
 
@@ -43,7 +43,7 @@ else
                     <td><input class="rampart-input" form="@formId" name="Quantity" type="number" min="1" value="@line.Quantity" /></td>
                     <td><input class="rampart-input" form="@formId" name="UnitPrice" type="number" min="0" step="0.01" value="@line.UnitPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" /></td>
                     <td style="text-align:right">
-                        <form id="@formId" method="post" action="@($"/invoices/{_invoice.Id}/righe/{line.Id}")" class="rampart-menu-form">
+                        <form id="@formId" method="post" action="@($"/invoices/{_invoice.Id}/lines/{line.Id}")" class="rampart-menu-form">
                             <AntiforgeryToken />
                             <MudButton ButtonType="ButtonType.Submit" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">Salva la riga</MudButton>
                         </form>
@@ -98,10 +98,10 @@ else
 @code {
     [Parameter] public int InvoiceId { get; set; }
 
-    [SupplyParameterFromQuery(Name = "esito")] public string? Outcome { get; set; }
-    [SupplyParameterFromQuery(Name = "errore")] public string? Error { get; set; }
+    [SupplyParameterFromQuery(Name = "result")] public string? Outcome { get; set; }
+    [SupplyParameterFromQuery(Name = "error")] public string? Error { get; set; }
     // La chiave del messaggio di errore dell'emissione (caso 13.1).
-    [SupplyParameterFromQuery(Name = "errore-emissione")] public string? IssueErrorKey { get; set; }
+    [SupplyParameterFromQuery(Name = "issue-error")] public string? IssueErrorKey { get; set; }
 
     private string? _issueError;
     private bool _issueErrorVisible;

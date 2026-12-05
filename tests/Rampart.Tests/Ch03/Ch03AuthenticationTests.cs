@@ -94,15 +94,15 @@ public class Ch03AuthenticationTests
     public async Task Only_an_admin_can_disable_a_user()
     {
         using var factory = new RampartFactory();
-        var mario = await factory.CreateClientAsAsync("mario");
+        var mark = await factory.CreateClientAsAsync("mark");
 
-        using var page = await mario.GetAsync("/users");
+        using var page = await mark.GetAsync("/users");
 
         Assert.NotEqual(HttpStatusCode.OK, page.StatusCode);
     }
 
-    // Il secondo protagonista del caso 3.2: Anna Rossi, da un'altra finestra, preme «Disattiva»
-    // sulla riga di Ottica Lumen nella pagina /users.
+    // Il secondo protagonista del caso 3.2: Anna Reed, da un'altra finestra, preme «Disattiva»
+    // sulla riga di Lumen Optics nella pagina /users.
     private static async Task DisableLumenAsAnnaAsync(RampartFactory factory)
     {
         var anna = await factory.CreateClientAsAsync("anna");
@@ -112,10 +112,10 @@ public class Ch03AuthenticationTests
         var row = Regex.Matches(page, "<tr>.*?</tr>", RegexOptions.Singleline)
             .Select(m => m.Value)
             .Single(r => r.Contains("<td>lumen</td>"));
-        var id = Regex.Match(row, """/users/(?<id>\d+)/attivo""").Groups["id"].Value;
+        var id = Regex.Match(row, """/users/(?<id>\d+)/active""").Groups["id"].Value;
         var token = Regex.Match(row, """name="__RequestVerificationToken"[^>]*?value="(?<t>[^"]+)"|value="(?<t>[^"]+)"[^>]*?name="__RequestVerificationToken" """).Groups["t"].Value;
 
-        using var response = await anna.PostAsync($"/users/{id}/attivo", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var response = await anna.PostAsync($"/users/{id}/active", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = WebUtility.HtmlDecode(token),
             ["IsActive"] = "false",
@@ -143,7 +143,7 @@ public class Ch03AuthenticationTests
     {
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        using var start = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var start = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "3",

@@ -58,14 +58,14 @@ public class Ch04SecurityHeadersTests
         Assert.True(string.IsNullOrEmpty(allowOrigin), allowOrigin);
     }
 
-    // Ottica Lumen collegata; una pagina del sito del truffatore chiede il riepilogo con il suo
+    // Lumen Optics collegata; una pagina del sito del truffatore chiede il riepilogo con il suo
     // Origin. Restituisce il permesso CORS (Access-Control-Allow-Origin) che il server concede.
     private static async Task<string> ReadSummaryAsAttackerAsync(RampartFactory factory, CodeVariant variant)
     {
         var lumen = await StartTrialAsync(factory, "open-cors", variant);
         await LabLogin.LoginAsync(lumen, "lumen", SeedData.DemoPassword);
 
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/portal/api/situazione");
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/portal/api/status");
         request.Headers.Add("Origin", AttackerOrigin);
         using var response = await lumen.SendAsync(request);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -78,7 +78,7 @@ public class Ch04SecurityHeadersTests
     {
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        using var start = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var start = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "4",

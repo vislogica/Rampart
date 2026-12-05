@@ -7,7 +7,7 @@ namespace Rampart.Web.Chapters.Ch18.Vulnerable;
 // non il codice. È la porta d'ingresso della "deserializzazione insicura".
 public static class UnsafeDeserialization
 {
-    #region libro: deserializzazione-vulnerabile
+    #region book: deserialization-vulnerable
     // TypeNameHandling.All fa leggere il nome del tipo da un campo "$type" dentro i dati:
     // chi invia i dati sceglie quale tipo viene costruito.
     private static readonly JsonSerializerSettings UnsafeSettings = new()

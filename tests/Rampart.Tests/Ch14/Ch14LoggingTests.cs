@@ -59,17 +59,17 @@ public class Ch14LoggingTests
     private static IReadOnlyList<LogRecord> Log(RampartFactory factory) =>
         factory.Services.GetRequiredService<InMemoryLogStore>().Snapshot();
 
-    // Preme «Disattiva» su Ottica Lumen nella pagina /users, come farebbe l'amministratore.
+    // Preme «Disattiva» su Lumen Optics nella pagina /users, come farebbe l'amministratore.
     private static async Task DeactivateLumenAsync(HttpClient anna)
     {
         var page = await anna.GetStringAsync("/users");
         var row = Regex.Matches(page, "<tr>.*?</tr>", RegexOptions.Singleline)
             .Select(m => m.Value)
             .Single(r => r.Contains("<td>lumen</td>"));
-        var id = Regex.Match(row, """/users/(?<id>\d+)/attivo""").Groups["id"].Value;
+        var id = Regex.Match(row, """/users/(?<id>\d+)/active""").Groups["id"].Value;
         var token = Regex.Match(row, """name="__RequestVerificationToken"[^>]*?value="(?<t>[^"]+)"|value="(?<t>[^"]+)"[^>]*?name="__RequestVerificationToken" """).Groups["t"].Value;
 
-        using var response = await anna.PostAsync($"/users/{id}/attivo", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var response = await anna.PostAsync($"/users/{id}/active", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = WebUtility.HtmlDecode(token),
             ["IsActive"] = "false",
@@ -81,7 +81,7 @@ public class Ch14LoggingTests
     {
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        using var start = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var start = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "14",

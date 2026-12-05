@@ -6,9 +6,14 @@ using Rampart.Web.Lab;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using MudBlazor.Services;
 
+// Rampart is an American English app: dates, numbers and amounts always use the US format,
+// whatever the language of the computer it runs on.
+System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Registro in memoria, mostrato nella pagina "Registro".
+// In-memory log, shown on the "Log" page.
 var logStore = new InMemoryLogStore();
 builder.Services.AddSingleton(logStore);
 builder.Logging.AddProvider(new InMemoryLoggerProvider(logStore));
@@ -16,9 +21,9 @@ builder.Logging.AddProvider(new InMemoryLoggerProvider(logStore));
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 if (builder.Environment.IsDevelopment())
 {
-    // Solo per le prove col debugger: mentre il programma è fermo su un punto di interruzione
-    // il server non risponde, e senza un'attesa più lunga la pagina si staccherebbe dopo 30 secondi.
-    // Va insieme all'attesa del browser impostata in Components/App.razor.
+    // Only for debugger sessions: while the program is paused on a breakpoint the server does not
+    // answer, and without a longer wait the page would disconnect after 30 seconds.
+    // It goes together with the browser timeout set in Components/App.razor.
     builder.Services.AddSignalR(options => options.ClientTimeoutInterval = TimeSpan.FromMinutes(10));
 }
 builder.Services.AddMudServices();
@@ -33,13 +38,13 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-        // A ogni richiesta si controlla che la sessione valga ancora (capitolo 3, caso 3.2).
+        // On every request we check that the session is still valid (chapter 3, case 3.2).
         options.Events.OnValidatePrincipal = SessionCheck.ValidateAsync;
     });
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(Policies.Staff, p => p.RequireRole("Admin", "Operator"))
     .AddPolicy(Policies.Customer, p => p.RequireRole("Customer"))
-    // Ogni pagina e ogni endpoint richiede un utente collegato, salvo dove è scritto AllowAnonymous.
+    // Every page and every endpoint requires a signed-in user, except where AllowAnonymous says otherwise.
     .SetFallbackPolicy(new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser().Build());
 builder.Services.AddCascadingAuthenticationState();
@@ -63,7 +68,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 app.UseHttpsRedirection();
-// Se le pagine possono essere mostrate dentro altri siti (capitolo 4, caso 4.1).
+// Whether pages can be shown inside other sites (chapter 4, case 4.1).
 app.UseFrameProtection();
 
 app.UseAuthentication();
@@ -76,9 +81,9 @@ app.MapPortalEndpoints();
 app.MapUserAdminEndpoints();
 app.MapRampartLab();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode()
-    // Il canale del circuito interattivo (/_blazor) deve aprirsi anche per chi non è entrato:
-    // le pagine del Laboratorio sono pubbliche. Le pagine dell'applicazione restano protette
-    // dalle loro regole, controllate sia dal server sia da AuthorizeRouteView.
+    // The channel of the interactive circuit (/_blazor) must open for anonymous visitors too:
+    // the Lab pages are public. The application pages stay protected by their own rules,
+    // checked both by the server and by AuthorizeRouteView.
     .Add(endpoint =>
     {
         if (endpoint is RouteEndpointBuilder route && route.RoutePattern.RawText?.StartsWith("/_blazor") == true)
@@ -87,5 +92,5 @@ app.MapRazorComponents<App>().AddInteractiveServerRenderMode()
 
 app.Run();
 
-// Serve ai test di integrazione (WebApplicationFactory<Program>).
+// Used by the integration tests (WebApplicationFactory<Program>).
 public partial class Program;

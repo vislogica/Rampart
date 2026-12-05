@@ -4,7 +4,7 @@ namespace Rampart.Web.Chapters.Ch02;
 
 // Capitolo 2 — Iniezioni.
 // I due casi si provano a mano dentro l'applicazione, nelle pagine vere:
-//   caso 2.1  /portal?cerca=...        (Components/Pages/Portal.razor)
+//   caso 2.1  /portal?search=...        (Components/Pages/Portal.razor)
 //   caso 2.2  /orders/{numero}         (Components/Pages/StaffOrder.razor; la nota si scrive
 //                                       nel portale, in Components/Pages/PortalOrder.razor)
 // Le pagine chiamano la versione vulnerabile o quella corretta secondo la prova in corso.

@@ -1,9 +1,9 @@
-@page "/portal/catalogo"
+@page "/portal/catalog"
 @attribute [Authorize(Policy = Policies.Customer)]
 @inject RampartQueries Queries
 
 @* Il catalogo del portale clienti. «Aggiungi all'ordine» porta alla pagina di conferma
-   /portal/carrello con tutti i dati della riga nell'indirizzo, prezzo compreso: è qui che
+   /portal/cart con tutti i dati della riga nell'indirizzo, prezzo compreso: è qui che
    comincia il caso 8.2 del Laboratorio (capitolo 8). *@
 
 <PageTitle>Catalogo · Rampart</PageTitle>
@@ -34,12 +34,12 @@ else
                     <td>@product.Code</td>
                     <td style="text-align:right">@Labels.Money(product.UnitPrice)</td>
                     <td>
-                        <form method="get" action="/portal/carrello" class="d-flex align-center rampart-menu-form" style="gap:8px">
-                            <input type="hidden" name="ordine" value="@_draft.Id" />
-                            <input type="hidden" name="prodotto" value="@product.Id" />
-                            <input type="hidden" name="descrizione" value="@product.Name" />
-                            <input type="hidden" name="prezzo" value="@product.UnitPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
-                            <input class="rampart-input" style="width:90px" name="quantita" type="number" min="1" value="1" aria-label="Quantità di @product.Name" />
+                        <form method="get" action="/portal/cart" class="d-flex align-center rampart-menu-form" style="gap:8px">
+                            <input type="hidden" name="order" value="@_draft.Id" />
+                            <input type="hidden" name="product" value="@product.Id" />
+                            <input type="hidden" name="description" value="@product.Name" />
+                            <input type="hidden" name="price" value="@product.UnitPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+                            <input class="rampart-input" style="width:90px" name="quantity" type="number" min="1" value="1" aria-label="Quantità di @product.Name" />
                             <MudButton ButtonType="ButtonType.Submit" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">Aggiungi all'ordine</MudButton>
                         </form>
                     </td>

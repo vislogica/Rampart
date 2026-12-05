@@ -11,19 +11,19 @@ public sealed class HugeImageCase : Ch10Case
     public override string Summary =>
         "Carichi nella pagina «Documenti» un file immagine di 24 byte che dichiara 5000 × 5000 pixel: nella versione vulnerabile il server alloca decine di MB da pochi byte di input.";
     public override string BookReference => "capitolo 10, caso 10.1";
-    public override CodeLocation VulnerableCode => new("Ch10.ResourceConsumption/Vulnerable/UnboundedImage.cs", "immagine-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch10.ResourceConsumption/Secure/ImageSizeGuard.cs", "limite-immagine-corretto");
+    public override CodeLocation VulnerableCode => new("Ch10.ResourceConsumption/Vulnerable/UnboundedImage.cs", "image-vulnerable");
+    public override CodeLocation SecureCode => new("Ch10.ResourceConsumption/Secure/ImageSizeGuard.cs", "image-limit-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Mario Bianchi (Operatore), nella pagina «Documenti».",
-        "Scarica il file di prova: scrivi `/lab/file/immagine-enorme.png` nella barra degli indirizzi, dopo il nome del sito, e premi Invio. Il browser salva `immagine-enorme.png`: 24 byte in tutto.",
+        "Dopo l'accesso sei nel gestionale come Mark Bishop (Operatore), nella pagina «Documenti».",
+        "Scarica il file di prova: scrivi `/lab/file/huge-image.png` nella barra degli indirizzi, dopo il nome del sito, e premi Invio. Il browser salva `immagine-enorme.png`: 24 byte in tutto.",
         "Torna a «Documenti». Nel riquadro «Controlla un'immagine» scegli il file appena scaricato e premi «Controlla l'immagine».",
         "Leggi il messaggio: quanti byte pesa il file, quanti pixel dichiara e quanta memoria ha preparato il server.",
     ];
 
     public override ManualTrial Trial => new(
-        Username: "mario",
+        Username: "mark",
         StartPath: "/documents",
         Vulnerable: new TrialInstructions(
             Steps,

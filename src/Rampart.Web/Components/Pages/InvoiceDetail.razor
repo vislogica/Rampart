@@ -26,10 +26,10 @@ else
     <MudPaper Outlined="true" Class="pa-4 mb-4">
         <MudSimpleTable Dense="true" Elevation="0">
             <tbody>
-                <tr><td style="width:180px"><b>Data</b></td><td>@(_document.IssueDate?.ToString("dd/MM/yyyy") ?? "—")</td></tr>
+                <tr><td style="width:180px"><b>Data</b></td><td>@(_document.IssueDate?.ToString("MM/dd/yyyy") ?? "—")</td></tr>
                 <tr><td><b>Intestatario</b></td><td>@_document.CustomerName</td></tr>
                 <tr><td><b>Indirizzo</b></td><td>@_document.CustomerAddress</td></tr>
-                <tr><td><b>IBAN su cui pagare</b></td><td><code>@_document.PaymentIban</code></td></tr>
+                <tr><td><b>IBAN su cui pagare</b></td><td><code>@_document.PaymentAccount</code></td></tr>
             </tbody>
         </MudSimpleTable>
     </MudPaper>

@@ -22,9 +22,9 @@ public class Ch10ResourceConsumptionTests
     public async Task Vulnerable_image_check_allocates_memory_from_a_tiny_file()
     {
         using var factory = new RampartFactory();
-        var mario = await StartTrialAsMarioAsync(factory, "huge-image", CodeVariant.Vulnerable);
+        var mark = await StartTrialAsMarioAsync(factory, "huge-image", CodeVariant.Vulnerable);
 
-        var result = await UploadTestImageAsync(mario);
+        var result = await UploadTestImageAsync(mark);
 
         Assert.Equal("24", result["byte"]);
         Assert.True(long.Parse(result["mb"]!) >= 50, result.ToString());
@@ -34,11 +34,11 @@ public class Ch10ResourceConsumptionTests
     public async Task Secure_image_check_rejects_the_declared_size_without_allocating()
     {
         using var factory = new RampartFactory();
-        var mario = await StartTrialAsMarioAsync(factory, "huge-image", CodeVariant.Secure);
+        var mark = await StartTrialAsMarioAsync(factory, "huge-image", CodeVariant.Secure);
 
-        var result = await UploadTestImageAsync(mario);
+        var result = await UploadTestImageAsync(mark);
 
-        Assert.Equal("TooManyPixels", result["controllo"]);
+        Assert.Equal("TooManyPixels", result["check"]);
         Assert.False(result.ContainsKey("mb"));
     }
 
@@ -48,22 +48,22 @@ public class Ch10ResourceConsumptionTests
     public async Task Vulnerable_validation_runs_the_regex_on_the_attack_text()
     {
         using var factory = new RampartFactory();
-        var mario = await StartTrialAsMarioAsync(factory, "slow-regex", CodeVariant.Vulnerable);
+        var mark = await StartTrialAsMarioAsync(factory, "slow-regex", CodeVariant.Vulnerable);
 
-        var result = await ValidateAsync(mario, SlowRegexCase.Payload);
+        var result = await ValidateAsync(mark, SlowRegexCase.Payload);
 
-        Assert.Equal("NotValid", result["esito"]);
+        Assert.Equal("NotValid", result["result"]);
     }
 
     [Fact]
     public async Task Secure_validation_times_out_on_the_attack_text()
     {
         using var factory = new RampartFactory();
-        var mario = await StartTrialAsMarioAsync(factory, "slow-regex", CodeVariant.Secure);
+        var mark = await StartTrialAsMarioAsync(factory, "slow-regex", CodeVariant.Secure);
 
-        var result = await ValidateAsync(mario, SlowRegexCase.Payload);
+        var result = await ValidateAsync(mark, SlowRegexCase.Payload);
 
-        Assert.Equal("TimedOut", result["esito"]);
+        Assert.Equal("TimedOut", result["result"]);
     }
 
     // 10.3 — l'esportazione oltre il limite, chiesta dalla barra degli indirizzi.
@@ -71,9 +71,9 @@ public class Ch10ResourceConsumptionTests
     public async Task Vulnerable_export_builds_everything_in_memory()
     {
         using var factory = new RampartFactory();
-        var mario = await StartTrialAsMarioAsync(factory, "unbounded-export", CodeVariant.Vulnerable);
+        var mark = await StartTrialAsMarioAsync(factory, "unbounded-export", CodeVariant.Vulnerable);
 
-        var result = await ExportAsync(mario, StreamingZipExport.MaxEntries + 1);
+        var result = await ExportAsync(mark, StreamingZipExport.MaxEntries + 1);
 
         Assert.True(long.Parse(result["kb"]!) > 0);
     }
@@ -82,11 +82,11 @@ public class Ch10ResourceConsumptionTests
     public async Task Secure_export_stops_at_the_limit()
     {
         using var factory = new RampartFactory();
-        var mario = await StartTrialAsMarioAsync(factory, "unbounded-export", CodeVariant.Secure);
+        var mark = await StartTrialAsMarioAsync(factory, "unbounded-export", CodeVariant.Secure);
 
-        var result = await ExportAsync(mario, StreamingZipExport.MaxEntries + 1);
+        var result = await ExportAsync(mark, StreamingZipExport.MaxEntries + 1);
 
-        Assert.Contains("troppo grande", result["errore"].ToString());
+        Assert.Contains("troppo grande", result["error"].ToString());
     }
 
     // La validazione corretta, a parte gli indirizzi, usa la difesa giusta in ogni caso.
@@ -115,7 +115,7 @@ public class Ch10ResourceConsumptionTests
     // Scarica il file di prova e lo carica con «Controlla un'immagine» della pagina Documenti.
     private static async Task<Dictionary<string, StringValues>> UploadTestImageAsync(HttpClient client)
     {
-        byte[] image = await client.GetByteArrayAsync("/lab/file/immagine-enorme.png");
+        byte[] image = await client.GetByteArrayAsync("/lab/file/huge-image.png");
 
         using var content = new MultipartFormDataContent();
         content.Add(new StringContent(await PageTokenAsync(client, "/documents")), "__RequestVerificationToken");
@@ -165,7 +165,7 @@ public class Ch10ResourceConsumptionTests
     {
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        using var start = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var start = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "10",
@@ -173,7 +173,7 @@ public class Ch10ResourceConsumptionTests
             ["Variant"] = variant.ToString(),
         }));
         Assert.Equal(HttpStatusCode.Redirect, start.StatusCode);
-        await LabLogin.LoginAsync(client, "mario", SeedData.DemoPassword);
+        await LabLogin.LoginAsync(client, "mark", SeedData.DemoPassword);
         return client;
     }
 }

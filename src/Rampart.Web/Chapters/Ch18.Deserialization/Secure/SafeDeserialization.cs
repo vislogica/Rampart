@@ -12,7 +12,7 @@ public static class SafeDeserialization
     // Quello che il client può mandare: solo questi campi, in questa classe e in nessun'altra.
     public sealed record ImportedOrder(string Reference, int Quantity);
 
-    #region libro: deserializzazione-corretta
+    #region book: deserialization-secure
     private static readonly JsonSerializerOptions Options = new()
     {
         // Un campo non previsto fa fallire la lettura, invece di passare inosservato.

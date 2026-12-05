@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 
 namespace Rampart.Web.Chapters.Ch03;
 
-#region libro: contatore-tentativi
+#region book: attempt-counter
 // Conta i tentativi di accesso falliti per utente e blocca temporaneamente dopo troppi errori.
 // Lo usa solo la versione corretta del caso 3.1.
 public sealed class LoginThrottle(TimeProvider clock)
@@ -20,14 +20,14 @@ public sealed class LoginThrottle(TimeProvider clock)
 
     public bool IsBlocked(string username)
     {
-        // PASSO 1: se il nome non ha errori registrati, non è bloccato.
+        // STEP 1: se il nome non ha errori registrati, non è bloccato.
         bool hasFailures = _failuresByUser.TryGetValue(username, out Failures? failures);
         if (!hasFailures || failures is null)
         {
             return false;
         }
 
-        // PASSO 2: è bloccato se ha raggiunto il numero massimo di errori
+        // STEP 2: è bloccato se ha raggiunto il numero massimo di errori
         // e il blocco non è ancora scaduto.
         bool tooManyFailures = failures.Count >= MaxFailures;
         DateTimeOffset now = clock.GetUtcNow();
@@ -38,11 +38,11 @@ public sealed class LoginThrottle(TimeProvider clock)
 
     public void RecordFailure(string username)
     {
-        // PASSO 1: il blocco, se scatta, dura 15 minuti dall'ultimo errore.
+        // STEP 1: il blocco, se scatta, dura 15 minuti dall'ultimo errore.
         DateTimeOffset now = clock.GetUtcNow();
         DateTimeOffset blockedUntil = now + Window;
 
-        // PASSO 2: si aggiunge un errore al conteggio del nome (il primo errore crea il conteggio).
+        // STEP 2: si aggiunge un errore al conteggio del nome (il primo errore crea il conteggio).
         Failures firstFailure = new(1, blockedUntil);
         _failuresByUser.AddOrUpdate(username, firstFailure,
             (_, previous) => new Failures(previous.Count + 1, blockedUntil));

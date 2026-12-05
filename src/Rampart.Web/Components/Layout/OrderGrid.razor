@@ -12,7 +12,7 @@
             </TemplateColumn>
         }
         <TemplateColumn Title="Data">
-            <CellTemplate>@context.Item.OrderDate.ToString("dd/MM/yyyy")</CellTemplate>
+            <CellTemplate>@context.Item.OrderDate.ToString("MM/dd/yyyy")</CellTemplate>
         </TemplateColumn>
         @if (ShowCustomer)
         {

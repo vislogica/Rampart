@@ -9,7 +9,7 @@ public static class PasswordApi
     // Caso 12.1: «Aggiungi un utente». La password si salva come hash MD5.
     public static void MapCreateUser(RouteGroupBuilder group)
     {
-        group.MapPost("/users/nuovo", async ([FromForm] NewUserForm form, Ch12Users users) =>
+        group.MapPost("/users/new", async ([FromForm] NewUserForm form, Ch12Users users) =>
         {
             string hash = WeakPasswordHashing.Hash(form.Password ?? "");
             return await users.CreateAsync(form, hash);

@@ -12,12 +12,12 @@ public sealed class WeakHashCase : Ch12Case
     public override string Summary =>
         "Aggiungi due utenti con la stessa password e guardi le loro impronte nel database: con MD5 (versione vulnerabile) sono identiche, quindi un elenco già pronto (rainbow table) le ritrova.";
     public override string BookReference => "capitolo 12, caso 12.1";
-    public override CodeLocation VulnerableCode => new("Ch12.WeakCryptography/Vulnerable/WeakPasswordHashing.cs", "hash-debole-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch12.WeakCryptography/Secure/PasswordHashing.cs", "hash-password-corretto");
+    public override CodeLocation VulnerableCode => new("Ch12.WeakCryptography/Vulnerable/WeakPasswordHashing.cs", "weak-hash-vulnerable");
+    public override CodeLocation SecureCode => new("Ch12.WeakCryptography/Secure/PasswordHashing.cs", "password-hash-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Anna Rossi (Amministratrice), nella pagina «Utenti». In fondo c'è il riquadro «Aggiungi un utente».",
+        "Dopo l'accesso sei nel gestionale come Anna Reed (Amministratrice), nella pagina «Utenti». In fondo c'è il riquadro «Aggiungi un utente».",
         "Aggiungi l'utente `prova1` con la password `password123`.",
         "Aggiungi l'utente `prova2` con la stessa password, `password123`.",
         "Apri «Vista database» nel menu: è la tabella degli utenti come la vedrebbe chi ha rubato il database. Confronta la colonna `PasswordHash` delle righe `prova1` e `prova2`.",

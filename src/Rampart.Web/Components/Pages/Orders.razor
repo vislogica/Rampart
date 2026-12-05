@@ -79,19 +79,19 @@
 
 @code {
     // Esito dell'importazione da file (caso 18.2): la classe costruita, o il motivo del rifiuto.
-    [SupplyParameterFromQuery(Name = "importato")] public string? ImportedType { get; set; }
-    [SupplyParameterFromQuery(Name = "errore-import")] public string? ImportError { get; set; }
+    [SupplyParameterFromQuery(Name = "imported")] public string? ImportedType { get; set; }
+    [SupplyParameterFromQuery(Name = "import-error")] public string? ImportError { get; set; }
     // Quello che ha scoperto il costruttore della classe scelta dal file, e il file che ha lasciato.
     [SupplyParameterFromQuery(Name = "computer")] public string? Computer { get; set; }
-    [SupplyParameterFromQuery(Name = "utente")] public string? ServerUser { get; set; }
-    [SupplyParameterFromQuery(Name = "cartella")] public string? ProgramFolder { get; set; }
+    [SupplyParameterFromQuery(Name = "user")] public string? ServerUser { get; set; }
+    [SupplyParameterFromQuery(Name = "folder")] public string? ProgramFolder { get; set; }
     [SupplyParameterFromQuery(Name = "file")] public string? EvidenceFile { get; set; }
 
     // Esito dell'esportazione (caso 10.3).
-    [SupplyParameterFromQuery(Name = "elementi")] public string? ExportCount { get; set; }
+    [SupplyParameterFromQuery(Name = "items")] public string? ExportCount { get; set; }
     [SupplyParameterFromQuery(Name = "kb")] public string? ExportKb { get; set; }
     [SupplyParameterFromQuery(Name = "ms")] public string? Milliseconds { get; set; }
-    [SupplyParameterFromQuery(Name = "errore")] public string? ExportError { get; set; }
+    [SupplyParameterFromQuery(Name = "error")] public string? ExportError { get; set; }
 
     private IReadOnlyList<Order> _items = [];
 

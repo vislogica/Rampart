@@ -41,7 +41,7 @@
                 <td style="text-align:right">
                     @if (user.Id != _currentUserId)
                     {
-                        <form method="post" action="@($"/users/{user.Id}/attivo")" class="rampart-menu-form">
+                        <form method="post" action="@($"/users/{user.Id}/active")" class="rampart-menu-form">
                             <AntiforgeryToken />
                             <input type="hidden" name="IsActive" value="@(user.IsActive ? "false" : "true")" />
                             <MudButton ButtonType="ButtonType.Submit" Size="Size.Small" Variant="Variant.Outlined"
@@ -66,7 +66,7 @@
 
 <MudPaper Outlined="true" Class="pa-4 mt-6" Style="max-width:900px">
     <MudText Typo="Typo.h6" Class="mb-3">Aggiungi un utente</MudText>
-    <form method="post" action="/users/nuovo" class="d-flex align-end" style="gap:12px">
+    <form method="post" action="/users/new" class="d-flex align-end" style="gap:12px">
         <AntiforgeryToken />
         <div style="flex:1">
             <label for="new-username" class="mud-typography-body2">Nome utente</label>
@@ -88,10 +88,10 @@
 @code {
     [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
 
-    [SupplyParameterFromQuery(Name = "esito")] public string? Outcome { get; set; }
-    [SupplyParameterFromQuery(Name = "errore")] public string? Error { get; set; }
+    [SupplyParameterFromQuery(Name = "result")] public string? Outcome { get; set; }
+    [SupplyParameterFromQuery(Name = "error")] public string? Error { get; set; }
     // Quanti codici di reset sono appena partiti (caso 12.2).
-    [SupplyParameterFromQuery(Name = "inviati")] public string? Sent { get; set; }
+    [SupplyParameterFromQuery(Name = "sent")] public string? Sent { get; set; }
 
     private IReadOnlyList<AppUser> _users = [];
     private int? _currentUserId;

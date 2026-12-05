@@ -12,12 +12,12 @@ public sealed class HostHeaderCase : Ch15Case
     public override string Summary =>
         "Il truffatore chiede il reset della password di Anna dichiarando come nome del sito il suo indirizzo: nella versione vulnerabile l'email vera di Rampart contiene un link verso il suo server.";
     public override string BookReference => "capitolo 15, caso 15.2";
-    public override CodeLocation VulnerableCode => new("Ch15.OpenRedirect/Vulnerable/RedirectApi.cs", "host-header-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch15.OpenRedirect/Secure/RedirectApi.cs", "host-header-corretto");
+    public override CodeLocation VulnerableCode => new("Ch15.OpenRedirect/Vulnerable/RedirectApi.cs", "host-header-vulnerable");
+    public override CodeLocation SecureCode => new("Ch15.OpenRedirect/Secure/RedirectApi.cs", "host-header-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Anna Rossi. Ora fai il truffatore: apri una nuova scheda all'indirizzo `https://localhost:5002/pannello` (il sito del truffatore, su un'altra porta).",
+        "Dopo l'accesso sei nel gestionale come Anna Reed. Ora fai il truffatore: apri una nuova scheda all'indirizzo `https://localhost:5002/panel` (il sito del truffatore, su un'altra porta).",
         "Nel riquadro «Caso 15.2» lascia `anna` e premi «Chiedi il reset per la vittima». Il pannello manda a Rampart la richiesta che parte da «Password dimenticata?», ma dichiara come nome del sito il proprio indirizzo (intestazione `X-Forwarded-Host`). Un truffatore vero lo fa con un suo strumento; qui lo fa il pannello.",
         "Ora sei la vittima: torna alla scheda di Rampart e apri «Posta finta». C'è un'email vera di Rampart, «Reimposta la password». Guarda il link e cliccalo.",
     ];

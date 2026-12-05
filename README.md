@@ -19,7 +19,7 @@ This project accompanies the book **"A prova di attacco — Sicurezza delle appl
 vulnerabilità per vulnerabilità, nell'era dell'AI"** (*Under attack — .NET application security,
 vulnerability by vulnerability, in the age of AI*; Vis Logica, series *Sviluppare nell'era dell'AI*).
 
-It contains **Rampart**, the management software of *Carta & Co.*, a fictional office supplies
+It contains **Rampart**, the management software of *Paper & Co.*, a fictional office supplies
 distributor. Every vulnerability in the book can be tried in the **Laboratorio** (Lab) section: first on
 the vulnerable version of the code, then on the fixed one. The trials are done **by hand, in the real
 pages** of the application, the way an attacker would: an address changed in the browser bar, a form
@@ -86,10 +86,10 @@ The password is the same for everyone: `Rampart-Demo-2026`.
 
 | User | Name | Role |
 |---|---|---|
-| `anna` | Anna Rossi | Administrator |
-| `mario` | Mario Bianchi | Operator |
-| `verdi` | Studio Verdi | Customer (portal) |
-| `lumen` | Ottica Lumen | Customer (portal) |
+| `anna` | Anna Reed | Administrator |
+| `mark` | Mark Bishop | Operator |
+| `greenfield` | Greenfield Studio | Customer (portal) |
+| `lumen` | Lumen Optics | Customer (portal) |
 
 Once signed in, the menu at the top right (**Entra come…**, "sign in as…") switches user without a
 password. It exists only in this demo application and only in the Development environment.
@@ -124,7 +124,7 @@ The trials use only pages and tools any user already has:
 | Two tabs on the same page | right-click on the tab › *Duplicate* | 3, 7, 11, 16 |
 | The developer tools (F12) | *Elements* tab (7.4), *Console* tab (8.1, 11.2) | 7, 8, 11 |
 | Test files to download | `/lab/file/...`, given in the steps | 10, 18 |
-| The scammer's site | `https://localhost:5002` (pages of chapters 4 and 15, `/pannello`) | 4, 15 |
+| The scammer's site | `https://localhost:5002` (pages of chapters 4 and 15, `/panel`) | 4, 15 |
 | **Posta finta** (fake mailbox) | *Strumenti* menu: the emails Rampart "sends" | 12, 15 |
 | **Registro** (log) | *Strumenti* menu: the application's internal log | 13, 14 |
 | **Vista database** (database view) | administrator menu, Lab only | 12 |
@@ -174,7 +174,7 @@ the attack succeeds on the vulnerable version, another that it is blocked on the
 ## Structure
 ```
 src/Rampart.Web/
-  Domain/         the Carta & Co. domain (customers, orders, invoices, users)
+  Domain/         the Paper & Co. domain (customers, orders, invoices, users)
   Data/           SQLite database: schema, initial data, shared queries
   Auth/           sign-in and sign-out
   Infrastructure/ fake mailbox, in-memory log, shared page actions
@@ -199,7 +199,7 @@ Questo progetto accompagna il libro **"A prova di attacco — Sicurezza delle ap
 vulnerabilità per vulnerabilità, nell'era dell'AI"** (Vis Logica, collana *Sviluppare nell'era
 dell'AI*).
 
-Contiene **Rampart**, il gestionale di *Carta & Co.*, un distributore immaginario di forniture per
+Contiene **Rampart**, il gestionale di *Paper & Co.*, un distributore immaginario di forniture per
 ufficio. Ogni vulnerabilità del libro si prova nella sezione **Laboratorio**: prima sulla versione
 vulnerabile del codice, poi su quella corretta. Le prove si fanno **a mano, nelle pagine vere** del
 gestionale, come le farebbe un attaccante: un indirizzo cambiato nella barra, un modulo compilato,
@@ -268,10 +268,10 @@ La password è la stessa per tutti: `Rampart-Demo-2026`.
 
 | Utente | Nome | Ruolo |
 |---|---|---|
-| `anna` | Anna Rossi | Amministratore |
-| `mario` | Mario Bianchi | Operatore |
-| `verdi` | Studio Verdi | Cliente (portale) |
-| `lumen` | Ottica Lumen | Cliente (portale) |
+| `anna` | Anna Reed | Amministratore |
+| `mark` | Mark Bishop | Operatore |
+| `greenfield` | Greenfield Studio | Cliente (portale) |
+| `lumen` | Lumen Optics | Cliente (portale) |
 
 Una volta dentro, il menu in alto a destra (**Entra come…**) cambia utente senza password.
 Esiste solo in questa applicazione dimostrativa ed è attivo solo in ambiente Development.
@@ -303,7 +303,7 @@ Le prove usano solo pagine e strumenti che un utente ha già a disposizione:
 | Due schede sulla stessa pagina | tasto destro sulla scheda › *Duplica* | 3, 7, 11, 16 |
 | Gli strumenti per sviluppatori (F12) | scheda *Elements* (7.4), scheda *Console* (8.1, 11.2) | 7, 8, 11 |
 | File di prova da scaricare | `/lab/file/...`, indicati nei passi | 10, 18 |
-| Il sito del truffatore | `https://localhost:5002` (pagine dei capitoli 4 e 15, `/pannello`) | 4, 15 |
+| Il sito del truffatore | `https://localhost:5002` (pagine dei capitoli 4 e 15, `/panel`) | 4, 15 |
 | **Posta finta** | menu *Strumenti*: le email che Rampart «spedisce» | 12, 15 |
 | **Registro** | menu *Strumenti*: il registro interno dell'applicazione | 13, 14 |
 | **Vista database** | menu dell'amministratore, solo nel Laboratorio | 12 |
@@ -354,7 +354,7 @@ l'attacco riesce sulla versione vulnerabile, un altro che viene bloccato su quel
 ## Struttura
 ```
 src/Rampart.Web/
-  Domain/         il dominio di Carta & Co. (clienti, ordini, fatture, utenti)
+  Domain/         il dominio di Paper & Co. (clienti, ordini, fatture, utenti)
   Data/           database SQLite: schema, dati iniziali, letture comuni
   Auth/           accesso e uscita
   Infrastructure/ posta finta, registro in memoria, azioni comuni delle pagine

@@ -11,21 +11,21 @@ public sealed class SlowRegexCase : Ch10Case
     public override string Summary =>
         "Nella pagina «Documenti» controlli un testo di 26 lettere «a» e un punto esclamativo: nella versione vulnerabile la validazione tiene occupata la CPU per secondi (ReDoS).";
     public override string BookReference => "capitolo 10, caso 10.2";
-    public override CodeLocation VulnerableCode => new("Ch10.ResourceConsumption/Vulnerable/SlowRegex.cs", "regex-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch10.ResourceConsumption/Secure/SafeTextValidator.cs", "validazione-corretta");
+    public override CodeLocation VulnerableCode => new("Ch10.ResourceConsumption/Vulnerable/SlowRegex.cs", "regex-vulnerable");
+    public override CodeLocation SecureCode => new("Ch10.ResourceConsumption/Secure/SafeTextValidator.cs", "validation-secure");
 
     // Molte 'a' seguite da un carattere che non corrisponde: fa esplodere il backtracking.
     public static readonly string Payload = new string('a', 26) + "!";
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Mario Bianchi (Operatore), nella pagina «Documenti».",
+        "Dopo l'accesso sei nel gestionale come Mark Bishop (Operatore), nella pagina «Documenti».",
         "Nel riquadro «Controlla un testo» scrivi `aaaa` e premi «Controlla il testo»: la risposta arriva subito, valido.",
         "Ora scrivi 26 lettere «a» seguite da un punto esclamativo, cioè `aaaaaaaaaaaaaaaaaaaaaaaaaa!`, e premi di nuovo «Controlla il testo». Conta quanto aspetti.",
     ];
 
     public override ManualTrial Trial => new(
-        Username: "mario",
+        Username: "mark",
         StartPath: "/documents",
         Vulnerable: new TrialInstructions(
             Steps,

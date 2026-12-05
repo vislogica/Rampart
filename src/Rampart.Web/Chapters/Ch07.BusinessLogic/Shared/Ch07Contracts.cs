@@ -16,7 +16,7 @@ public sealed class InvoiceDocument
     public DateTime? IssueDate { get; init; }
     public string CustomerName { get; init; } = "";
     public string CustomerAddress { get; init; } = "";
-    public string PaymentIban { get; init; } = "";
+    public string PaymentAccount { get; init; } = "";
     public decimal Total { get; init; }
 }
 

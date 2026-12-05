@@ -6,7 +6,7 @@ using Rampart.Web.Lab;
 namespace Rampart.Tests.Ch02;
 
 // Capitolo 2 — Iniezioni.
-// Ogni test rifà la prova a mano del Laboratorio: inizia la prova, entra come Ottica Lumen e fa
+// Ogni test rifà la prova a mano del Laboratorio: inizia la prova, entra come Lumen Optics e fa
 // quello che farebbe il lettore. Sulla versione vulnerabile l'attacco riesce, su quella corretta no.
 // Ogni test ha il suo RampartFactory (database nuovo), perché il caso 2.2 cambia una nota.
 public class Ch02InjectionTests
@@ -20,11 +20,11 @@ public class Ch02InjectionTests
         using var factory = new RampartFactory();
         var client = await StartTrialAsLumenAsync(factory, "sql-injection", CodeVariant.Vulnerable);
 
-        var html = await client.GetStringAsync($"/portal?cerca={Uri.EscapeDataString(Payload)}");
+        var html = await client.GetStringAsync($"/portal?search={Uri.EscapeDataString(Payload)}");
 
         Assert.Contains("ORD-2026-0101", html);
-        Assert.Contains("Studio Verdi", html);
-        Assert.Contains("Ferramenta Nord", html);
+        Assert.Contains("Greenfield Studio", html);
+        Assert.Contains("Northside Hardware", html);
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public class Ch02InjectionTests
         using var factory = new RampartFactory();
         var client = await StartTrialAsLumenAsync(factory, "sql-injection", CodeVariant.Secure);
 
-        var html = await client.GetStringAsync($"/portal?cerca={Uri.EscapeDataString(Payload)}");
+        var html = await client.GetStringAsync($"/portal?search={Uri.EscapeDataString(Payload)}");
 
         Assert.Contains("Nessun ordine trovato", html);
         Assert.DoesNotContain("ORD-2026-0101", html);
@@ -47,7 +47,7 @@ public class Ch02InjectionTests
         using var factory = new RampartFactory();
         var client = await StartTrialAsLumenAsync(factory, "sql-injection", variant);
 
-        var html = await client.GetStringAsync("/portal?cerca=0105");
+        var html = await client.GetStringAsync("/portal?search=0105");
 
         Assert.Contains("ORD-2026-0105", html);
         Assert.DoesNotContain("ORD-2026-0102", html);
@@ -78,7 +78,7 @@ public class Ch02InjectionTests
         using var factory = new RampartFactory();
         var client = await factory.CreateClientAsAsync("lumen");
 
-        var html = await client.GetStringAsync($"/portal?cerca={Uri.EscapeDataString(Payload)}");
+        var html = await client.GetStringAsync($"/portal?search={Uri.EscapeDataString(Payload)}");
 
         Assert.Contains("Nessun ordine trovato", html);
     }
@@ -89,21 +89,21 @@ public class Ch02InjectionTests
         using var factory = new RampartFactory();
         var client = await factory.CreateClientAsAsync("lumen");
 
-        // L'ordine 6 è una bozza di Ferramenta Nord.
-        var location = await SaveNoteAsync(client, 6, "nota di Ottica Lumen");
+        // L'ordine 6 è una bozza di Northside Hardware.
+        var location = await SaveNoteAsync(client, 6, "nota di Lumen Optics");
 
-        Assert.EndsWith("nota=rifiutata", location);
+        Assert.EndsWith("note=rejected", location);
     }
 
-    // I passi del lettore nel caso 2.2: Ottica Lumen scrive la nota dell'ordine 5 (ORD-2026-0105),
-    // poi si passa a Mario Bianchi e si apre lo stesso ordine dalla pagina dello staff.
+    // I passi del lettore nel caso 2.2: Lumen Optics scrive la nota dell'ordine 5 (ORD-2026-0105),
+    // poi si passa a Mark Bishop e si apre lo stesso ordine dalla pagina dello staff.
     private static async Task<string> WriteNoteThenOpenAsMarioAsync(RampartFactory factory, CodeVariant variant)
     {
         var client = await StartTrialAsLumenAsync(factory, "xss", variant);
         var location = await SaveNoteAsync(client, 5, Script);
-        Assert.EndsWith("nota=salvata", location);
+        Assert.EndsWith("note=saved", location);
 
-        await LabLogin.LoginAsync(client, "mario", SeedData.DemoPassword);
+        await LabLogin.LoginAsync(client, "mark", SeedData.DemoPassword);
         return await client.GetStringAsync("/orders/5");
     }
 
@@ -114,7 +114,7 @@ public class Ch02InjectionTests
         var match = Regex.Match(page, """name="__RequestVerificationToken"[^>]*?value="(?<v>[^"]+)"|value="(?<v>[^"]+)"[^>]*?name="__RequestVerificationToken" """);
         var token = match.Success ? WebUtility.HtmlDecode(match.Groups["v"].Value) : await LabLogin.GetAntiforgeryTokenAsync(client);
 
-        using var response = await client.PostAsync($"/portal/orders/{orderId}/nota", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var response = await client.PostAsync($"/portal/orders/{orderId}/note", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Notes"] = notes,
@@ -128,7 +128,7 @@ public class Ch02InjectionTests
     {
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        using var start = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var start = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "2",

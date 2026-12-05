@@ -29,7 +29,7 @@ public class ManualTrialTests
 
         private static TrialInstructions Instructions(string step) => new(
             [step], "Succede qualcosa.", "Dimostra qualcosa.",
-            new BreakpointHint("Chapters/Ch00/Fake.cs", "sulla riga del PASSO 1", ["`x` vale 1"]));
+            new BreakpointHint("Chapters/Ch00/Fake.cs", "sulla riga del STEP 1", ["`x` vale 1"]));
 
         public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
         {
@@ -82,7 +82,7 @@ public class ManualTrialTests
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
 
-        var response = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        var response = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "1",
@@ -101,14 +101,14 @@ public class ManualTrialTests
         await StartAsync(client, CodeVariant.Secure);
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
 
-        var response = await client.PostAsync("/lab/prova/fine", new FormUrlEncodedContent(new Dictionary<string, string>
+        var response = await client.PostAsync("/lab/trial/end", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Done"] = "true",
         }));
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("/lab/ch01?provato=fake-trial&versione=Secure", response.Headers.Location?.OriginalString);
+        Assert.Equal("/lab/ch01?tried=fake-trial&version=Secure", response.Headers.Location?.OriginalString);
         var cookies = string.Join(";", response.Headers.GetValues("Set-Cookie"));
         Assert.Contains($"{ActiveTrial.CookieName}=;", cookies);
     }
@@ -127,7 +127,7 @@ public class ManualTrialTests
     private static async Task<HttpResponseMessage> StartAsync(HttpClient client, CodeVariant variant)
     {
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        return await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        return await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "1",

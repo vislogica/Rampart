@@ -10,15 +10,15 @@ public sealed class OpenRedirectCase : Ch15Case
     public override IReadOnlyList<string> LabUsers => ["lumen"];
     public override string Title => "Reindirizzamento aperto";
     public override string Summary =>
-        "Un'email trappola porta Ottica Lumen al login vero di Rampart, ma con un indirizzo di ritorno verso il sito del truffatore: nella versione vulnerabile, dopo l'accesso, Rampart ce lo manda.";
+        "Un'email trappola porta Lumen Optics al login vero di Rampart, ma con un indirizzo di ritorno verso il sito del truffatore: nella versione vulnerabile, dopo l'accesso, Rampart ce lo manda.";
     public override string BookReference => "capitolo 15, caso 15.1";
-    public override CodeLocation VulnerableCode => new("Ch15.OpenRedirect/Vulnerable/RedirectApi.cs", "open-redirect-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch15.OpenRedirect/Secure/RedirectApi.cs", "open-redirect-corretto");
+    public override CodeLocation VulnerableCode => new("Ch15.OpenRedirect/Vulnerable/RedirectApi.cs", "open-redirect-vulnerable");
+    public override CodeLocation SecureCode => new("Ch15.OpenRedirect/Secure/RedirectApi.cs", "open-redirect-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel portale come Ottica Lumen. Ora fai il truffatore: apri una nuova scheda all'indirizzo `https://localhost:5002/pannello` (il sito del truffatore, su un'altra porta) e premi «Manda l'email trappola».",
-        "Torna alla scheda di Rampart e apri «Posta finta»: c'è l'email «La tua fattura di ottobre è pronta», che sembra di Carta & Co. Guarda il link: comincia con l'indirizzo vero di Rampart, `https://localhost:5001/login`, ma dopo `returnUrl=` c'è l'indirizzo del truffatore.",
+        "Dopo l'accesso sei nel portale come Lumen Optics. Ora fai il truffatore: apri una nuova scheda all'indirizzo `https://localhost:5002/panel` (il sito del truffatore, su un'altra porta) e premi «Manda l'email trappola».",
+        "Torna alla scheda di Rampart e apri «Posta finta»: c'è l'email «La tua fattura di ottobre è pronta», che sembra di Paper & Co. Guarda il link: comincia con l'indirizzo vero di Rampart, `https://localhost:5001/login`, ma dopo `returnUrl=` c'è l'indirizzo del truffatore.",
         "Clicca il link: si apre la pagina di accesso vera di Rampart. Entra come lumen (i campi sono già compilati) e premi «Accedi».",
         "Guarda dove ti porta il browser.",
     ];
@@ -28,7 +28,7 @@ public sealed class OpenRedirectCase : Ch15Case
         StartPath: "/portal",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Dopo l'accesso il browser lascia Rampart e arriva su `https://localhost:5002/sessione-scaduta`: una pagina che imita Rampart e chiede di nuovo le credenziali. Se le scrivi e premi «Accedi», la pagina mostra che il truffatore le ha ricevute.",
+            Expected: "Dopo l'accesso il browser lascia Rampart e arriva su `https://localhost:5002/session-expired`: una pagina che imita Rampart e chiede di nuovo le credenziali. Se le scrivi e premi «Accedi», la pagina mostra che il truffatore le ha ricevute.",
             Proves: "Rampart rimanda l'utente all'indirizzo di ritorno senza controllarlo. La vittima è partita da un link vero di Rampart e ha fatto un accesso vero: per questo si fida della pagina dopo.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch15.OpenRedirect/Vulnerable/RedirectApi.cs",

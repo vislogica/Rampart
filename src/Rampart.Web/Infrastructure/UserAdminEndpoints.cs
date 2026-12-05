@@ -14,9 +14,9 @@ public static class UserAdminEndpoints
 
     public static void MapUserAdminEndpoints(this IEndpointRouteBuilder app)
     {
-        // Attiva o disattiva un utente. Nel caso 3.2 del Laboratorio, Anna Rossi disattiva Ottica
+        // Attiva o disattiva un utente. Nel caso 3.2 del Laboratorio, Anna Reed disattiva Ottica
         // Lumen mentre è collegata. [FromForm] fa scattare la verifica del token antiforgery.
-        app.MapPost("/users/{userId:int}/attivo", async (int userId, [FromForm] ActiveForm form,
+        app.MapPost("/users/{userId:int}/active", async (int userId, [FromForm] ActiveForm form,
             HttpContext http, UserStore users, ILoggerFactory loggerFactory) =>
         {
             // Un amministratore non può disattivare sé stesso: resterebbe chiuso fuori.

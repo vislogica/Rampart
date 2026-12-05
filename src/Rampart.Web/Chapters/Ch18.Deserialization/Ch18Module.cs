@@ -37,7 +37,7 @@ public sealed class Ch18Module : ILabChapterModule
 
         // 18.1 Il file d'attacco: un cliente il cui nome è un'entità esterna che punta al file
         // riservato FINTO del Laboratorio (lo stesso del capitolo 9), accanto al database.
-        app.MapGet("/lab/file/cliente.xml", (DocumentStore store) =>
+        app.MapGet("/lab/file/customer.xml", (DocumentStore store) =>
         {
             string secret = new Uri(Path.Combine(store.DataFolder, Ch09Module.SecretFileName)).AbsoluteUri;
             string xml =
@@ -54,7 +54,7 @@ public sealed class Ch18Module : ILabChapterModule
         }).RequireAuthorization(Policies.Staff);
 
         // 18.2 Il file d'attacco: al posto di un ordine, chiede di costruire la classe DangerousType.
-        app.MapGet("/lab/file/ordine.json", () =>
+        app.MapGet("/lab/file/order.json", () =>
         {
             string json = $$"""{"$type":"{{typeof(Vulnerable.DangerousType).FullName}}, Rampart.Web"}""";
             return Results.File(System.Text.Encoding.UTF8.GetBytes(json), "application/json", "ordine.json");

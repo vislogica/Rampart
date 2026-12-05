@@ -55,9 +55,9 @@ public class Ch13ErrorHandlingTests
     public async Task Vulnerable_note_is_served_on_a_failed_check()
     {
         using var factory = new RampartFactory();
-        var mario = await StartTrialAsync(factory, "fail-open", CodeVariant.Vulnerable, "mario");
+        var mark = await StartTrialAsync(factory, "fail-open", CodeVariant.Vulnerable, "mark");
 
-        using var response = await mario.GetAsync("/orders/1/note");
+        using var response = await mark.GetAsync("/orders/1/note");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("Nota riservata", await response.Content.ReadAsStringAsync());
@@ -67,28 +67,28 @@ public class Ch13ErrorHandlingTests
     public async Task Secure_note_is_denied_on_a_failed_check()
     {
         using var factory = new RampartFactory();
-        var mario = await StartTrialAsync(factory, "fail-open", CodeVariant.Secure, "mario");
+        var mark = await StartTrialAsync(factory, "fail-open", CodeVariant.Secure, "mark");
 
-        using var response = await mario.GetAsync("/orders/1/note");
+        using var response = await mark.GetAsync("/orders/1/note");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
-    // «Emetti la fattura» sulla bozza 3 (Panificio Sole) con il numero 14, già usato da 2026/014.
+    // «Emetti la fattura» sulla bozza 3 (Sunrise Bakery) con il numero 14, già usato da 2026/014.
     // Il server torna alla pagina della bozza, che apre la finestra con il messaggio: si legge quello.
     private static async Task<string> IssueDraftWithUsedNumberAsync(HttpClient client)
     {
         using var response = await IssueDraftAsync(client, 14);
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         string location = response.Headers.Location?.OriginalString ?? "";
-        Assert.StartsWith("/invoices/3/modifica?errore-emissione=", location);
+        Assert.StartsWith("/invoices/3/edit?issue-error=", location);
         string key = location[(location.IndexOf('=') + 1)..];
         return Ch13Shared.FindError(key) ?? "";
     }
 
     private static async Task<HttpResponseMessage> IssueDraftAsync(HttpClient client, int number)
     {
-        var page = await client.GetStringAsync("/invoices/3/modifica");
+        var page = await client.GetStringAsync("/invoices/3/edit");
         var form = Regex.Match(page, """<form[^>]*action="/invoices/issue".*?</form>""", RegexOptions.Singleline).Value;
         var token = Regex.Match(form, """name="__RequestVerificationToken"[^>]*?value="(?<t>[^"]+)"|value="(?<t>[^"]+)"[^>]*?name="__RequestVerificationToken" """);
         Assert.True(token.Success, "Il riquadro «Emetti la fattura» non c'è nella pagina della bozza.");
@@ -106,7 +106,7 @@ public class Ch13ErrorHandlingTests
     {
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        using var start = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var start = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "13",

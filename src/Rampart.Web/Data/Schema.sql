@@ -4,10 +4,10 @@
 CREATE TABLE Customer (
     Id          INTEGER PRIMARY KEY AUTOINCREMENT,
     Name        TEXT    NOT NULL,
-    VatNumber   TEXT    NOT NULL,
+    TaxId   TEXT    NOT NULL,
     Email       TEXT    NOT NULL,
     Address     TEXT    NOT NULL,
-    Iban        TEXT    NOT NULL,
+    BankAccount        TEXT    NOT NULL,
     CreditLimit NUMERIC NOT NULL DEFAULT 0
 );
 
@@ -60,7 +60,7 @@ CREATE TABLE Invoice (
     -- l'anagrafica del cliente o le coordinate bancarie dell'azienda (capitolo 7).
     IssuedCustomerName    TEXT NULL,
     IssuedCustomerAddress TEXT NULL,
-    IssuedPaymentIban     TEXT NULL
+    IssuedPaymentAccount     TEXT NULL
 );
 -- Un numero di fattura non si ripete nello stesso anno.
 CREATE UNIQUE INDEX UX_Invoice_Year_Number ON Invoice(Year, Number) WHERE Number IS NOT NULL;
@@ -77,7 +77,7 @@ CREATE TABLE InvoiceLine (
 CREATE TABLE CompanySettings (
     Id          INTEGER PRIMARY KEY CHECK (Id = 1),
     CompanyName TEXT NOT NULL,
-    PaymentIban TEXT NOT NULL      -- IBAN su cui i clienti pagano le fatture
+    PaymentAccount TEXT NOT NULL      -- IBAN su cui i clienti pagano le fatture
 );
 
 CREATE TABLE Coupon (

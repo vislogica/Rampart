@@ -1,11 +1,11 @@
 @* L'esito di un modulo appena inviato. Le azioni dei moduli tornano alla pagina con
-   "?esito=salvato" oppure con "?errore=..." e il messaggio da mostrare. *@
+   "?result=saved" oppure con "?error=..." e il messaggio da mostrare. *@
 
 @if (!string.IsNullOrEmpty(Error))
 {
     <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@Error</MudAlert>
 }
-else if (Outcome == "salvato")
+else if (Outcome == "saved")
 {
     <MudAlert Severity="Severity.Success" Dense="true" Class="mb-3">@SuccessText</MudAlert>
 }

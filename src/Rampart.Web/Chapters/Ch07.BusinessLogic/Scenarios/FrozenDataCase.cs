@@ -8,15 +8,15 @@ public sealed class FrozenDataCase : Ch07Case
     public override string Slug => "frozen-data";
     public override string Title => "Dati non congelati";
     public override string Summary =>
-        "Entri come l'amministratrice Anna Rossi. Il documento di una fattura emessa legge IBAN e cliente dai dati di oggi: chi cambia l'IBAN aziendale cambia anche le fatture vecchie.";
+        "Entri come l'amministratrice Anna Reed. Il documento di una fattura emessa legge IBAN e cliente dai dati di oggi: chi cambia l'IBAN aziendale cambia anche le fatture vecchie.";
     public override string BookReference => "capitolo 7, caso 7.2";
     public override string Owasp => "OWASP A06:2025 Insecure Design · A08:2025 Software or Data Integrity Failures";
-    public override CodeLocation VulnerableCode => new("Ch07.BusinessLogic/Vulnerable/InvoiceService.cs", "documento-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch07.BusinessLogic/Secure/InvoiceService.cs", "documento-corretto");
+    public override CodeLocation VulnerableCode => new("Ch07.BusinessLogic/Vulnerable/InvoiceService.cs", "document-vulnerable");
+    public override CodeLocation SecureCode => new("Ch07.BusinessLogic/Secure/InvoiceService.cs", "document-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Anna Rossi (Amministratrice), nella pagina «Fatture». Immagina che le sue credenziali siano state rubate.",
+        "Dopo l'accesso sei nel gestionale come Anna Reed (Amministratrice), nella pagina «Fatture». Immagina che le sue credenziali siano state rubate.",
         "Guarda la colonna «IBAN su cui pagare»: le fatture già emesse, 2026/014 e 2026/015, riportano l'IBAN aziendale che finisce con 123456.",
         "Apri «Impostazioni» nel menu. Nel campo «Nuovo IBAN su cui pagare» scrivi `IT00X0000000000000000000000` e premi «Salva l'IBAN». È un'operazione legittima per un amministratore.",
         "La pagina conferma «IBAN aziendale aggiornato» e mostra il nuovo IBAN, come deve essere.",

@@ -13,7 +13,7 @@
             </CellTemplate>
         </TemplateColumn>
         <TemplateColumn Title="Data">
-            <CellTemplate>@(context.Item.IssueDate?.ToString("dd/MM/yyyy") ?? "—")</CellTemplate>
+            <CellTemplate>@(context.Item.IssueDate?.ToString("MM/dd/yyyy") ?? "—")</CellTemplate>
         </TemplateColumn>
         @if (ShowCustomer)
         {
@@ -22,10 +22,10 @@
         <TemplateColumn Title="Totale">
             <CellTemplate>@Labels.Money(context.Item.Total)</CellTemplate>
         </TemplateColumn>
-        @if (PaymentIbans is not null)
+        @if (PaymentAccounts is not null)
         {
             <TemplateColumn Title="IBAN su cui pagare">
-                <CellTemplate>@(PaymentIbans.GetValueOrDefault(context.Item.Id) ?? "—")</CellTemplate>
+                <CellTemplate>@(PaymentAccounts.GetValueOrDefault(context.Item.Id) ?? "—")</CellTemplate>
             </TemplateColumn>
         }
         <TemplateColumn Title="Stato">
@@ -42,7 +42,7 @@
                 <CellTemplate>
                     @if (context.Item.Status == InvoiceStatus.Draft)
                     {
-                        <MudLink Href="@($"/invoices/{context.Item.Id}/modifica")">Modifica</MudLink>
+                        <MudLink Href="@($"/invoices/{context.Item.Id}/edit")">Modifica</MudLink>
                     }
                 </CellTemplate>
             </TemplateColumn>
@@ -56,5 +56,5 @@
     // Il numero diventa un collegamento al dettaglio della fattura (solo per lo staff).
     [Parameter] public bool LinkToDetail { get; set; }
     // L'IBAN stampato sul documento di ogni fattura emessa (caso 7.2 del Laboratorio).
-    [Parameter] public IReadOnlyDictionary<int, string>? PaymentIbans { get; set; }
+    [Parameter] public IReadOnlyDictionary<int, string>? PaymentAccounts { get; set; }
 }

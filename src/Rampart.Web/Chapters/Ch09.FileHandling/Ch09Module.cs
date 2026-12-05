@@ -65,10 +65,10 @@ public sealed class Ch09Module : ILabChapterModule
         string dataFolder = Path.GetDirectoryName(root)!;
         Directory.CreateDirectory(root);
 
-        // PASSO 1: si toglie l'eventuale file uscito dalla cartella in una prova del 9.1.
+        // STEP 1: si toglie l'eventuale file uscito dalla cartella in una prova del 9.1.
         TryDelete(Path.Combine(dataFolder, "fuori-dai-documenti.pdf"));
 
-        // PASSO 2: il documento di esempio dell'ordine, salvato con un nome deciso dal server (GUID).
+        // STEP 2: il documento di esempio dell'ordine, salvato con un nome deciso dal server (GUID).
         string storedName = $"{Guid.NewGuid():N}.png";
         byte[] demo = Convert.FromBase64String(DemoPngBase64);
         await File.WriteAllBytesAsync(Path.Combine(root, storedName), demo, ct);
@@ -80,7 +80,7 @@ public sealed class Ch09Module : ILabChapterModule
             new { order = TrialOrderId, original = DemoDocumentName, stored = storedName, size = demo.Length, now = DateTime.UtcNow.ToString("o") },
             transaction: tx);
 
-        // PASSO 3: il file riservato finto, accanto alla cartella dei documenti (un passo più su).
+        // STEP 3: il file riservato finto, accanto alla cartella dei documenti (un passo più su).
         await File.WriteAllTextAsync(Path.Combine(dataFolder, SecretFileName), SecretContent, ct);
     }
 

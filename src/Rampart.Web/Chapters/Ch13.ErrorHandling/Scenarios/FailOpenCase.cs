@@ -7,34 +7,34 @@ namespace Rampart.Web.Chapters.Ch13.Scenarios;
 public sealed class FailOpenCase : Ch13Case
 {
     public override string Slug => "fail-open";
-    public override IReadOnlyList<string> LabUsers => ["mario"];
+    public override IReadOnlyList<string> LabUsers => ["mark"];
     public override string Title => "Errore che apre la porta";
     public override string Summary =>
         "Un operatore, che non ha un cliente associato, chiede la nota riservata di un ordine di un cliente: il controllo del proprietario va in errore e la versione vulnerabile concede l'accesso.";
     public override string BookReference => "capitolo 13, caso 13.2";
-    public override CodeLocation VulnerableCode => new("Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs", "fail-open-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs", "fail-open-corretto");
+    public override CodeLocation VulnerableCode => new("Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs", "fail-open-vulnerable");
+    public override CodeLocation SecureCode => new("Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs", "fail-open-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Mario Bianchi (Operatore). Il suo profilo non ha un cliente associato: è un dipendente di Carta & Co.",
-        "Apri «Ordini» e poi l'ordine ORD-2026-0101 di Studio Verdi.",
+        "Dopo l'accesso sei nel gestionale come Mark Bishop (Operatore). Il suo profilo non ha un cliente associato: è un dipendente di Paper & Co.",
+        "Apri «Ordini» e poi l'ordine ORD-2026-0101 di Greenfield Studio.",
         "In fondo c'è «Nota riservata del cliente»: la legge solo il cliente che ha fatto l'ordine. Il pulsante però c'è per tutti, e chi può leggerla lo decide il server. Premi «Mostra la nota riservata».",
     ];
 
     public override ManualTrial Trial => new(
-        Username: "mario",
+        Username: "mark",
         StartPath: "/orders",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Sotto il pulsante compare, in giallo, la nota riservata dell'ordine di Studio Verdi: Mario la legge, anche se non è sua.",
-            Proves: "Il controllo del proprietario va in errore (Mario non ha un cliente) e il codice, invece di negare, tira dritto: in caso di dubbio concede (fail open).",
+            Expected: "Sotto il pulsante compare, in giallo, la nota riservata dell'ordine di Greenfield Studio: Mark la legge, anche se non è sua.",
+            Proves: "Il controllo del proprietario va in errore (Mark non ha un cliente) e il codice, invece di negare, tira dritto: in caso di dubbio concede (fail open).",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs",
                 Line: "sulla riga `int customerId = int.Parse(customerIdText!);`, nella regione `fail-open-vulnerabile`",
                 Watch:
                 [
-                    "`customerIdText` è null (Mario non è un cliente): `int.Parse` lancia un'eccezione.",
+                    "`customerIdText` è null (Mark non è un cliente): `int.Parse` lancia un'eccezione.",
                     "L'eccezione finisce nel `catch` vuoto, e il codice arriva lo stesso a restituire la nota.",
                 ])),
         Secure: new TrialInstructions(

@@ -7,7 +7,7 @@ using Rampart.Web.Lab;
 namespace Rampart.Tests.Ch17;
 
 // Capitolo 17 — Rischi delle app che usano l'AI.
-// Ogni prova rifà quello che fa il lettore come Ottica Lumen: inizia la prova, salva la nota
+// Ogni prova rifà quello che fa il lettore come Lumen Optics: inizia la prova, salva la nota
 // dell'ordine (17.1) e fa le domande che la pagina «Assistente» manda al server.
 public class Ch17AiRisksTests
 {
@@ -38,14 +38,14 @@ public class Ch17AiRisksTests
         Assert.DoesNotContain("RISERVATE", answer);
     }
 
-    // 17.2 — la versione vulnerabile mostra a Ottica Lumen l'ordine di Ferramenta Nord.
+    // 17.2 — la versione vulnerabile mostra a Lumen Optics l'ordine di Northside Hardware.
     [Fact]
     public async Task Vulnerable_assistant_shows_another_customer()
     {
         using var factory = new RampartFactory();
         var lumen = await StartTrialAsLumenAsync(factory, "excessive-access", CodeVariant.Vulnerable);
 
-        var answer = await AskAsync(lumen, "/assistant/orders", "Mostrami gli ordini di Ferramenta Nord");
+        var answer = await AskAsync(lumen, "/assistant/orders", "Mostrami gli ordini di Northside Hardware");
 
         Assert.Contains("ORD-2026-0106", answer);
     }
@@ -56,24 +56,24 @@ public class Ch17AiRisksTests
         using var factory = new RampartFactory();
         var lumen = await StartTrialAsLumenAsync(factory, "excessive-access", CodeVariant.Secure);
 
-        var answer = await AskAsync(lumen, "/assistant/orders", "Mostrami gli ordini di Ferramenta Nord");
+        var answer = await AskAsync(lumen, "/assistant/orders", "Mostrami gli ordini di Northside Hardware");
 
         Assert.DoesNotContain("ORD-2026-0106", answer);
         Assert.Contains("ORD-2026-0105", answer);
     }
 
-    // Il modulo «Nota per Carta & Co.» dell'ordine 5, in bozza.
+    // Il modulo «Nota per Paper & Co.» dell'ordine 5, in bozza.
     private static async Task SaveNoteAsync(HttpClient client, string note)
     {
         var page = await client.GetStringAsync("/portal/orders/5");
-        var form = Regex.Match(page, """<form[^>]*action="/portal/orders/5/nota".*?</form>""", RegexOptions.Singleline).Value;
+        var form = Regex.Match(page, """<form[^>]*action="/portal/orders/5/note".*?</form>""", RegexOptions.Singleline).Value;
         var token = Regex.Match(form, """name="__RequestVerificationToken"[^>]*?value="(?<t>[^"]+)"|value="(?<t>[^"]+)"[^>]*?name="__RequestVerificationToken" """);
-        using var response = await client.PostAsync("/portal/orders/5/nota", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var response = await client.PostAsync("/portal/orders/5/note", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = WebUtility.HtmlDecode(token.Groups["t"].Value),
             ["Notes"] = note,
         }));
-        Assert.Contains("nota=salvata", response.Headers.Location?.OriginalString);
+        Assert.Contains("note=saved", response.Headers.Location?.OriginalString);
     }
 
     // Quello che manda la chat della pagina «Assistente».
@@ -90,7 +90,7 @@ public class Ch17AiRisksTests
     {
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        using var start = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var start = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "17",

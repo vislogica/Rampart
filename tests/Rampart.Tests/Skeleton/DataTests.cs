@@ -56,7 +56,7 @@ public class DataTests(RampartFactory factory) : IClassFixture<RampartFactory>
         _ = factory.Server;
         var mailbox = factory.Services.GetRequiredService<FakeMailbox>();
 
-        await mailbox.SendAsync("anna.rossi@cartaeco.example", "Prova", "<p>Ciao</p>");
+        await mailbox.SendAsync("anna.reed@paperco.example", "Prova", "<p>Ciao</p>");
 
         Assert.Contains(await mailbox.GetAllAsync(), m => m.Subject == "Prova");
     }

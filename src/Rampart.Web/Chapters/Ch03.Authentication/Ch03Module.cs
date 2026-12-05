@@ -46,7 +46,7 @@ public sealed class Ch03Module : ILabChapterModule
     }
 
     // A ogni prova si riattivano gli utenti dimostrativi: dopo la versione vulnerabile del caso 3.2
-    // Ottica Lumen è disattivata, e senza questo non potrebbe entrare nella prova successiva.
+    // Lumen Optics è disattivata, e senza questo non potrebbe entrare nella prova successiva.
     private sealed class DemoUsersReactivation(UserStore users) : ILabStateReset
     {
         public async Task ResetAsync()

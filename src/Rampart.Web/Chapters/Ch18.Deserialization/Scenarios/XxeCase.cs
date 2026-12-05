@@ -12,13 +12,13 @@ public sealed class XxeCase : Ch18Case
     public override string Summary =>
         "Anna importa un cliente da un file XML che, al posto del nome, contiene un riferimento a un file del server: la versione vulnerabile lo apre e il contenuto riservato finisce nell'elenco dei clienti.";
     public override string BookReference => "capitolo 18, caso 18.1";
-    public override CodeLocation VulnerableCode => new("Ch18.Deserialization/Vulnerable/UnsafeXmlImport.cs", "xml-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch18.Deserialization/Secure/SafeXmlImport.cs", "xml-corretto");
+    public override CodeLocation VulnerableCode => new("Ch18.Deserialization/Vulnerable/UnsafeXmlImport.cs", "xml-vulnerable");
+    public override CodeLocation SecureCode => new("Ch18.Deserialization/Secure/SafeXmlImport.cs", "xml-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Anna Rossi, nella pagina «Clienti». In fondo c'è il riquadro «Importa un cliente da XML».",
-        "Scarica il file di prova: nella barra degli indirizzi, dopo il nome del sito, scrivi `/lab/file/cliente.xml` e premi Invio. Il browser salva `cliente.xml`.",
+        "Dopo l'accesso sei nel gestionale come Anna Reed, nella pagina «Clienti». In fondo c'è il riquadro «Importa un cliente da XML».",
+        "Scarica il file di prova: nella barra degli indirizzi, dopo il nome del sito, scrivi `/lab/file/customer.xml` e premi Invio. Il browser salva `cliente.xml`.",
         "Aprilo con il Blocco note. Il nome del cliente non c'è: al suo posto c'è `&segreto;`, un'entità definita in cima al file che punta a un file del server (`chiavi-di-servizio-finte.txt`, un file riservato finto del Laboratorio).",
         "Torna a «Clienti», scegli `cliente.xml` nel riquadro dell'importazione e premi «Importa».",
     ];

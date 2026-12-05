@@ -20,9 +20,9 @@ public sealed class Ch07Module : ILabChapterModule
         public decimal UnitPrice { get; set; }
     }
 
-    public sealed class IbanForm
+    public sealed class BankAccountForm
     {
-        public string? Iban { get; set; }
+        public string? BankAccount { get; set; }
     }
 
     public sealed class OrderStatusForm
@@ -57,24 +57,24 @@ public sealed class Ch07Module : ILabChapterModule
         // corretta. Dopo l'azione si torna alla pagina, con l'esito o il messaggio d'errore nell'indirizzo.
         // [FromForm] fa scattare la verifica automatica del token antiforgery.
 
-        // 7.1 Fattura emessa modificabile: il modulo della pagina /invoices/{numero}/modifica.
-        app.MapPost("/invoices/{invoiceId:int}/righe/{lineId:int}",
+        // 7.1 Fattura emessa modificabile: il modulo della pagina /invoices/{numero}/edit.
+        app.MapPost("/invoices/{invoiceId:int}/lines/{lineId:int}",
                 (int invoiceId, int lineId, [FromForm] InvoiceLineForm form, HttpContext http, IServiceProvider sp) =>
-                    RunAndReturnAsync($"/invoices/{invoiceId}/modifica", () =>
+                    RunAndReturnAsync($"/invoices/{invoiceId}/edit", () =>
                         Service<IInvoiceService>(http, sp, "issued-invoice")
                             .UpdateLineAsync(invoiceId, lineId, new UpdateInvoiceLineRequest(form.Quantity, form.UnitPrice))))
             .RequireAuthorization(Policies.Staff);
 
         // 7.2 Operazione legittima riservata agli amministratori (cambio IBAN aziendale), uguale per le
         // due versioni: il modulo della pagina /settings. La differenza sta nel documento della fattura.
-        app.MapPost("/settings/iban",
-                (HttpContext http, [FromForm] IbanForm form, CompanySettingsService settings) =>
+        app.MapPost("/settings/bank-account",
+                (HttpContext http, [FromForm] BankAccountForm form, CompanySettingsService settings) =>
                     RunAndReturnAsync("/settings", () =>
-                        settings.ChangePaymentIbanAsync((form.Iban ?? "").Trim(), http.User.Identity!.Name!)))
+                        settings.ChangePaymentAccountAsync((form.BankAccount ?? "").Trim(), http.User.Identity!.Name!)))
             .RequireAuthorization(p => p.RequireRole("Admin"));
 
         // 7.3 Passaggio di stato: i pulsanti «Approva», «Spedisci» e «Annulla» della pagina /orders/{numero}.
-        app.MapPost("/orders/{orderId:int}/stato",
+        app.MapPost("/orders/{orderId:int}/status",
                 (int orderId, [FromForm] OrderStatusForm form, HttpContext http, IServiceProvider sp) =>
                     RunAndReturnAsync($"/orders/{orderId}", () =>
                         Service<IOrderService>(http, sp, "skipped-state").ChangeStatusAsync(orderId, form.Status)))
@@ -82,7 +82,7 @@ public sealed class Ch07Module : ILabChapterModule
 
         // 7.4 Quantità negativa: il modulo «Aggiungi un articolo» della pagina /portal/orders/{numero}.
         // Il cliente si legge dall'utente collegato, mai dalla richiesta.
-        app.MapPost("/portal/orders/{orderId:int}/righe",
+        app.MapPost("/portal/orders/{orderId:int}/lines",
                 (int orderId, [FromForm] OrderLineForm form, HttpContext http, IServiceProvider sp) =>
                 {
                     var customerId = http.User.GetCustomerId();
@@ -102,22 +102,22 @@ public sealed class Ch07Module : ILabChapterModule
         return sp.GetRequiredKeyedService<T>(variant);
     }
 
-    // Esegue l'azione e torna alla pagina: "?esito=salvato" se è andata, "?errore=..." con il
+    // Esegue l'azione e torna alla pagina: "?result=saved" se è andata, "?error=..." con il
     // messaggio leggibile se una regola del lavoro l'ha rifiutata.
     private static async Task<IResult> RunAndReturnAsync(string page, Func<Task> action)
     {
         try
         {
             await action();
-            return Results.LocalRedirect($"{page}?esito=salvato");
+            return Results.LocalRedirect($"{page}?result=saved");
         }
         catch (BusinessRuleException ex)
         {
-            return Results.LocalRedirect($"{page}?errore={Uri.EscapeDataString(ex.Message)}");
+            return Results.LocalRedirect($"{page}?error={Uri.EscapeDataString(ex.Message)}");
         }
         catch (KeyNotFoundException)
         {
-            return Results.LocalRedirect($"{page}?errore={Uri.EscapeDataString("Operazione non possibile: il documento non esiste o non è tuo.")}");
+            return Results.LocalRedirect($"{page}?error={Uri.EscapeDataString("Operazione non possibile: il documento non esiste o non è tuo.")}");
         }
     }
 }

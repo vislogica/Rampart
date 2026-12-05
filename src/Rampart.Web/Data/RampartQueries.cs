@@ -104,7 +104,7 @@ public sealed class RampartQueries(DbConnectionFactory factory)
     public async Task<CompanySettings> GetCompanySettingsAsync()
     {
         await using var db = await factory.OpenAsync();
-        return await db.QuerySingleAsync<CompanySettings>("SELECT CompanyName, PaymentIban FROM CompanySettings WHERE Id = 1;");
+        return await db.QuerySingleAsync<CompanySettings>("SELECT CompanyName, PaymentAccount FROM CompanySettings WHERE Id = 1;");
     }
 
     public async Task<IReadOnlyList<Product>> GetProductsAsync()

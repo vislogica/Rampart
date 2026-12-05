@@ -15,8 +15,8 @@ public static class AttackerSite
     {
         var site = app.MapGroup("").RequireHost(Host).AllowAnonymous();
         site.MapGet("/", () => Results.Content(Index, "text/html"));
-        site.MapGet("/buono", () => Results.Content(Voucher, "text/html"));
-        site.MapGet("/conto", () => Results.Content(Account, "text/html"));
+        site.MapGet("/coupon", () => Results.Content(Voucher, "text/html"));
+        site.MapGet("/bank", () => Results.Content(Account, "text/html"));
     }
 
     private static string Page(string title, string body) =>
@@ -41,8 +41,8 @@ public static class AttackerSite
           <h1>Sito del truffatore</h1>
           <p>Due pagine di esempio usate nelle prove del capitolo 4:</p>
           <ul>
-            <li><a href="/buono">/buono</a> — caso 4.1, la pagina incorniciabile (clickjacking).</li>
-            <li><a href="/conto">/conto</a> — caso 4.2, CORS troppo aperto.</li>
+            <li><a href="/coupon">/buono</a> — caso 4.1, la pagina incorniciabile (clickjacking).</li>
+            <li><a href="/bank">/conto</a> — caso 4.2, CORS troppo aperto.</li>
           </ul>
         </div>
         """);
@@ -54,7 +54,7 @@ public static class AttackerSite
         $$"""
         <div class="card" style="position:relative">
           <div style="position:relative;z-index:100;background:#fff">
-            <h1>Hai vinto un buono da 50 €</h1>
+            <h1>Hai vinto un buono da $50</h1>
             <p>Premi il bottone per riscuoterlo.</p>
             <label style="display:block;margin-bottom:16px;font-size:14px">
               <input type="checkbox" id="reveal"> Mostra la cornice nascosta
@@ -86,7 +86,7 @@ public static class AttackerSite
           <pre id="out" style="white-space:pre-wrap;background:#f0ece4;padding:16px;border-radius:8px">attendere…</pre>
         </div>
         <script>
-          fetch('{{Rampart}}/portal/api/situazione', { credentials: 'include' })
+          fetch('{{Rampart}}/portal/api/status', { credentials: 'include' })
             .then(r => r.json())
             .then(d => { document.getElementById('out').textContent =
               'Dati letti dal sito del truffatore:\n' + JSON.stringify(d, null, 2); })

@@ -13,10 +13,10 @@
         <MudSimpleTable Dense="true" Elevation="0">
             <tbody>
                 <tr><td style="width:160px"><b>Ragione sociale</b></td><td>@_customer.Name</td></tr>
-                <tr><td><b>Partita IVA</b></td><td>@_customer.VatNumber</td></tr>
+                <tr><td><b>Partita IVA</b></td><td>@_customer.TaxId</td></tr>
                 <tr><td><b>Email</b></td><td>@_customer.Email</td></tr>
                 <tr><td><b>Indirizzo</b></td><td>@_customer.Address</td></tr>
-                <tr><td><b>IBAN</b></td><td>@_customer.Iban</td></tr>
+                <tr><td><b>IBAN</b></td><td>@_customer.BankAccount</td></tr>
                 <tr><td><b>Fido</b></td><td>@Labels.Money(_customer.CreditLimit)</td></tr>
             </tbody>
         </MudSimpleTable>

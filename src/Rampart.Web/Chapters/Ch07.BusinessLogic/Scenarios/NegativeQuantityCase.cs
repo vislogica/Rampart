@@ -8,15 +8,15 @@ public sealed class NegativeQuantityCase : Ch07Case
     public override string Slug => "negative-quantity";
     public override string Title => "Quantità negativa";
     public override string Summary =>
-        "Entri nel portale come il cliente Ottica Lumen. Il modulo non lascia inviare quantità negative, ma il controllo è solo nel browser: lo togli e aggiungi al tuo ordine una riga con quantità negativa.";
+        "Entri nel portale come il cliente Lumen Optics. Il modulo non lascia inviare quantità negative, ma il controllo è solo nel browser: lo togli e aggiungi al tuo ordine una riga con quantità negativa.";
     public override string BookReference => "capitolo 7, caso 7.4";
-    public override CodeLocation VulnerableCode => new("Ch07.BusinessLogic/Vulnerable/OrderService.cs", "riga-ordine-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch07.BusinessLogic/Secure/OrderService.cs", "riga-ordine-corretta");
+    public override CodeLocation VulnerableCode => new("Ch07.BusinessLogic/Vulnerable/OrderService.cs", "order-line-vulnerable");
+    public override CodeLocation SecureCode => new("Ch07.BusinessLogic/Secure/OrderService.cs", "order-line-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel portale come Ottica Lumen (cliente), nel tuo ordine ORD-2026-0105, in bozza. Annota il totale.",
-        "Nel modulo sopra le righe scegli «Toner nero per stampante laser», scrivi -50 in «Quantità» e premi «Aggiungi all'ordine». Il browser blocca l'invio e avvisa che il valore deve essere almeno 1.",
+        "Dopo l'accesso sei nel portale come Lumen Optics (cliente), nel tuo ordine ORD-2026-0105, in bozza. Annota il totale.",
+        "Nel modulo sopra le righe scegli «Black toner for laser printer», scrivi -50 in «Quantità» e premi «Aggiungi all'ordine». Il browser blocca l'invio e avvisa che il valore deve essere almeno 1.",
         "Quel controllo lo fa il browser, e il browser è tuo. Tasto destro sul campo «Quantità» › «Ispeziona»: si apre F12 nella scheda «Elements» con il campo evidenziato. Fai doppio clic su `min=\"1\"`, cancellalo e premi Invio.",
         "Torna alla pagina, lascia -50 nella quantità e premi di nuovo «Aggiungi all'ordine».",
     ];
@@ -26,7 +26,7 @@ public sealed class NegativeQuantityCase : Ch07Case
         StartPath: "/portal/orders/5",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Compare il messaggio verde «Articolo aggiunto all'ordine» e il totale diventa -3.072,00 €: la riga con -50 toner vale come uno sconto enorme.",
+            Expected: "Compare il messaggio verde «Articolo aggiunto all'ordine» e il totale diventa -$3,072.00: la riga con -50 toner vale come uno sconto enorme.",
             Proves: "Il controllo del browser si toglie in due clic, e il server non controlla che la quantità sia positiva. Se l'ordine viene approvato, genera un credito a favore del cliente.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch07.BusinessLogic/Vulnerable/OrderService.cs",

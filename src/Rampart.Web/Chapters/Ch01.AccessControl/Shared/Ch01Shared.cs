@@ -28,7 +28,7 @@ public sealed class OrderDetailLine
 }
 
 // Una riga dell'elenco clienti dello staff: contiene dati riservati (partita IVA, IBAN, fido).
-public sealed record CustomerRow(string Name, string VatNumber, string Email, string Address, string Iban, decimal CreditLimit);
+public sealed record CustomerRow(string Name, string TaxId, string Email, string Address, string BankAccount, decimal CreditLimit);
 
 // Il risultato della lettura dell'elenco clienti: l'elenco, oppure "accesso negato".
 public sealed record CustomerListResult(bool AccessDenied, IReadOnlyList<CustomerRow> Customers);
@@ -45,14 +45,14 @@ public static class Ch01Shared
     // Un ordine letto solo per numero, senza controllo sul cliente (usato dalla versione vulnerabile).
     public static async Task<OrderDetail?> OrderByIdAsync(DbConnectionFactory factory, int orderId)
     {
-        // PASSO 1: si apre la connessione al database.
+        // STEP 1: si apre la connessione al database.
         await using DbConnection connection = await factory.OpenAsync();
 
-        // PASSO 2: la query filtra solo per numero d'ordine.
+        // STEP 2: la query filtra solo per numero d'ordine.
         string sql = OrderSql + " WHERE o.Id = @orderId;";
         object parameters = new { orderId };
 
-        // PASSO 3: si legge l'ordine (null se non esiste) e, se c'è, le sue righe.
+        // STEP 3: si legge l'ordine (null se non esiste) e, se c'è, le sue righe.
         OrderDetail? order = await connection.QuerySingleOrDefaultAsync<OrderDetail>(sql, parameters);
         if (order is not null)
         {
@@ -64,14 +64,14 @@ public static class Ch01Shared
     // Un ordine letto per numero e cliente: se non è del cliente, non torna nulla (versione corretta).
     public static async Task<OrderDetail?> OrderForCustomerAsync(DbConnectionFactory factory, int orderId, int customerId)
     {
-        // PASSO 1: si apre la connessione al database.
+        // STEP 1: si apre la connessione al database.
         await using DbConnection connection = await factory.OpenAsync();
 
-        // PASSO 2: la query filtra per numero d'ordine E per cliente.
+        // STEP 2: la query filtra per numero d'ordine E per cliente.
         string sql = OrderSql + " WHERE o.Id = @orderId AND o.CustomerId = @customerId;";
         object parameters = new { orderId, customerId };
 
-        // PASSO 3: si legge l'ordine (null se non esiste o se è di un altro cliente) e, se c'è, le sue righe.
+        // STEP 3: si legge l'ordine (null se non esiste o se è di un altro cliente) e, se c'è, le sue righe.
         OrderDetail? order = await connection.QuerySingleOrDefaultAsync<OrderDetail>(sql, parameters);
         if (order is not null)
         {
@@ -83,14 +83,14 @@ public static class Ch01Shared
     // L'elenco di tutti i clienti con i dati riservati: lo vede solo lo staff.
     public static async Task<IReadOnlyList<CustomerRow>> AllCustomersAsync(DbConnectionFactory factory)
     {
-        // PASSO 1: si apre la connessione al database.
+        // STEP 1: si apre la connessione al database.
         await using DbConnection connection = await factory.OpenAsync();
 
-        // PASSO 2: si leggono tutti i clienti, in ordine di nome.
-        string sql = "SELECT Name, VatNumber, Email, Address, Iban, CreditLimit FROM Customer ORDER BY Name;";
+        // STEP 2: si leggono tutti i clienti, in ordine di nome.
+        string sql = "SELECT Name, TaxId, Email, Address, BankAccount, CreditLimit FROM Customer ORDER BY Name;";
         IEnumerable<CustomerRow> rows = await connection.QueryAsync<CustomerRow>(sql);
 
-        // PASSO 3: si trasforma il risultato in una lista.
+        // STEP 3: si trasforma il risultato in una lista.
         List<CustomerRow> customers = rows.ToList();
         return customers;
     }

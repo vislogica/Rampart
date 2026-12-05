@@ -5,7 +5,7 @@
 @inject Rampart.Web.Chapters.Ch02.Secure.OrderSearchReader SecureSearch
 
 @* La pagina iniziale del portale clienti. La ricerca per numero d'ordine arriva nell'indirizzo
-   (/portal?cerca=...): è qui che si prova il caso 2.1 del Laboratorio (capitolo 2). *@
+   (/portal?search=...): è qui che si prova il caso 2.1 del Laboratorio (capitolo 2). *@
 
 <PageTitle>I miei ordini · Rampart</PageTitle>
 <MudText Typo="Typo.h5" Class="mb-4">I miei ordini</MudText>
@@ -14,7 +14,7 @@
 <form method="get" action="/portal" class="d-flex align-end gap-2 mb-4" style="max-width:520px">
     <div class="flex-grow-1">
         <label for="cerca" class="mud-typography-body2">Cerca un ordine per numero</label>
-        <input class="rampart-input" id="cerca" name="cerca" value="@Cerca" autocomplete="off" />
+        <input class="rampart-input" id="cerca" name="search" value="@Cerca" autocomplete="off" />
     </div>
     <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">Cerca</MudButton>
 </form>
@@ -44,7 +44,7 @@ else
 <InvoiceGrid Items="_invoices" />
 
 @code {
-    [SupplyParameterFromQuery(Name = "cerca")] public string? Cerca { get; set; }
+    [SupplyParameterFromQuery(Name = "search")] public string? Cerca { get; set; }
 
     [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
     [CascadingParameter] private LabTrialState Trial { get; set; } = default!;

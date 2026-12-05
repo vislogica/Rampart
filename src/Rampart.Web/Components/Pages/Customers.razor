@@ -16,7 +16,7 @@
 else if (_result.AccessDenied)
 {
     <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">
-        <b>Accesso negato.</b> L'elenco dei clienti è riservato allo staff di Carta &amp; Co.
+        <b>Accesso negato.</b> L'elenco dei clienti è riservato allo staff di Paper &amp; Co.
     </MudAlert>
 }
 else
@@ -24,9 +24,9 @@ else
     <MudDataGrid T="CustomerRow" Items="_result.Customers" Dense="true" Hover="true" Elevation="0" Outlined="true">
         <Columns>
             <PropertyColumn Property="x => x.Name" Title="Ragione sociale" />
-            <PropertyColumn Property="x => x.VatNumber" Title="Partita IVA" />
+            <PropertyColumn Property="x => x.TaxId" Title="Partita IVA" />
             <PropertyColumn Property="x => x.Address" Title="Indirizzo" />
-            <PropertyColumn Property="x => x.Iban" Title="IBAN" />
+            <PropertyColumn Property="x => x.BankAccount" Title="IBAN" />
             <TemplateColumn Title="Fido">
                 <CellTemplate>@Labels.Money(context.Item.CreditLimit)</CellTemplate>
             </TemplateColumn>
@@ -59,8 +59,8 @@ else
     [CascadingParameter] private LabTrialState Trial { get; set; } = default!;
 
     // Esito dell'importazione da XML (caso 18.1).
-    [SupplyParameterFromQuery(Name = "importato")] public string? Imported { get; set; }
-    [SupplyParameterFromQuery(Name = "errore-import")] public string? ImportError { get; set; }
+    [SupplyParameterFromQuery(Name = "imported")] public string? Imported { get; set; }
+    [SupplyParameterFromQuery(Name = "import-error")] public string? ImportError { get; set; }
 
     private CustomerListResult? _result;
 

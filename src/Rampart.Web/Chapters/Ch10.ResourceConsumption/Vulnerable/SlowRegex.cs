@@ -5,7 +5,7 @@ namespace Rampart.Web.Chapters.Ch10.Vulnerable;
 // VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
 public static class SlowRegex
 {
-    #region libro: regex-vulnerabile
+    #region book: regex-vulnerable
     // Un'espressione regolare con "backtracking catastrofico" e senza limite di tempo: su certi input
     // preparati apposta, il tempo di confronto cresce in modo esplosivo e tiene occupata la CPU.
     private static readonly Regex Pattern = new("^(a+)+$");

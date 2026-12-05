@@ -8,17 +8,17 @@ public sealed class RoleEscalationCase : Ch08Case
     public override string Slug => "role-escalation";
     public override string Title => "Cliente che diventa amministratore";
     public override string Summary =>
-        "Entri nel portale come il cliente Ottica Lumen. Rimandi il tuo profilo all'API dalla console aggiungendo il campo \"role\": 0, e la pagina «Il mio profilo» ti mostra amministratore.";
+        "Entri nel portale come il cliente Lumen Optics. Rimandi il tuo profilo all'API dalla console aggiungendo il campo \"role\": 0, e la pagina «Il mio profilo» ti mostra amministratore.";
     public override string BookReference => "capitolo 8, caso 8.1";
-    public override CodeLocation VulnerableCode => new("Ch08.MassAssignment/Vulnerable/ProfileApi.cs", "profilo-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch08.MassAssignment/Secure/ProfileApi.cs", "profilo-corretto");
+    public override CodeLocation VulnerableCode => new("Ch08.MassAssignment/Vulnerable/ProfileApi.cs", "profile-vulnerable");
+    public override CodeLocation SecureCode => new("Ch08.MassAssignment/Secure/ProfileApi.cs", "profile-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nella pagina «Il mio profilo» come Ottica Lumen: il ruolo è «Cliente». La pagina legge i dati dal database a ogni apertura.",
-        "Rimanda il tuo profilo all'API dalla console (F12 › Console), come farebbe la pagina di modifica, con un nome nuovo e in più il campo `role` a 0 (Amministratore). La riga rilegge il profilo, cambia i due campi e lo rispedisce: `fetch('/account/profile').then(r=>r.json()).then(p=>fetch('/account/profile', {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({...p, displayName:'Ottica Lumen S.n.c.', role:0})})).then(r=>r.status)`. Il numero che compare è la risposta del server: 204 accettata, 400 rifiutata.",
+        "Dopo l'accesso sei nella pagina «Il mio profilo» come Lumen Optics: il ruolo è «Cliente». La pagina legge i dati dal database a ogni apertura.",
+        "Rimanda il tuo profilo all'API dalla console (F12 › Console), come farebbe la pagina di modifica, con un nome nuovo e in più il campo `role` a 0 (Amministratore). La riga rilegge il profilo, cambia i due campi e lo rispedisce: `fetch('/account/profile').then(r=>r.json()).then(p=>fetch('/account/profile', {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({...p, displayName:'Lumen Optics Inc.', role:0})})).then(r=>r.status)`. Il numero che compare è la risposta del server: 204 accettata, 400 rifiutata.",
         "Ricarica «Il mio profilo» (F5) e guarda nome e ruolo.",
-        "Facoltativo: per vedere cosa restituisce l'API del profilo, `fetch('/account/profile').then(r=>r.json()).then(console.log)`. Per vedere il menu del ruolo nuovo, dal menu in alto a destra scegli «Entra come…» › Ottica Lumen: il ruolo nel menu si legge al momento dell'accesso.",
+        "Facoltativo: per vedere cosa restituisce l'API del profilo, `fetch('/account/profile').then(r=>r.json()).then(console.log)`. Per vedere il menu del ruolo nuovo, dal menu in alto a destra scegli «Entra come…» › Lumen Optics: il ruolo nel menu si legge al momento dell'accesso.",
     ];
 
     public override ManualTrial Trial => new(

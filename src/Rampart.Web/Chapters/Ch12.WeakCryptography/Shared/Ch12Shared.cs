@@ -29,12 +29,12 @@ public sealed class Ch12Users(DbConnectionFactory factory, IEmailSender mail)
     {
         string username = (form.Username ?? "").Trim();
         if (username.Length == 0 || string.IsNullOrEmpty(form.Password))
-            return Results.LocalRedirect("/users?errore=" + Uri.EscapeDataString("Nome utente e password sono obbligatori."));
+            return Results.LocalRedirect("/users?error=" + Uri.EscapeDataString("Nome utente e password sono obbligatori."));
 
         await using var db = await factory.OpenAsync();
         bool exists = await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM AppUser WHERE Username = @username;", new { username }) > 0;
         if (exists)
-            return Results.LocalRedirect("/users?errore=" + Uri.EscapeDataString($"Il nome utente {username} esiste già."));
+            return Results.LocalRedirect("/users?error=" + Uri.EscapeDataString($"Il nome utente {username} esiste già."));
 
         await db.ExecuteAsync(
             """
@@ -45,18 +45,18 @@ public sealed class Ch12Users(DbConnectionFactory factory, IEmailSender mail)
             {
                 username,
                 displayName = string.IsNullOrWhiteSpace(form.DisplayName) ? username : form.DisplayName.Trim(),
-                email = $"{username}@cartaeco.example",
+                email = $"{username}@paperco.example",
                 passwordHash,
                 role = (int)UserRole.Operator,
             });
-        return Results.LocalRedirect("/users?esito=salvato");
+        return Results.LocalRedirect("/users?result=saved");
     }
 
     // Manda a ogni utente selezionato un'email con il suo codice di reset, nella posta finta.
     public async Task<IResult> SendResetCodesAsync(int[] userIds, Func<int, string> codeFor)
     {
         if (userIds.Length == 0)
-            return Results.LocalRedirect("/users?errore=" + Uri.EscapeDataString("Seleziona almeno un utente."));
+            return Results.LocalRedirect("/users?error=" + Uri.EscapeDataString("Seleziona almeno un utente."));
 
         await using var db = await factory.OpenAsync();
         var users = await db.QueryAsync<(int Id, string DisplayName, string Email)>(
@@ -70,6 +70,6 @@ public sealed class Ch12Users(DbConnectionFactory factory, IEmailSender mail)
                 "Se non l'hai chiesto tu, ignora questo messaggio.");
             sent++;
         }
-        return Results.LocalRedirect($"/users?inviati={sent}");
+        return Results.LocalRedirect($"/users?sent={sent}");
     }
 }

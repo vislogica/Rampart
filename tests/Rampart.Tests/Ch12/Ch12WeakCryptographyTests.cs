@@ -47,7 +47,7 @@ public class Ch12WeakCryptographyTests
         using var factory = new RampartFactory();
         var anna = await StartTrialAsAnnaAsync(factory, "predictable-token", CodeVariant.Vulnerable);
 
-        var codes = await SendResetCodesAsync(factory, anna, "mario", "lumen", "verdi");
+        var codes = await SendResetCodesAsync(factory, anna, "mark", "lumen", "greenfield");
 
         Assert.Equal(3, codes.Count);
         Assert.Single(codes.Distinct());
@@ -61,7 +61,7 @@ public class Ch12WeakCryptographyTests
         using var factory = new RampartFactory();
         var anna = await StartTrialAsAnnaAsync(factory, "predictable-token", CodeVariant.Secure);
 
-        var codes = await SendResetCodesAsync(factory, anna, "mario", "lumen", "verdi");
+        var codes = await SendResetCodesAsync(factory, anna, "mark", "lumen", "greenfield");
 
         Assert.Equal(3, codes.Distinct().Count());
         Assert.All(codes, c => Assert.True(c.Length > 8, c));
@@ -92,12 +92,12 @@ public class Ch12WeakCryptographyTests
     {
         foreach (var username in new[] { "prova1", "prova2" })
         {
-            string location = await PostFormAsync(anna, "/users", "/users/nuovo", new()
+            string location = await PostFormAsync(anna, "/users", "/users/new", new()
             {
                 ["Username"] = username,
                 ["Password"] = "password123",
             });
-            Assert.Contains("esito=salvato", location);
+            Assert.Contains("result=saved", location);
         }
 
         await using var db = await factory.Services.GetRequiredService<DbConnectionFactory>().OpenAsync();
@@ -117,7 +117,7 @@ public class Ch12WeakCryptographyTests
         fields.AddRange(ids.Select(id => new KeyValuePair<string, string>("UserIds", id.ToString())));
         using var response = await anna.PostAsync("/users/reset-password", new FormUrlEncodedContent(fields));
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Contains($"inviati={ids.Count}", response.Headers.Location?.OriginalString);
+        Assert.Contains($"sent={ids.Count}", response.Headers.Location?.OriginalString);
 
         var bodies = await db.QueryAsync<string>("SELECT HtmlBody FROM MailMessage WHERE Subject LIKE '%reimpostare la password%';");
         return bodies.Select(b => Regex.Match(b, @"la password è: (?<c>\S+)").Groups["c"].Value).ToList();
@@ -143,7 +143,7 @@ public class Ch12WeakCryptographyTests
     {
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        using var start = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var start = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "12",

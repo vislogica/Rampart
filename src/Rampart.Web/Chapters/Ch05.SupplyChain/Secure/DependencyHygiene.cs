@@ -4,7 +4,7 @@ namespace Rampart.Web.Chapters.Ch05.Secure;
 // controllare i pacchetti usati e tenerli aggiornati. Qui sono raccolti i comandi e le impostazioni.
 public static class DependencyHygiene
 {
-    #region libro: controllo-dipendenze
+    #region book: dependency-check
     // Elenca i pacchetti con vulnerabilità note, diretti e trascinati da altri (transitivi).
     // Da eseguire a ogni build e nella pipeline di integrazione continua (CI):
     public const string CheckVulnerable = "dotnet list package --vulnerable --include-transitive";

@@ -6,7 +6,7 @@ namespace Rampart.Web.Chapters.Ch04;
 // I due casi si provano a mano dentro l'applicazione, nelle pagine vere:
 //   caso 4.1  la pagina «Utenti» /users, incorniciata dal sito del truffatore (porta 5002).
 //             Gli header sulle cornici si scrivono in Infrastructure/FrameProtection.cs.
-//   caso 4.2  il riepilogo del portale /portal/api/situazione, letto dal sito del truffatore.
+//   caso 4.2  il riepilogo del portale /portal/api/status, letto dal sito del truffatore.
 //             Il permesso CORS si scrive in Infrastructure/PortalEndpoints.cs.
 // Il codice chiama la versione vulnerabile o quella corretta secondo la prova in corso.
 public sealed class Ch04Module : ILabChapterModule

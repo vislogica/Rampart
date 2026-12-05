@@ -9,10 +9,10 @@ public sealed class BruteForceCase : Ch03Case
     public override string Slug => "brute-force";
     public override string Title => "Password provate a tappeto";
     public override string Summary =>
-        "Nella pagina di accesso si sbaglia la password di Ottica Lumen cinque volte di fila, poi si scrive quella giusta.";
+        "Nella pagina di accesso si sbaglia la password di Lumen Optics cinque volte di fila, poi si scrive quella giusta.";
     public override string BookReference => "capitolo 3, caso 3.1";
-    public override CodeLocation VulnerableCode => new("Ch03.Authentication/Vulnerable/LoginChecker.cs", "forza-bruta-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch03.Authentication/Secure/LoginChecker.cs", "forza-bruta-corretto");
+    public override CodeLocation VulnerableCode => new("Ch03.Authentication/Vulnerable/LoginChecker.cs", "brute-force-vulnerable");
+    public override CodeLocation SecureCode => new("Ch03.Authentication/Secure/LoginChecker.cs", "brute-force-secure");
 
     // I passi sono gli stessi nelle due versioni: cambia solo quello che risponde il server.
     private static readonly IReadOnlyList<string> Steps =
@@ -27,11 +27,11 @@ public sealed class BruteForceCase : Ch03Case
         StartPath: "/portal",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Ogni tentativo sbagliato riceve la stessa risposta, e al sesto entri nel portale di Ottica Lumen. Nessuno ha contato gli errori.",
+            Expected: "Ogni tentativo sbagliato riceve la stessa risposta, e al sesto entri nel portale di Lumen Optics. Nessuno ha contato gli errori.",
             Proves: "Il server elabora tutti i tentativi, senza limiti. Un programma può provarne migliaia al minuto, con un elenco di password comuni, finché non trova quella giusta.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch03.Authentication/Vulnerable/LoginChecker.cs",
-                Line: "sulla riga del PASSO 2, `bool passwordIsCorrect = AuthEndpoints.VerifyPassword(user, password);`",
+                Line: "sulla riga del STEP 2, `bool passwordIsCorrect = AuthEndpoints.VerifyPassword(user, password);`",
                 Watch:
                 [
                     "`password` vale `prova1`, poi `prova2` e così via: a ogni tentativo il codice arriva fin qui.",
@@ -43,10 +43,10 @@ public sealed class BruteForceCase : Ch03Case
             Proves: "Il server conta gli errori per nome utente e, dopo 5, per 15 minuti non guarda nemmeno la password. Provarne migliaia diventa impraticabile. Il blocco si azzera quando inizi una nuova prova.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch03.Authentication/Secure/LoginChecker.cs",
-                Line: "sulla riga del PASSO 1, `bool isBlocked = throttle.IsBlocked(username);`",
+                Line: "sulla riga del STEP 1, `bool isBlocked = throttle.IsBlocked(username);`",
                 Watch:
                 [
-                    "Nei primi cinque tentativi, dopo F10, `isBlocked` vale false: il codice prosegue fino al PASSO 4, che conta l'errore.",
+                    "Nei primi cinque tentativi, dopo F10, `isBlocked` vale false: il codice prosegue fino al STEP 4, che conta l'errore.",
                     "Al sesto `isBlocked` vale true: il codice risponde subito, senza leggere la password.",
                 ])));
 }

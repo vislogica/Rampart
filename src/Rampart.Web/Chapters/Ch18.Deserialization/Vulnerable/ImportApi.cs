@@ -9,13 +9,13 @@ public static class ImportApi
     {
         group.MapPost("/import/xml", async (IFormFile file, Ch18Imports imports) =>
         {
-            // PASSO 1: si legge il file ricevuto.
+            // STEP 1: si legge il file ricevuto.
             string xml = await Ch18Imports.ReadAsync(file);
 
-            // PASSO 2: lo si interpreta con le impostazioni permissive.
+            // STEP 2: lo si interpreta con le impostazioni permissive.
             string? name = UnsafeXmlImport.ReadCustomerName(xml);
 
-            // PASSO 3: il cliente entra nell'anagrafica con il nome letto dal file.
+            // STEP 3: il cliente entra nell'anagrafica con il nome letto dal file.
             return await imports.AddCustomerAsync(name);
         });
     }
@@ -25,13 +25,13 @@ public static class ImportApi
     {
         group.MapPost("/import/json", async (IFormFile file) =>
         {
-            // PASSO 1: si legge il file ricevuto.
+            // STEP 1: si legge il file ricevuto.
             string json = await Ch18Imports.ReadAsync(file);
 
-            // PASSO 2: lo si interpreta lasciando scegliere il tipo ai dati.
+            // STEP 2: lo si interpreta lasciando scegliere il tipo ai dati.
             object? result = UnsafeDeserialization.Read(json);
 
-            // PASSO 3: si torna alla pagina dicendo quale classe è stata costruita.
+            // STEP 3: si torna alla pagina dicendo quale classe è stata costruita.
             return Ch18Imports.ShowImported(result);
         });
     }

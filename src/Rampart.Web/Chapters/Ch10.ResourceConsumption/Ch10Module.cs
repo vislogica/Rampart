@@ -28,7 +28,7 @@ public sealed class Ch10Module : ILabChapterModule
         Map(app, "unbounded-export", Vulnerable.ToolsApi.MapExport, Secure.ToolsApi.MapExport);
 
         // Il file di prova del caso 10.1, da scaricare e poi caricare con «Controlla un'immagine».
-        app.MapGet("/lab/file/immagine-enorme.png", () =>
+        app.MapGet("/lab/file/huge-image.png", () =>
                 Results.File(Ch10Header.PngHeader(5000, 5000), "image/png", "immagine-enorme.png"))
             .RequireAuthorization(Policies.Staff);
     }

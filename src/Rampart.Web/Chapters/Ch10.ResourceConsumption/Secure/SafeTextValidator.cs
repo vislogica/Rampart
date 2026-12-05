@@ -22,7 +22,7 @@ public static class SafeTextValidator
         TimedOut,   // il confronto è stato interrotto dal tempo massimo: testo rifiutato
     }
 
-    #region libro: validazione-corretta
+    #region book: validation-secure
     // La stessa espressione della versione vulnerabile, ma con un tempo massimo di 100 millisecondi:
     // se il confronto dura di più, .NET lo interrompe e lancia RegexMatchTimeoutException.
     private static readonly Regex Pattern =
@@ -30,13 +30,13 @@ public static class SafeTextValidator
 
     public static Outcome Check(string? input)
     {
-        // PASSO 1: un testo vuoto non è valido.
+        // STEP 1: un testo vuoto non è valido.
         if (string.IsNullOrEmpty(input))
         {
             return Outcome.Empty;
         }
 
-        // PASSO 2: limite di lunghezza. Un testo oltre i 100 caratteri si rifiuta subito,
+        // STEP 2: limite di lunghezza. Un testo oltre i 100 caratteri si rifiuta subito,
         // senza nemmeno usare l'espressione regolare.
         bool isTooLong = input.Length > MaxLength;
         if (isTooLong)
@@ -44,7 +44,7 @@ public static class SafeTextValidator
             return Outcome.TooLong;
         }
 
-        // PASSO 3: il testo passa al confronto, che però ha un tempo massimo.
+        // STEP 3: il testo passa al confronto, che però ha un tempo massimo.
         try
         {
             bool matches = Pattern.IsMatch(input);
@@ -56,7 +56,7 @@ public static class SafeTextValidator
         }
         catch (RegexMatchTimeoutException)
         {
-            // PASSO 4: dopo 100 ms .NET ha interrotto il confronto. Il testo si rifiuta: chi l'ha
+            // STEP 4: dopo 100 ms .NET ha interrotto il confronto. Il testo si rifiuta: chi l'ha
             // costruito apposta non riesce a tenere occupato il server.
             return Outcome.TimedOut;
         }

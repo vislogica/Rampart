@@ -1,295 +1,295 @@
 {
-  "Ch01.AccessControl/Secure/CustomerListReader.cs#funzione-corretto": [
+  "Ch01.AccessControl/Secure/CustomerListReader.cs#function-level-secure": [
     "bool isStaff = isAdmin ",
     " isOperator;",
     "if (!isStaff)"
   ],
-  "Ch01.AccessControl/Secure/OrderDetailReader.cs#idor-corretto": [
+  "Ch01.AccessControl/Secure/OrderDetailReader.cs#idor-secure": [
     "int? customerId = user.GetCustomerId();",
     "OrderDetail? order = await Ch01Shared.OrderForCustomerAsync(factory, orderId, customerId.Value);"
   ],
-  "Ch01.AccessControl/Vulnerable/CustomerListReader.cs#funzione-vulnerabile": [
+  "Ch01.AccessControl/Vulnerable/CustomerListReader.cs#function-level-vulnerable": [
     "IReadOnlyList<CustomerRow> customers = await Ch01Shared.AllCustomersAsync(factory);"
   ],
-  "Ch01.AccessControl/Vulnerable/OrderDetailReader.cs#idor-vulnerabile": [
+  "Ch01.AccessControl/Vulnerable/OrderDetailReader.cs#idor-vulnerable": [
     "OrderDetail? order = await Ch01Shared.OrderByIdAsync(factory, orderId);"
   ],
-  "Ch02.Injection/Secure/OrderNoteRenderer.cs#xss-corretto": [
+  "Ch02.Injection/Secure/OrderNoteRenderer.cs#xss-secure": [
     "string safeNoteText = HtmlEncoder.Default.Encode(noteText);"
   ],
-  "Ch02.Injection/Secure/OrderSearchReader.cs#sql-injection-corretto": [
+  "Ch02.Injection/Secure/OrderSearchReader.cs#sql-injection-secure": [
     "\" WHERE o.CustomerId = @customerId AND o.Number LIKE @pattern;\";",
     "object parameters = new { customerId, pattern };"
   ],
-  "Ch02.Injection/Vulnerable/OrderNoteRenderer.cs#xss-vulnerabile": [
+  "Ch02.Injection/Vulnerable/OrderNoteRenderer.cs#xss-vulnerable": [
     "string html = $\"<div class=\\\"nota\\\">{noteText}</div>\";",
     "MarkupString markup = new MarkupString(html);"
   ],
-  "Ch02.Injection/Vulnerable/OrderSearchReader.cs#sql-injection-vulnerabile": [
+  "Ch02.Injection/Vulnerable/OrderSearchReader.cs#sql-injection-vulnerable": [
     "$\" WHERE o.CustomerId = @customerId AND o.Number LIKE '%{term}%';\";"
   ],
-  "Ch03.Authentication/Secure/LoginChecker.cs#forza-bruta-corretto": [
+  "Ch03.Authentication/Secure/LoginChecker.cs#brute-force-secure": [
     "bool isBlocked = throttle.IsBlocked(username);",
     "throttle.RecordFailure(username);",
     "throttle.Reset(username);"
   ],
-  "Ch03.Authentication/Secure/SessionValidator.cs#sessione-corretto": [
+  "Ch03.Authentication/Secure/SessionValidator.cs#session-secure": [
     "AppUser? currentUser = await users.FindByIdAsync(userId.Value);",
     "if (!currentUser.IsActive)"
   ],
-  "Ch03.Authentication/Vulnerable/LoginChecker.cs#forza-bruta-vulnerabile": [
+  "Ch03.Authentication/Vulnerable/LoginChecker.cs#brute-force-vulnerable": [
     "bool passwordIsCorrect = AuthEndpoints.VerifyPassword(user, password);",
     "return LoginResult.WrongPassword;"
   ],
-  "Ch03.Authentication/Vulnerable/SessionValidator.cs#sessione-vulnerabile": [
+  "Ch03.Authentication/Vulnerable/SessionValidator.cs#session-vulnerable": [
     "bool isValid = true;"
   ],
-  "Ch04.SecurityHeaders/Secure/CorsHeaders.cs#cors-corretto": [
+  "Ch04.SecurityHeaders/Secure/CorsHeaders.cs#cors-secure": [
     "bool originIsAllowed = origin == AllowedOrigin;",
     "http.Response.Headers.AccessControlAllowOrigin = AllowedOrigin;"
   ],
-  "Ch04.SecurityHeaders/Secure/FrameHeaders.cs#clickjacking-corretto": [
+  "Ch04.SecurityHeaders/Secure/FrameHeaders.cs#clickjacking-secure": [
     "response.Headers.XFrameOptions = \"DENY\";",
     "response.Headers.ContentSecurityPolicy = \"frame-ancestors 'none'\";"
   ],
-  "Ch04.SecurityHeaders/Vulnerable/CorsHeaders.cs#cors-vulnerabile": [
+  "Ch04.SecurityHeaders/Vulnerable/CorsHeaders.cs#cors-vulnerable": [
     "http.Response.Headers.AccessControlAllowOrigin = origin;",
     "http.Response.Headers.AccessControlAllowCredentials = \"true\";"
   ],
-  "Ch04.SecurityHeaders/Vulnerable/FrameHeaders.cs#clickjacking-vulnerabile": [
+  "Ch04.SecurityHeaders/Vulnerable/FrameHeaders.cs#clickjacking-vulnerable": [
     "response.Headers.Remove(\"X-Frame-Options\");",
     "response.Headers.Remove(\"Content-Security-Policy\");"
   ],
-  "Ch05.SupplyChain/Secure/DependencyHygiene.cs#controllo-dipendenze": [
+  "Ch05.SupplyChain/Secure/DependencyHygiene.cs#dependency-check": [
     "public const string CheckVulnerable = \"dotnet list package --vulnerable --include-transitive\";"
   ],
-  "Ch05.SupplyChain/Vulnerable/NotIncludedYet.cs#componenti-vulnerabili-da-integrare": [
+  "Ch05.SupplyChain/Vulnerable/NotIncludedYet.cs#vulnerable-components-to-integrate": [
     "dotnet list package --vulnerable"
   ],
-  "Ch06.Secrets/Secure/DataProtectionConfig.cs#chiavi-persistenti": [
+  "Ch06.Secrets/Secure/DataProtectionConfig.cs#persistent-keys": [
     "DirectoryInfo folder = new DirectoryInfo(keyFolder);",
     "builder.PersistKeysToFileSystem(folder);"
   ],
-  "Ch06.Secrets/Secure/SecretApi.cs#segreto-da-configurazione": [
+  "Ch06.Secrets/Secure/SecretApi.cs#secret-from-configuration": [
     "string? signingKey = configuration[\"Rampart:SigningKey\"];"
   ],
-  "Ch06.Secrets/Vulnerable/KeyRingConfig.cs#chiavi-effimere-vulnerabile": [
+  "Ch06.Secrets/Vulnerable/KeyRingConfig.cs#ephemeral-keys-vulnerable": [
     "builder.SetApplicationName(\"Rampart\");"
   ],
-  "Ch06.Secrets/Vulnerable/SecretApi.cs#segreto-nel-codice-vulnerabile": [
+  "Ch06.Secrets/Vulnerable/SecretApi.cs#secret-in-code-vulnerable": [
     "public const string SigningKey = \"k3y-firma-token-rampart-2026\";"
   ],
-  "Ch07.BusinessLogic/Secure/InvoiceService.cs#documento-corretto": [
+  "Ch07.BusinessLogic/Secure/InvoiceService.cs#document-secure": [
     "i.IssuedCustomerName AS CustomerName",
-    "i.IssuedPaymentIban AS PaymentIban"
+    "i.IssuedPaymentAccount AS PaymentAccount"
   ],
-  "Ch07.BusinessLogic/Secure/InvoiceService.cs#fattura-modifica-corretta": [
+  "Ch07.BusinessLogic/Secure/InvoiceService.cs#invoice-edit-secure": [
     "AND EXISTS (SELECT 1 FROM Invoice WHERE Id = @invoiceId AND Status = @draft);"
   ],
-  "Ch07.BusinessLogic/Secure/OrderService.cs#riga-ordine-corretta": [
+  "Ch07.BusinessLogic/Secure/OrderService.cs#order-line-secure": [
     "bool quantityIsValid = quantity >= 1 && quantity <= MaxQuantity;",
     "unitPrice = product.UnitPrice"
   ],
-  "Ch07.BusinessLogic/Secure/OrderService.cs#stato-ordine-corretto": [
+  "Ch07.BusinessLogic/Secure/OrderService.cs#order-status-secure": [
     "bool moveIsAllowed = OrderWorkflow.CanMove(currentStatus.Value, newStatus);",
     "WHERE Id = @orderId AND Status = @current;"
   ],
-  "Ch07.BusinessLogic/Vulnerable/InvoiceService.cs#documento-vulnerabile": [
+  "Ch07.BusinessLogic/Vulnerable/InvoiceService.cs#document-vulnerable": [
     "c.Name AS CustomerName",
-    "s.PaymentIban",
+    "s.PaymentAccount",
     "CROSS JOIN CompanySettings s"
   ],
-  "Ch07.BusinessLogic/Vulnerable/InvoiceService.cs#fattura-modifica-vulnerabile": [
+  "Ch07.BusinessLogic/Vulnerable/InvoiceService.cs#invoice-edit-vulnerable": [
     "WHERE Id = @lineId AND InvoiceId = @invoiceId;"
   ],
-  "Ch07.BusinessLogic/Vulnerable/OrderService.cs#riga-ordine-vulnerabile": [
+  "Ch07.BusinessLogic/Vulnerable/OrderService.cs#order-line-vulnerable": [
     "int quantity = request.Quantity;"
   ],
-  "Ch07.BusinessLogic/Vulnerable/OrderService.cs#stato-ordine-vulnerabile": [
+  "Ch07.BusinessLogic/Vulnerable/OrderService.cs#order-status-vulnerable": [
     "UPDATE SalesOrder SET Status = @status WHERE Id = @orderId;"
   ],
-  "Ch08.MassAssignment/Secure/OrderLineApi.cs#riga-ordine-corretta": [
+  "Ch08.MassAssignment/Secure/OrderLineApi.cs#order-line-secure": [
     "Description = product.Name,",
     "UnitPrice = product.UnitPrice,"
   ],
-  "Ch08.MassAssignment/Secure/ProfileApi.cs#profilo-corretto": [
+  "Ch08.MassAssignment/Secure/ProfileApi.cs#profile-secure": [
     ".Select(u => new ProfileResponse(u.DisplayName, u.Email))",
     "user.DisplayName = newDisplayName;",
     "user.Email = newEmail;"
   ],
-  "Ch08.MassAssignment/Vulnerable/OrderLineApi.cs#riga-ordine-vulnerabile": [
+  "Ch08.MassAssignment/Vulnerable/OrderLineApi.cs#order-line-vulnerable": [
     "async (int orderId, [FromForm] OrderLine line,",
     "db.OrderLines.Add(line);"
   ],
-  "Ch08.MassAssignment/Vulnerable/ProfileApi.cs#profilo-vulnerabile": [
+  "Ch08.MassAssignment/Vulnerable/ProfileApi.cs#profile-vulnerable": [
     "IResult response = Results.Ok(user);",
     "async (User changes",
     "db.Users.Update(changes);"
   ],
-  "Ch09.FileHandling/Secure/DocumentApi.cs#salva-file-corretto": [
+  "Ch09.FileHandling/Secure/DocumentApi.cs#save-file-secure": [
     "string storedName = $\"{Guid.NewGuid():N}{extension}\";",
     "bool extensionIsAllowed = AllowedExtensions.Contains(extension);",
     "string originalName = Path.GetFileName(chosenName);"
   ],
-  "Ch09.FileHandling/Secure/DocumentApi.cs#scarica-file-corretto": [
+  "Ch09.FileHandling/Secure/DocumentApi.cs#download-file-secure": [
     "if (document is null)",
     "string fullPath = store.PathFor(document.StoredName);"
   ],
-  "Ch09.FileHandling/Vulnerable/UnsafeDocumentIO.cs#salva-file-vulnerabile": [
+  "Ch09.FileHandling/Vulnerable/UnsafeDocumentIO.cs#save-file-vulnerable": [
     "string path = Path.Combine(store.Root, fileName);"
   ],
-  "Ch09.FileHandling/Vulnerable/UnsafeDocumentIO.cs#scarica-file-vulnerabile": [
+  "Ch09.FileHandling/Vulnerable/UnsafeDocumentIO.cs#download-file-vulnerable": [
     "string path = Path.Combine(store.Root, fileName);"
   ],
-  "Ch10.ResourceConsumption/Secure/ImageSizeGuard.cs#limite-immagine-corretto": [
+  "Ch10.ResourceConsumption/Secure/ImageSizeGuard.cs#image-limit-secure": [
     "bool sizeIsValid = width > 0 && height > 0 && width <= MaxWidth && height <= MaxHeight;",
     "if (declaredBytes > MaxBytes)"
   ],
-  "Ch10.ResourceConsumption/Secure/SafeTextValidator.cs#validazione-corretta": [
+  "Ch10.ResourceConsumption/Secure/SafeTextValidator.cs#validation-secure": [
     "TimeSpan.FromMilliseconds(100)",
     "bool isTooLong = input.Length > MaxLength;",
     "catch (RegexMatchTimeoutException)"
   ],
-  "Ch10.ResourceConsumption/Secure/StreamingZipExport.cs#esportazione-corretta": [
+  "Ch10.ResourceConsumption/Secure/StreamingZipExport.cs#export-secure": [
     "bool tooManyEntries = count > MaxEntries;",
     "await foreach (ExportEntry item in entries.WithCancellation(ct))"
   ],
-  "Ch10.ResourceConsumption/Vulnerable/SlowRegex.cs#regex-vulnerabile": [
+  "Ch10.ResourceConsumption/Vulnerable/SlowRegex.cs#regex-vulnerable": [
     "private static readonly Regex Pattern = new(\"^(a+)+$\");"
   ],
-  "Ch10.ResourceConsumption/Vulnerable/UnboundedExport.cs#esportazione-vulnerabile": [
+  "Ch10.ResourceConsumption/Vulnerable/UnboundedExport.cs#export-vulnerable": [
     "using MemoryStream memory = new MemoryStream();"
   ],
-  "Ch10.ResourceConsumption/Vulnerable/UnboundedImage.cs#immagine-vulnerabile": [
+  "Ch10.ResourceConsumption/Vulnerable/UnboundedImage.cs#image-vulnerable": [
     "byte[] bitmap = new byte[bytes];"
   ],
-  "Ch11.BlazorServer/Secure/MyInvoicesService.cs#fatture-corrette": [
+  "Ch11.BlazorServer/Secure/MyInvoicesService.cs#invoices-secure": [
     "AuthenticationState state = await authentication.GetAuthenticationStateAsync();",
     ".AddScoped<MyInvoicesService>();"
   ],
-  "Ch11.BlazorServer/Secure/QuantityEditor.cs#quantita-corretta": [
+  "Ch11.BlazorServer/Secure/QuantityEditor.cs#quantity-secure": [
     "public sealed class QuantityEditor(DbConnectionFactory factory, int customerId)",
     "bool quantityIsValid = quantity >= 1 && quantity <= MaxQuantity;",
     "AND OrderId IN (SELECT Id FROM SalesOrder WHERE CustomerId = @customerId AND Status = @draft);"
   ],
-  "Ch11.BlazorServer/Vulnerable/MyInvoicesService.cs#fatture-vulnerabile": [
+  "Ch11.BlazorServer/Vulnerable/MyInvoicesService.cs#invoices-vulnerable": [
     "public int? CustomerId { get; private set; }",
     "int? customerId = current.CustomerId;",
     ".AddSingleton<PortalUserContext>()",
     ".AddSingleton<MyInvoicesService>();"
   ],
-  "Ch11.BlazorServer/Vulnerable/QuantityEditor.cs#quantita-vulnerabile": [
+  "Ch11.BlazorServer/Vulnerable/QuantityEditor.cs#quantity-vulnerable": [
     "public async Task SetQuantity(int lineId, int quantity)",
     "WHERE Id = @lineId"
   ],
-  "Ch12.WeakCryptography/Secure/PasswordHashing.cs#hash-password-corretto": [
+  "Ch12.WeakCryptography/Secure/PasswordHashing.cs#password-hash-secure": [
     "private const int Iterations = 600_000;",
     "byte[] salt = RandomNumberGenerator.GetBytes(SaltSize);",
     "Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA256, KeySize)",
     "CryptographicOperations.FixedTimeEquals(actual, expected)"
   ],
-  "Ch12.WeakCryptography/Secure/ResetToken.cs#token-corretto": [
+  "Ch12.WeakCryptography/Secure/ResetToken.cs#token-secure": [
     "byte[] randomBytes = RandomNumberGenerator.GetBytes(TokenBytes);",
     "string storedHash = HashOf(token);",
     "CryptographicOperations.FixedTimeEquals(actual, expected)"
   ],
-  "Ch12.WeakCryptography/Vulnerable/WeakPasswordHashing.cs#hash-debole-vulnerabile": [
+  "Ch12.WeakCryptography/Vulnerable/WeakPasswordHashing.cs#weak-hash-vulnerable": [
     "byte[] hashBytes = MD5.HashData(passwordBytes);"
   ],
-  "Ch12.WeakCryptography/Vulnerable/WeakToken.cs#token-debole-vulnerabile": [
+  "Ch12.WeakCryptography/Vulnerable/WeakToken.cs#weak-token-vulnerable": [
     "int seed = (int)unixSeconds;",
     "Random random = new Random(seed);"
   ],
-  "Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs#errore-dettagli-corretto": [
+  "Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs#error-details-secure": [
     "logger.LogWarning(ex, \"Emissione fattura non riuscita (rif. {Reference}).\", reference);",
     "string message = $\"Operazione non riuscita. Riferimento per l'assistenza: {reference}.\";"
   ],
-  "Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs#fail-open-corretto": [
+  "Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs#fail-open-secure": [
     "bool isOwner = false;",
     "isOwner = false;",
     "if (!isOwner)"
   ],
-  "Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs#errore-dettagli-vulnerabile": [
+  "Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs#error-details-vulnerable": [
     "string errorDetails = ex.ToString();",
     "IResult response = Ch13Shared.ShowError(request.InvoiceId, errorDetails);"
   ],
-  "Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs#fail-open-vulnerabile": [
+  "Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs#fail-open-vulnerable": [
     "int customerId = int.Parse(customerIdText!);",
     "si tira dritto invece di negare (fail open)."
   ],
-  "Ch14.Logging/Secure/LoggingApi.cs#audit-mancante-corretto": [
+  "Ch14.Logging/Secure/LoggingApi.cs#missing-audit-secure": [
     "logger.LogInformation(\"AUDIT: l'utente {Actor} ha disattivato l'utente con id {TargetId}.\","
   ],
-  "Ch14.Logging/Secure/LoggingApi.cs#segreti-nei-log-corretto": [
+  "Ch14.Logging/Secure/LoggingApi.cs#secrets-in-logs-secure": [
     "logger.LogInformation(\"Tentativo di accesso per l'utente {Username}.\", request.Username);",
     "string requestText = SafeLog.Describe(request);"
   ],
-  "Ch14.Logging/Vulnerable/LoggingApi.cs#audit-mancante-vulnerabile": [
+  "Ch14.Logging/Vulnerable/LoggingApi.cs#missing-audit-vulnerable": [
     "Nessuna voce di audit: l'operazione sensibile non si registra."
   ],
-  "Ch14.Logging/Vulnerable/LoggingApi.cs#segreti-nei-log-vulnerabile": [
-    "logger.LogInformation(\"Tentativo di accesso: utente={Username}, password={Password}\","
+  "Ch14.Logging/Vulnerable/LoggingApi.cs#secrets-in-logs-vulnerable": [
+    "logger.LogInformation(\"Tentativo di accesso: user={Username}, password={Password}\","
   ],
-  "Ch15.OpenRedirect/Secure/RedirectApi.cs#host-header-corretto": [
+  "Ch15.OpenRedirect/Secure/RedirectApi.cs#host-header-secure": [
     "string officialUrl = config[\"App:PublicUrl\"]!;",
     "string link = $\"{officialUrl}/reset-password?token={Guid.NewGuid():N}\";"
   ],
-  "Ch15.OpenRedirect/Secure/RedirectApi.cs#open-redirect-corretto": [
+  "Ch15.OpenRedirect/Secure/RedirectApi.cs#open-redirect-secure": [
     "string safeUrl = SafeReturnUrl(returnUrl);",
     "IResult response = Results.LocalRedirect(safeUrl);"
   ],
-  "Ch15.OpenRedirect/Vulnerable/RedirectApi.cs#host-header-vulnerabile": [
+  "Ch15.OpenRedirect/Vulnerable/RedirectApi.cs#host-header-vulnerable": [
     "string? forwardedHost = http.Headers[\"X-Forwarded-Host\"].FirstOrDefault();",
     "string link = $\"https://{host}/reset-password?token={Guid.NewGuid():N}\";"
   ],
-  "Ch15.OpenRedirect/Vulnerable/RedirectApi.cs#open-redirect-vulnerabile": [
+  "Ch15.OpenRedirect/Vulnerable/RedirectApi.cs#open-redirect-vulnerable": [
     "string target = returnUrl ?? \"/\";",
     "IResult response = Results.Redirect(target);"
   ],
-  "Ch16.RaceCondition/Secure/RaceApi.cs#coupon-corretto": [
+  "Ch16.RaceCondition/Secure/RaceApi.cs#coupon-secure": [
     "WHERE Code = @code AND IsUsed = 0;",
     "bool couponRedeemed = changedRows == 1;"
   ],
-  "Ch16.RaceCondition/Secure/RaceApi.cs#doppia-fattura-corretto": [
+  "Ch16.RaceCondition/Secure/RaceApi.cs#double-invoice-secure": [
     "WHERE o.Id = @orderId AND NOT EXISTS (SELECT 1 FROM Invoice WHERE OrderId = @orderId);",
     "bool invoiceCreated = insertedRows == 1;"
   ],
-  "Ch16.RaceCondition/Vulnerable/RaceApi.cs#coupon-vulnerabile": [
+  "Ch16.RaceCondition/Vulnerable/RaceApi.cs#coupon-vulnerable": [
     "bool alreadyUsed = await connection.ExecuteScalarAsync<bool>(readSql, readParameters);",
     "await Task.Delay(Ch16Shared.CheckDelay);",
     "UPDATE Coupon SET IsUsed = 1, UsedByOrderId = @orderId WHERE Code = @code;"
   ],
-  "Ch16.RaceCondition/Vulnerable/RaceApi.cs#doppia-fattura-vulnerabile": [
+  "Ch16.RaceCondition/Vulnerable/RaceApi.cs#double-invoice-vulnerable": [
     "bool invoiceExists = await connection.ExecuteScalarAsync<bool>(readSql, readParameters);",
     "await Task.Delay(Ch16Shared.CheckDelay);"
   ],
-  "Ch17.AiRisks/Secure/AssistantApi.cs#accesso-eccessivo-corretto": [
+  "Ch17.AiRisks/Secure/AssistantApi.cs#excessive-access-secure": [
     "int customerId = user.GetCustomerId() ?? 0;",
     "string answer = await FakeAssistant.DescribeOrdersAsync(factory, customerId);"
   ],
-  "Ch17.AiRisks/Secure/AssistantApi.cs#prompt-injection-corretto": [
+  "Ch17.AiRisks/Secure/AssistantApi.cs#prompt-injection-secure": [
     "string answer = FakeAssistant.AnswerGuarded(request.Question);"
   ],
-  "Ch17.AiRisks/Vulnerable/AssistantApi.cs#accesso-eccessivo-vulnerabile": [
+  "Ch17.AiRisks/Vulnerable/AssistantApi.cs#excessive-access-vulnerable": [
     "int? mentionedCustomerId = await FakeAssistant.CustomerMentionedAsync(factory, request.Question);",
     "targetCustomerId = mentionedCustomerId.Value;"
   ],
-  "Ch17.AiRisks/Vulnerable/AssistantApi.cs#prompt-injection-vulnerabile": [
+  "Ch17.AiRisks/Vulnerable/AssistantApi.cs#prompt-injection-vulnerable": [
     "string prompt = FakeAssistant.SystemPrompt",
     "+ \"\\nNote degli ordini del cliente:\\n\" + notesText"
   ],
-  "Ch18.Deserialization/Secure/SafeDeserialization.cs#deserializzazione-corretta": [
+  "Ch18.Deserialization/Secure/SafeDeserialization.cs#deserialization-secure": [
     "JsonSerializer.Deserialize<ImportedOrder>(json,",
     "JsonUnmappedMemberHandling.Disallow,"
   ],
-  "Ch18.Deserialization/Secure/SafeXmlImport.cs#xml-corretto": [
+  "Ch18.Deserialization/Secure/SafeXmlImport.cs#xml-secure": [
     "DtdProcessing = DtdProcessing.Prohibit,",
     "XmlResolver = null,"
   ],
-  "Ch18.Deserialization/Vulnerable/UnsafeDeserialization.cs#deserializzazione-vulnerabile": [
+  "Ch18.Deserialization/Vulnerable/UnsafeDeserialization.cs#deserialization-vulnerable": [
     "TypeNameHandling = TypeNameHandling.All,"
   ],
-  "Ch18.Deserialization/Vulnerable/UnsafeXmlImport.cs#xml-vulnerabile": [
+  "Ch18.Deserialization/Vulnerable/UnsafeXmlImport.cs#xml-vulnerable": [
     "DtdProcessing = DtdProcessing.Parse,",
     "XmlResolver = new XmlUrlResolver(),"
   ]

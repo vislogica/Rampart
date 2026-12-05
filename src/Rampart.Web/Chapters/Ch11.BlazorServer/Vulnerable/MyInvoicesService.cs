@@ -9,7 +9,7 @@ namespace Rampart.Web.Chapters.Ch11.Vulnerable;
 // Portale clienti: la pagina "Le mie fatture" chiede le fatture a un servizio, che ricorda
 // il cliente collegato per non doverlo ricevere ogni volta.
 
-#region libro: fatture-vulnerabile
+#region book: invoices-vulnerable
 // Il cliente collegato, ricordato dal servizio. La pagina lo imposta quando si apre.
 public sealed class PortalUserContext
 {
@@ -29,7 +29,7 @@ public sealed class MyInvoicesService(PortalUserContext current, RampartQueries 
 {
     public async Task<IReadOnlyList<Invoice>> GetAsync()
     {
-        // PASSO 1: il cliente si legge dal contesto condiviso: è l'ultimo cliente che ha aperto
+        // STEP 1: il cliente si legge dal contesto condiviso: è l'ultimo cliente che ha aperto
         // la pagina, non per forza chi sta chiedendo adesso le fatture.
         int? customerId = current.CustomerId;
         if (customerId is null)
@@ -37,7 +37,7 @@ public sealed class MyInvoicesService(PortalUserContext current, RampartQueries 
             return new List<Invoice>();
         }
 
-        // PASSO 2: si leggono le fatture di quel cliente.
+        // STEP 2: si leggono le fatture di quel cliente.
         IReadOnlyList<Invoice> invoices = await queries.GetInvoicesForCustomerAsync(customerId.Value);
         return invoices;
     }

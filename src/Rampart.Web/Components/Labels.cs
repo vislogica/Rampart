@@ -31,5 +31,5 @@ public static class Labels
         _ => ("Incassata", Color.Success),
     };
 
-    public static string Money(decimal amount) => amount.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("it-IT"));
+    public static string Money(decimal amount) => amount.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-US"));
 }

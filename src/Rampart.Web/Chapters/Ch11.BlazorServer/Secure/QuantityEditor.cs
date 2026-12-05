@@ -8,7 +8,7 @@ namespace Rampart.Web.Chapters.Ch11.Secure;
 
 // VERSIONE CORRETTA.
 
-#region libro: quantita-corretta
+#region book: quantity-secure
 // Il cliente si fissa alla creazione, sul server, leggendolo dall'utente collegato.
 public sealed class QuantityEditor(DbConnectionFactory factory, int customerId)
 {
@@ -17,14 +17,14 @@ public sealed class QuantityEditor(DbConnectionFactory factory, int customerId)
     [JSInvokable]
     public async Task<bool> SetQuantity(int lineId, int quantity)
     {
-        // PASSO 1: gli argomenti arrivano dal browser: si controllano come quelli di un'API.
+        // STEP 1: gli argomenti arrivano dal browser: si controllano come quelli di un'API.
         bool quantityIsValid = quantity >= 1 && quantity <= MaxQuantity;
         if (!quantityIsValid)
         {
             return false;
         }
 
-        // PASSO 2: si aggiorna la riga solo se appartiene a un ordine in bozza del cliente di
+        // STEP 2: si aggiorna la riga solo se appartiene a un ordine in bozza del cliente di
         // questo circuito. Il cliente non arriva dal browser: è quello fissato alla creazione.
         await using DbConnection connection = await factory.OpenAsync();
         string sql =
@@ -37,7 +37,7 @@ public sealed class QuantityEditor(DbConnectionFactory factory, int customerId)
         object parameters = new { lineId, quantity, customerId, draft = draftStatus };
         int changedRows = await connection.ExecuteAsync(sql, parameters);
 
-        // PASSO 3: una riga cambiata vuol dire che la richiesta era lecita.
+        // STEP 3: una riga cambiata vuol dire che la richiesta era lecita.
         bool changed = changedRows == 1;
         return changed;
     }

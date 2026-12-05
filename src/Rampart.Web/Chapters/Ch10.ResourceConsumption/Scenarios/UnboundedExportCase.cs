@@ -12,21 +12,21 @@ public sealed class UnboundedExportCase : Ch10Case
     public override string Summary =>
         "Dalla pagina «Ordini» chiedi un'esportazione di più elementi del limite, cambiando il numero nella barra degli indirizzi: la versione vulnerabile costruisce tutto l'archivio in memoria, la corretta si ferma.";
     public override string BookReference => "capitolo 10, caso 10.3";
-    public override CodeLocation VulnerableCode => new("Ch10.ResourceConsumption/Vulnerable/UnboundedExport.cs", "esportazione-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch10.ResourceConsumption/Secure/StreamingZipExport.cs", "esportazione-corretta");
+    public override CodeLocation VulnerableCode => new("Ch10.ResourceConsumption/Vulnerable/UnboundedExport.cs", "export-vulnerable");
+    public override CodeLocation SecureCode => new("Ch10.ResourceConsumption/Secure/StreamingZipExport.cs", "export-secure");
 
     private static readonly int Requested = StreamingZipExport.MaxEntries + 1;   // oltre il limite
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Mario Bianchi (Operatore), nella pagina «Ordini».",
+        "Dopo l'accesso sei nel gestionale come Mark Bishop (Operatore), nella pagina «Ordini».",
         "Sotto l'elenco, nel riquadro «Esporta in ZIP», lascia 100 e premi «Esporta»: il messaggio dice quanto pesa l'archivio.",
         "Prova a scrivere 10001 nel campo: il browser non lo accetta, il massimo è 10000. Ma guarda la barra degli indirizzi: finisce con `/orders/export?count=100`.",
         "Nella barra degli indirizzi scrivi `/orders/export?count=" + Requested + "`, uno oltre il limite, e premi Invio.",
     ];
 
     public override ManualTrial Trial => new(
-        Username: "mario",
+        Username: "mark",
         StartPath: "/orders",
         Vulnerable: new TrialInstructions(
             Steps,

@@ -11,7 +11,7 @@ namespace Rampart.Tests.Ch15;
 // (15.1) o la richiesta di «Password dimenticata?» con il nome host falsificato (15.2).
 public class Ch15OpenRedirectTests
 {
-    private const string AttackerPage = "https://localhost:5002/sessione-scaduta";
+    private const string AttackerPage = "https://localhost:5002/session-expired";
 
     // 15.1 — dopo l'accesso, la versione vulnerabile manda il browser all'indirizzo esterno.
     [Fact]
@@ -104,7 +104,7 @@ public class Ch15OpenRedirectTests
     {
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        using var start = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var start = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "15",

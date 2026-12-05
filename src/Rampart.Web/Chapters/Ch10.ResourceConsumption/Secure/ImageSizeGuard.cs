@@ -12,18 +12,18 @@ public static class ImageSizeGuard
 
     public enum Result { Ok, TooManyBytes, NotAnImage, TooManyPixels }
 
-    #region libro: limite-immagine-corretto
+    #region book: image-limit-secure
     // Controlla un'immagine PNG senza decodificarla: legge larghezza e altezza dai 24 byte
     // iniziali (la firma PNG più il blocco IHDR) e le confronta con il limite.
     public static Result Check(Stream header, long declaredBytes)
     {
-        // PASSO 1: un file troppo grande si rifiuta subito.
+        // STEP 1: un file troppo grande si rifiuta subito.
         if (declaredBytes > MaxBytes)
         {
             return Result.TooManyBytes;
         }
 
-        // PASSO 2: si leggono solo i primi 24 byte del file, non l'immagine intera.
+        // STEP 2: si leggono solo i primi 24 byte del file, non l'immagine intera.
         byte[] buffer = new byte[24];
         int bytesRead = header.Read(buffer, 0, 24);
         if (bytesRead < 24)
@@ -35,11 +35,11 @@ public static class ImageSizeGuard
             return Result.NotAnImage;
         }
 
-        // PASSO 3: larghezza e altezza stanno nei byte 16-23 dell'intestazione.
+        // STEP 3: larghezza e altezza stanno nei byte 16-23 dell'intestazione.
         long width = ReadBigEndian(buffer, 16);
         long height = ReadBigEndian(buffer, 20);
 
-        // PASSO 4: dimensioni assurde o oltre il limite: si rifiuta, prima di allocare memoria.
+        // STEP 4: dimensioni assurde o oltre il limite: si rifiuta, prima di allocare memoria.
         bool sizeIsValid = width > 0 && height > 0 && width <= MaxWidth && height <= MaxHeight;
         if (!sizeIsValid)
         {

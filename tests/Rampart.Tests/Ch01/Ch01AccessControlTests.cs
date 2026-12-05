@@ -4,7 +4,7 @@ using Rampart.Web.Lab;
 namespace Rampart.Tests.Ch01;
 
 // Capitolo 1 — Controllo degli accessi.
-// Ogni test rifà la prova a mano del Laboratorio: inizia la prova, entra come Ottica Lumen e apre
+// Ogni test rifà la prova a mano del Laboratorio: inizia la prova, entra come Lumen Optics e apre
 // l'indirizzo forzato. Sulla versione vulnerabile l'attacco riesce, su quella corretta no.
 public class Ch01AccessControlTests(RampartFactory factory) : IClassFixture<RampartFactory>
 {
@@ -14,7 +14,7 @@ public class Ch01AccessControlTests(RampartFactory factory) : IClassFixture<Ramp
         var html = await OpenAsLumenAsync("idor", CodeVariant.Vulnerable, "/portal/orders/1");
 
         Assert.Contains("ORD-2026-0101", html);
-        Assert.Contains("Studio Verdi", html);
+        Assert.Contains("Greenfield Studio", html);
     }
 
     [Fact]
@@ -39,8 +39,8 @@ public class Ch01AccessControlTests(RampartFactory factory) : IClassFixture<Ramp
     {
         var html = await OpenAsLumenAsync("function-level", CodeVariant.Vulnerable, "/customers");
 
-        Assert.Contains("Ferramenta Nord", html);
-        Assert.Contains("IT88Q0200801600000105678901", html);
+        Assert.Contains("Northside Hardware", html);
+        Assert.Contains("ABA 041000124 ACCT 9150-0567-8901", html);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class Ch01AccessControlTests(RampartFactory factory) : IClassFixture<Ramp
         var html = await OpenAsLumenAsync("function-level", CodeVariant.Secure, "/customers");
 
         Assert.Contains("Accesso negato", html);
-        Assert.DoesNotContain("Ferramenta Nord", html);
+        Assert.DoesNotContain("Northside Hardware", html);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public class Ch01AccessControlTests(RampartFactory factory) : IClassFixture<Ramp
 
         var html = await client.GetStringAsync("/customers");
 
-        Assert.Contains("Ferramenta Nord", html);
+        Assert.Contains("Northside Hardware", html);
     }
 
     // I passi del lettore: "Inizia la prova" nella pagina del capitolo, accesso come lumen,
@@ -78,7 +78,7 @@ public class Ch01AccessControlTests(RampartFactory factory) : IClassFixture<Ramp
     {
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        using var start = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var start = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "1",

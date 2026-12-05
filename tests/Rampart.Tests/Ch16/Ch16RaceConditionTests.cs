@@ -16,16 +16,16 @@ public class Ch16RaceConditionTests
 {
     public Ch16RaceConditionTests() => Ch16Shared.CheckDelay = TimeSpan.FromMilliseconds(300);
 
-    // 16.1 — il buono monouso BENVENUTO10 applicato da due schede all'ordine 5 di Ottica Lumen.
+    // 16.1 — il buono monouso WELCOME10 applicato da due schede all'ordine 5 di Lumen Optics.
     [Fact]
     public async Task Vulnerable_coupon_is_applied_twice()
     {
         using var factory = new RampartFactory();
         var lumen = await StartTrialAsync(factory, "coupon-reuse", CodeVariant.Vulnerable, "lumen");
 
-        var outcomes = await PressTwiceAsync(lumen, "/portal/orders/5", "/portal/orders/5/buono", new() { ["Code"] = "BENVENUTO10" });
+        var outcomes = await PressTwiceAsync(lumen, "/portal/orders/5", "/portal/orders/5/coupon", new() { ["Code"] = "WELCOME10" });
 
-        Assert.All(outcomes, o => Assert.Contains("buono=BENVENUTO10", o));
+        Assert.All(outcomes, o => Assert.Contains("coupon=WELCOME10", o));
         Assert.Equal(2L, await ScalarAsync(factory, "SELECT COUNT(*) FROM OrderLine WHERE OrderId = 5 AND Description LIKE 'Sconto buono%';"));
     }
 
@@ -35,9 +35,9 @@ public class Ch16RaceConditionTests
         using var factory = new RampartFactory();
         var lumen = await StartTrialAsync(factory, "coupon-reuse", CodeVariant.Secure, "lumen");
 
-        var outcomes = await PressTwiceAsync(lumen, "/portal/orders/5", "/portal/orders/5/buono", new() { ["Code"] = "BENVENUTO10" });
+        var outcomes = await PressTwiceAsync(lumen, "/portal/orders/5", "/portal/orders/5/coupon", new() { ["Code"] = "WELCOME10" });
 
-        Assert.Single(outcomes, o => o.Contains("buono=BENVENUTO10"));
+        Assert.Single(outcomes, o => o.Contains("coupon=WELCOME10"));
         Assert.Single(outcomes, o => o.Contains("errore-"));
         Assert.Equal(1L, await ScalarAsync(factory, "SELECT COUNT(*) FROM OrderLine WHERE OrderId = 5 AND Description LIKE 'Sconto buono%';"));
     }
@@ -47,9 +47,9 @@ public class Ch16RaceConditionTests
     public async Task Vulnerable_order_gets_two_invoices()
     {
         using var factory = new RampartFactory();
-        var mario = await StartTrialAsync(factory, "double-invoice", CodeVariant.Vulnerable, "mario");
+        var mark = await StartTrialAsync(factory, "double-invoice", CodeVariant.Vulnerable, "mark");
 
-        await PressTwiceAsync(mario, "/orders/3", "/orders/3/fattura", []);
+        await PressTwiceAsync(mark, "/orders/3", "/orders/3/invoice", []);
 
         Assert.Equal(2L, await ScalarAsync(factory, "SELECT COUNT(*) FROM Invoice WHERE OrderId = 3;"));
     }
@@ -58,9 +58,9 @@ public class Ch16RaceConditionTests
     public async Task Secure_order_gets_one_invoice()
     {
         using var factory = new RampartFactory();
-        var mario = await StartTrialAsync(factory, "double-invoice", CodeVariant.Secure, "mario");
+        var mark = await StartTrialAsync(factory, "double-invoice", CodeVariant.Secure, "mark");
 
-        var outcomes = await PressTwiceAsync(mario, "/orders/3", "/orders/3/fattura", []);
+        var outcomes = await PressTwiceAsync(mark, "/orders/3", "/orders/3/invoice", []);
 
         Assert.Single(outcomes, o => o.Contains("errore-"));
         Assert.Equal(1L, await ScalarAsync(factory, "SELECT COUNT(*) FROM Invoice WHERE OrderId = 3;"));
@@ -94,7 +94,7 @@ public class Ch16RaceConditionTests
     {
         var client = factory.CreateBrowserClient();
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
-        using var start = await client.PostAsync("/lab/prova/inizia", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var start = await client.PostAsync("/lab/trial/start", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
             ["Chapter"] = "16",

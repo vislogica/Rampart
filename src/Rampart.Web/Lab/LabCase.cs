@@ -5,7 +5,7 @@ public enum CodeVariant { Vulnerable, Secure }
 
 public enum AttackOutcome { NotRun, Succeeded, Blocked, Error }
 
-// Un file sorgente e la regione "#region libro: ..." da mostrare a video e nel libro.
+// Un file sorgente e la regione "#region book: ..." da mostrare a video e nel libro.
 public sealed record CodeLocation(string File, string Region);
 
 // Un caso del Laboratorio: un attacco dimostrativo che si prova sulle due versioni.

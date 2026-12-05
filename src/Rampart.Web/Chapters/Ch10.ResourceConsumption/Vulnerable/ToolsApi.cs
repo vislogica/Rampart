@@ -21,8 +21,8 @@ public static class ToolsApi
             return Ch10Header.BackTo("/documents", new()
             {
                 ["byte"] = file.Length.ToString(),
-                ["larghezza"] = width.ToString(),
-                ["altezza"] = height.ToString(),
+                ["width"] = width.ToString(),
+                ["height"] = height.ToString(),
                 ["mb"] = (bytes / (1024 * 1024)).ToString(),
                 ["ms"] = sw.ElapsedMilliseconds.ToString(),
             });
@@ -39,8 +39,8 @@ public static class ToolsApi
             sw.Stop();
             return Ch10Header.BackTo("/documents", new()
             {
-                ["caratteri"] = (text ?? "").Length.ToString(),
-                ["esito"] = matches ? "Valid" : "NotValid",
+                ["chars"] = (text ?? "").Length.ToString(),
+                ["result"] = matches ? "Valid" : "NotValid",
                 ["ms"] = sw.ElapsedMilliseconds.ToString(),
             });
         });
@@ -56,7 +56,7 @@ public static class ToolsApi
             sw.Stop();
             return Ch10Header.BackTo("/orders", new()
             {
-                ["elementi"] = count.ToString(),
+                ["items"] = count.ToString(),
                 ["kb"] = (size / 1024).ToString(),
                 ["ms"] = sw.ElapsedMilliseconds.ToString(),
             });

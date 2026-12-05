@@ -7,7 +7,7 @@ namespace Rampart.Web.Chapters.Ch18.Secure;
 // risorsa esterna viene risolta. Così un XML non può far leggere al server file o indirizzi.
 public static class SafeXmlImport
 {
-    #region libro: xml-corretto
+    #region book: xml-secure
     // Impostazioni sicure: niente DTD, nessun resolver per le risorse esterne.
     private static readonly XmlReaderSettings SafeSettings = new()
     {
@@ -19,17 +19,17 @@ public static class SafeXmlImport
     // Legge il valore dell'elemento <nome> dall'XML ricevuto.
     public static string? ReadCustomerName(string xml)
     {
-        // PASSO 1: si prepara la lettura del testo XML, con le impostazioni sicure.
+        // STEP 1: si prepara la lettura del testo XML, con le impostazioni sicure.
         using StringReader text = new StringReader(xml);
         using XmlReader reader = XmlReader.Create(text, SafeSettings);
 
-        // PASSO 2: si carica il documento. Se l'XML contiene una DTD, qui la lettura si ferma
+        // STEP 2: si carica il documento. Se l'XML contiene una DTD, qui la lettura si ferma
         // con un'eccezione: nessun file del server viene aperto.
         XmlDocument document = new XmlDocument();
         document.XmlResolver = null;
         document.Load(reader);
 
-        // PASSO 3: si legge il nome del cliente.
+        // STEP 3: si legge il nome del cliente.
         XmlNode? nameNode = document.SelectSingleNode("/cliente/nome");
         if (nameNode is null)
         {

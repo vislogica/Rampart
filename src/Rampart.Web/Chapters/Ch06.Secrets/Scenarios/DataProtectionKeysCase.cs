@@ -13,8 +13,8 @@ public sealed class DataProtectionKeysCase : Ch06Case
     public override string Summary =>
         "Le chiavi che firmano i cookie di sessione: dove le salva ASP.NET Core, cosa succede se cambiano a un riavvio, come fissarle in un luogo stabile e condiviso.";
     public override string BookReference => "capitolo 6, caso 6.2";
-    public override CodeLocation VulnerableCode => new("Ch06.Secrets/Vulnerable/KeyRingConfig.cs", "chiavi-effimere-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch06.Secrets/Secure/DataProtectionConfig.cs", "chiavi-persistenti");
+    public override CodeLocation VulnerableCode => new("Ch06.Secrets/Vulnerable/KeyRingConfig.cs", "ephemeral-keys-vulnerable");
+    public override CodeLocation SecureCode => new("Ch06.Secrets/Secure/DataProtectionConfig.cs", "persistent-keys");
 
     // Capitolo "di processo": si guarda dove vivono le chiavi e si osserva l'effetto di un riavvio.
     public override bool IsProcess => true;

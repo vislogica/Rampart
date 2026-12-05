@@ -38,7 +38,7 @@ else
         <div class="d-flex mb-4" style="gap:8px">
             @foreach (var (target, text, color) in buttons)
             {
-                <form method="post" action="@($"/orders/{_order.Id}/stato")" class="rampart-menu-form">
+                <form method="post" action="@($"/orders/{_order.Id}/status")" class="rampart-menu-form">
                     <AntiforgeryToken />
                     <input type="hidden" name="Status" value="@target" />
                     <MudButton ButtonType="ButtonType.Submit" Size="Size.Small" Variant="Variant.Outlined" Color="color">@text</MudButton>
@@ -51,7 +51,7 @@ else
         <MudSimpleTable Dense="true" Elevation="0">
             <tbody>
                 <tr><td style="width:160px"><b>Cliente</b></td><td>@_order.CustomerName</td></tr>
-                <tr><td><b>Data</b></td><td>@_order.OrderDate.ToString("dd/MM/yyyy")</td></tr>
+                <tr><td><b>Data</b></td><td>@_order.OrderDate.ToString("MM/dd/yyyy")</td></tr>
                 <tr><td><b>Note</b></td><td>@_note</td></tr>
             </tbody>
         </MudSimpleTable>
@@ -92,7 +92,7 @@ else
     @if (_invoices.Count == 0)
     {
         <MudText Typo="Typo.body2" Class="mb-2 mud-text-secondary">L'ordine non ha ancora una fattura.</MudText>
-        <form method="post" action="@($"/orders/{OrderId}/fattura")" class="rampart-menu-form">
+        <form method="post" action="@($"/orders/{OrderId}/invoice")" class="rampart-menu-form">
             <AntiforgeryToken />
             <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary">Crea la fattura</MudButton>
         </form>
@@ -170,14 +170,14 @@ else
     [Parameter] public int OrderId { get; set; }
 
     // Dove il server ha salvato il documento appena allegato (caso 9.1 del Laboratorio).
-    [SupplyParameterFromQuery(Name = "caricato")] public string? UploadedPath { get; set; }
+    [SupplyParameterFromQuery(Name = "uploaded")] public string? UploadedPath { get; set; }
 
     // La fattura appena creata (caso 16.2).
-    [SupplyParameterFromQuery(Name = "fattura")] public string? InvoiceCreated { get; set; }
-    [SupplyParameterFromQuery(Name = "errore-fattura")] public string? InvoiceError { get; set; }
+    [SupplyParameterFromQuery(Name = "invoice")] public string? InvoiceCreated { get; set; }
+    [SupplyParameterFromQuery(Name = "invoice-error")] public string? InvoiceError { get; set; }
 
-    [SupplyParameterFromQuery(Name = "esito")] public string? Outcome { get; set; }
-    [SupplyParameterFromQuery(Name = "errore")] public string? Error { get; set; }
+    [SupplyParameterFromQuery(Name = "result")] public string? Outcome { get; set; }
+    [SupplyParameterFromQuery(Name = "error")] public string? Error { get; set; }
 
     [CascadingParameter] private LabTrialState Trial { get; set; } = default!;
 

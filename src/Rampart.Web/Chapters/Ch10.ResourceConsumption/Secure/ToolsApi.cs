@@ -24,9 +24,9 @@ public static class ToolsApi
             return Ch10Header.BackTo("/documents", new()
             {
                 ["byte"] = file.Length.ToString(),
-                ["larghezza"] = width.ToString(),
-                ["altezza"] = height.ToString(),
-                ["controllo"] = result.ToString(),
+                ["width"] = width.ToString(),
+                ["height"] = height.ToString(),
+                ["check"] = result.ToString(),
                 ["ms"] = sw.ElapsedMilliseconds.ToString(),
             });
         });
@@ -42,8 +42,8 @@ public static class ToolsApi
             sw.Stop();
             return Ch10Header.BackTo("/documents", new()
             {
-                ["caratteri"] = (text ?? "").Length.ToString(),
-                ["esito"] = outcome.ToString(),
+                ["chars"] = (text ?? "").Length.ToString(),
+                ["result"] = outcome.ToString(),
                 ["ms"] = sw.ElapsedMilliseconds.ToString(),
             });
         });
@@ -62,12 +62,12 @@ public static class ToolsApi
             }
             catch (InvalidOperationException ex)
             {
-                return Ch10Header.BackTo("/orders", new() { ["elementi"] = count.ToString(), ["errore"] = ex.Message });
+                return Ch10Header.BackTo("/orders", new() { ["items"] = count.ToString(), ["error"] = ex.Message });
             }
             sw.Stop();
             return Ch10Header.BackTo("/orders", new()
             {
-                ["elementi"] = count.ToString(),
+                ["items"] = count.ToString(),
                 ["kb"] = (output.Length / 1024).ToString(),
                 ["ms"] = sw.ElapsedMilliseconds.ToString(),
             });

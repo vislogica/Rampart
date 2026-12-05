@@ -8,25 +8,25 @@ namespace Rampart.Web.Chapters.Ch11.Secure;
 
 // VERSIONE CORRETTA.
 
-#region libro: fatture-corrette
+#region book: invoices-secure
 // Nessun dato dell'utente conservato nel servizio: il cliente si chiede ogni volta
 // all'AuthenticationStateProvider, che in Blazor Server appartiene al circuito dell'utente.
 public sealed class MyInvoicesService(AuthenticationStateProvider authentication, RampartQueries queries)
 {
     public async Task<IReadOnlyList<Invoice>> GetAsync()
     {
-        // PASSO 1: si chiede chi è l'utente di QUESTO circuito, cioè di questa scheda del browser.
+        // STEP 1: si chiede chi è l'utente di QUESTO circuito, cioè di questa scheda del browser.
         AuthenticationState state = await authentication.GetAuthenticationStateAsync();
         ClaimsPrincipal user = state.User;
 
-        // PASSO 2: dall'utente si ricava il suo cliente.
+        // STEP 2: dall'utente si ricava il suo cliente.
         int? customerId = user.GetCustomerId();
         if (customerId is null)
         {
             return new List<Invoice>();
         }
 
-        // PASSO 3: si leggono le fatture di quel cliente.
+        // STEP 3: si leggono le fatture di quel cliente.
         IReadOnlyList<Invoice> invoices = await queries.GetInvoicesForCustomerAsync(customerId.Value);
         return invoices;
     }

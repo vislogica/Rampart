@@ -13,8 +13,8 @@ public sealed class SecretsInLogCase : Ch14Case
     public override string Summary =>
         "Fai l'accesso dalla maschera di login vera con la tua password: la versione vulnerabile la scrive in chiaro nel registro, dove chiunque lo legga la vede.";
     public override string BookReference => "capitolo 14, caso 14.1";
-    public override CodeLocation VulnerableCode => new("Ch14.Logging/Vulnerable/LoggingApi.cs", "segreti-nei-log-vulnerabile");
-    public override CodeLocation SecureCode => new("Ch14.Logging/Secure/LoggingApi.cs", "segreti-nei-log-corretto");
+    public override CodeLocation VulnerableCode => new("Ch14.Logging/Vulnerable/LoggingApi.cs", "secrets-in-logs-vulnerable");
+    public override CodeLocation SecureCode => new("Ch14.Logging/Secure/LoggingApi.cs", "secrets-in-logs-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
@@ -27,7 +27,7 @@ public sealed class SecretsInLogCase : Ch14Case
         StartPath: "/log",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "C'è la riga «Tentativo di accesso: utente=anna, password=…»: la password che hai scritto per entrare è nel registro in chiaro.",
+            Expected: "C'è la riga «Tentativo di accesso: user=anna, password=…»: la password che hai scritto per entrare è nel registro in chiaro.",
             Proves: "La password del login, scritta nel messaggio «per indagare meglio sugli accessi», finisce nel registro: chiunque lo legga (un collega, un backup, un servizio di raccolta) la vede.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch14.Logging/Vulnerable/LoggingApi.cs",
