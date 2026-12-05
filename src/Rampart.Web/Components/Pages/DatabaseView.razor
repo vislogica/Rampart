@@ -3,16 +3,16 @@
 @inject DbConnectionFactory Factory
 @using Dapper
 
-@* Solo per il Laboratorio: la tabella degli utenti come la vedrebbe chi ha rubato una copia del
-   database. Un gestionale vero non ha questa pagina. Qui si guardano le impronte delle password
-   del caso 12.1 (capitolo 12). *@
+@* Lab only: the users table as someone who stole a copy of the database would see it.
+   A real business app has no such page. Here you look at the password hashes of case 12.1
+   (chapter 12). *@
 
-<PageTitle>Vista database · Rampart</PageTitle>
-<MudText Typo="Typo.h5" Class="mb-1">Vista database</MudText>
+<PageTitle>Database view · Rampart</PageTitle>
+<MudText Typo="Typo.h5" Class="mb-1">Database view</MudText>
 <MudText Typo="Typo.body2" Class="mb-4 mud-text-secondary">
-    Solo nel Laboratorio: la tabella <code>AppUser</code> com'è salvata, come la vedrebbe chi ha rubato
-    una copia del database. La colonna <code>PasswordHash</code> contiene l'impronta della password,
-    non la password.
+    Lab only: the <code>AppUser</code> table as it is stored, as someone who stole a copy of the
+    database would see it. The <code>PasswordHash</code> column holds the hash of the password,
+    not the password.
 </MudText>
 
 <MudSimpleTable Dense="true" Outlined="true" Elevation="0">

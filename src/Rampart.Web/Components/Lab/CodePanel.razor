@@ -1,23 +1,23 @@
 @using System.Net
 @using System.Text
-@* Mostra una regione "#region book: ..." di un file dei capitoli, con i numeri di riga,
-   i colori di un editor e le righe importanti in rosso (vulnerabile) o in verde (corretto). *@
+@* Shows a "#region book: ..." region of a chapter file, with line numbers, editor colors
+   and the important lines in red (vulnerable) or green (secure). *@
 
 @if (_snippet is null)
 {
-    <MudText Typo="Typo.caption" Class="mud-text-secondary">Codice non trovato: @Location.File (@Location.Region)</MudText>
+    <MudText Typo="Typo.caption" Class="mud-text-secondary">Code not found: @Location.File (@Location.Region)</MudText>
 }
 else
 {
     <div class="rampart-code rampart-code-@Tone">
-        <div class="rampart-code-file">src/Rampart.Web/Chapters/@_snippet.File, riga @_snippet.FirstLine</div>
+        <div class="rampart-code-file">src/Rampart.Web/Chapters/@_snippet.File, line @_snippet.FirstLine</div>
         <pre>@_html</pre>
     </div>
 }
 
 @code {
     [Parameter, EditorRequired] public CodeLocation Location { get; set; } = default!;
-    [Parameter] public string Tone { get; set; } = "bad";   // "bad" = vulnerabile, "good" = corretto
+    [Parameter] public string Tone { get; set; } = "bad";   // "bad" = vulnerable, "good" = secure
 
     private Snippet? _snippet;
     private MarkupString _html;
@@ -28,7 +28,7 @@ else
         if (_snippet is not null) _html = Render(_snippet);
     }
 
-    // Tutto il testo passa da HtmlEncode: nel markup finiscono solo i nostri <span>.
+    // All the text goes through HtmlEncode: only our own <span> tags end up in the markup.
     private MarkupString Render(Snippet snippet)
     {
         var fragments = CodeHighlights.For(Location);
@@ -42,7 +42,7 @@ else
             foreach (var token in colored[i])
             {
                 var text = WebUtility.HtmlEncode(token.Text);
-                // Le righe importanti hanno un colore solo, come nel libro: si leggono a colpo d'occhio.
+                // Important lines have a single color, as in the book: they stand out at a glance.
                 if (token.Kind is null || important) html.Append(text);
                 else html.Append("<span class=\"tk-").Append(token.Kind).Append("\">").Append(text).Append("</span>");
             }

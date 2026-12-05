@@ -2,24 +2,24 @@
 @attribute [Authorize(Policy = Policies.Staff)]
 @inject RampartQueries Queries
 
-<PageTitle>Buoni sconto · Rampart</PageTitle>
-<MudText Typo="Typo.h5" Class="mb-4">Buoni sconto</MudText>
+<PageTitle>Coupons · Rampart</PageTitle>
+<MudText Typo="Typo.h5" Class="mb-4">Coupons</MudText>
 
 <MudDataGrid T="Coupon" Items="_items" Dense="true" Hover="true" Elevation="0" Outlined="true">
     <Columns>
-        <PropertyColumn Property="x => x.Code" Title="Codice" />
-        <TemplateColumn Title="Sconto">
+        <PropertyColumn Property="x => x.Code" Title="Code" />
+        <TemplateColumn Title="Discount">
             <CellTemplate>@context.Item.DiscountPercent %</CellTemplate>
         </TemplateColumn>
-        <TemplateColumn Title="Stato">
+        <TemplateColumn Title="Status">
             <CellTemplate>
                 @if (context.Item.IsUsed)
                 {
-                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text">Usato</MudChip>
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text">Used</MudChip>
                 }
                 else
                 {
-                    <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Text">Disponibile</MudChip>
+                    <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Text">Available</MudChip>
                 }
             </CellTemplate>
         </TemplateColumn>

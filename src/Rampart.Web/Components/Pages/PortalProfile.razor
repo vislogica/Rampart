@@ -2,22 +2,22 @@
 @attribute [Authorize(Policy = Policies.Customer)]
 @inject RampartQueries Queries
 
-@* L'anagrafica del cliente collegato: il cliente vede solo i propri dati. *@
+@* The company details of the signed-in customer: the customer sees only their own data. *@
 
-<PageTitle>La mia anagrafica · Rampart</PageTitle>
-<MudText Typo="Typo.h5" Class="mb-4">La mia anagrafica</MudText>
+<PageTitle>My company details · Rampart</PageTitle>
+<MudText Typo="Typo.h5" Class="mb-4">My company details</MudText>
 
 @if (_customer is not null)
 {
     <MudPaper Outlined="true" Class="pa-4">
         <MudSimpleTable Dense="true" Elevation="0">
             <tbody>
-                <tr><td style="width:160px"><b>Ragione sociale</b></td><td>@_customer.Name</td></tr>
-                <tr><td><b>Partita IVA</b></td><td>@_customer.TaxId</td></tr>
+                <tr><td style="width:160px"><b>Company name</b></td><td>@_customer.Name</td></tr>
+                <tr><td><b>Tax ID</b></td><td>@_customer.TaxId</td></tr>
                 <tr><td><b>Email</b></td><td>@_customer.Email</td></tr>
-                <tr><td><b>Indirizzo</b></td><td>@_customer.Address</td></tr>
-                <tr><td><b>IBAN</b></td><td>@_customer.BankAccount</td></tr>
-                <tr><td><b>Fido</b></td><td>@Labels.Money(_customer.CreditLimit)</td></tr>
+                <tr><td><b>Address</b></td><td>@_customer.Address</td></tr>
+                <tr><td><b>Bank account</b></td><td>@_customer.BankAccount</td></tr>
+                <tr><td><b>Credit limit</b></td><td>@Labels.Money(_customer.CreditLimit)</td></tr>
             </tbody>
         </MudSimpleTable>
     </MudPaper>
@@ -30,7 +30,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // Il cliente si legge dall'utente collegato, mai dall'indirizzo della pagina.
+        // The customer comes from the signed-in user, never from the page address.
         var customerId = (await AuthState).User.GetCustomerId();
         if (customerId is null) return;
         _customer = await Queries.GetCustomerAsync(customerId.Value);

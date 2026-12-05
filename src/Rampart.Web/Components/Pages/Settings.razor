@@ -2,13 +2,13 @@
 @attribute [Authorize(Roles = "Admin")]
 @inject RampartQueries Queries
 
-@* Le impostazioni dell'azienda, riservate agli amministratori. Cambiare l'IBAN è il passo
-   centrale del caso 7.2 del Laboratorio (capitolo 7): poi si guardano le fatture già emesse. *@
+@* The company settings, reserved for administrators. Changing the bank account is the key step
+   of Lab case 7.2 (chapter 7): then you look at the invoices already issued. *@
 
-<PageTitle>Impostazioni · Rampart</PageTitle>
-<MudText Typo="Typo.h5" Class="mb-4">Impostazioni dell'azienda</MudText>
+<PageTitle>Settings · Rampart</PageTitle>
+<MudText Typo="Typo.h5" Class="mb-4">Company settings</MudText>
 
-<ActionOutcome Outcome="@Outcome" Error="@Error" SuccessText="IBAN aziendale aggiornato." />
+<ActionOutcome Outcome="@Outcome" Error="@Error" SuccessText="Company bank account updated." />
 
 @if (_settings is null)
 {
@@ -19,19 +19,19 @@ else
     <MudPaper Outlined="true" Class="pa-4">
         <MudSimpleTable Dense="true" Elevation="0">
             <tbody>
-                <tr><td style="width:180px"><b>Ragione sociale</b></td><td>@_settings.CompanyName</td></tr>
-                <tr><td><b>IBAN su cui pagare</b></td><td><code>@_settings.PaymentAccount</code></td></tr>
+                <tr><td style="width:180px"><b>Company name</b></td><td>@_settings.CompanyName</td></tr>
+                <tr><td><b>Pay to bank account</b></td><td><code>@_settings.PaymentAccount</code></td></tr>
             </tbody>
         </MudSimpleTable>
         <MudText Typo="Typo.caption" Class="mt-2 d-block">
-            È l'IBAN che compare sulle fatture emesse da oggi in poi.
+            This is the bank account printed on invoices issued from today on.
         </MudText>
 
         <form method="post" action="/settings/bank-account" class="mt-4" style="max-width:480px">
             <AntiforgeryToken />
-            <label for="bankAccount" class="mud-typography-body2">Nuovo IBAN su cui pagare</label>
+            <label for="bankAccount" class="mud-typography-body2">New pay-to bank account</label>
             <input class="rampart-input" id="bankAccount" name="BankAccount" value="@_settings.PaymentAccount" required />
-            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="mt-2">Salva l'IBAN</MudButton>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="mt-2">Save bank account</MudButton>
         </form>
     </MudPaper>
 }

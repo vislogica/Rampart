@@ -3,11 +3,11 @@
 @inject Rampart.Web.Chapters.Ch01.Vulnerable.CustomerListReader VulnerableReader
 @inject Rampart.Web.Chapters.Ch01.Secure.CustomerListReader SecureReader
 
-@* L'elenco dei clienti, riservato allo staff. Il menu mostra la voce "Clienti" solo allo staff;
-   chi può davvero vedere l'elenco lo decide il codice che lo legge (caso 1.2 del Laboratorio). *@
+@* The customer list, reserved for staff. The menu shows the "Customers" item only to staff;
+   who can really see the list is decided by the code that reads it (Lab case 1.2). *@
 
-<PageTitle>Clienti · Rampart</PageTitle>
-<MudText Typo="Typo.h5" Class="mb-4">Clienti</MudText>
+<PageTitle>Customers · Rampart</PageTitle>
+<MudText Typo="Typo.h5" Class="mb-4">Customers</MudText>
 
 @if (_result is null)
 {
@@ -16,31 +16,31 @@
 else if (_result.AccessDenied)
 {
     <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">
-        <b>Accesso negato.</b> L'elenco dei clienti è riservato allo staff di Paper &amp; Co.
+        <b>Access denied.</b> The customer list is reserved for Paper &amp; Co. staff.
     </MudAlert>
 }
 else
 {
     <MudDataGrid T="CustomerRow" Items="_result.Customers" Dense="true" Hover="true" Elevation="0" Outlined="true">
         <Columns>
-            <PropertyColumn Property="x => x.Name" Title="Ragione sociale" />
-            <PropertyColumn Property="x => x.TaxId" Title="Partita IVA" />
-            <PropertyColumn Property="x => x.Address" Title="Indirizzo" />
-            <PropertyColumn Property="x => x.BankAccount" Title="IBAN" />
-            <TemplateColumn Title="Fido">
+            <PropertyColumn Property="x => x.Name" Title="Company name" />
+            <PropertyColumn Property="x => x.TaxId" Title="Tax ID" />
+            <PropertyColumn Property="x => x.Address" Title="Address" />
+            <PropertyColumn Property="x => x.BankAccount" Title="Bank account" />
+            <TemplateColumn Title="Credit limit">
                 <CellTemplate>@Labels.Money(context.Item.CreditLimit)</CellTemplate>
             </TemplateColumn>
         </Columns>
     </MudDataGrid>
 
-    @* L'importazione di un cliente da un file XML: è qui che si prova il caso 18.1 (XXE) del
-       Laboratorio (capitolo 18). *@
+    @* Importing a customer from an XML file: this is where you try Lab case 18.1 (XXE)
+       (chapter 18). *@
     <MudPaper Outlined="true" Class="pa-4 mt-6" Style="max-width:720px">
-        <MudText Typo="Typo.h6" Class="mb-1">Importa un cliente da XML</MudText>
-        <MudText Typo="Typo.body2" Class="mb-3">Il file arriva dal gestionale di un altro ufficio: il nome del cliente sta in <code>&lt;nome&gt;</code>.</MudText>
+        <MudText Typo="Typo.h6" Class="mb-1">Import a customer from XML</MudText>
+        <MudText Typo="Typo.body2" Class="mb-3">The file comes from another office's business app: the customer name is in <code>&lt;name&gt;</code>.</MudText>
         @if (Imported is not null)
         {
-            <MudAlert Severity="Severity.Success" Dense="true" Class="mb-3">Cliente importato: ora è nell'elenco qui sopra.</MudAlert>
+            <MudAlert Severity="Severity.Success" Dense="true" Class="mb-3">Customer imported: it is now in the list above.</MudAlert>
         }
         @if (ImportError is not null)
         {
@@ -49,7 +49,7 @@ else
         <form method="post" enctype="multipart/form-data" action="/import/xml" class="d-flex align-end" style="gap:12px">
             <AntiforgeryToken />
             <input class="rampart-input" id="xml-file" name="file" type="file" accept=".xml" required />
-            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary">Importa</MudButton>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary">Import</MudButton>
         </form>
     </MudPaper>
 }
@@ -58,7 +58,7 @@ else
     [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
     [CascadingParameter] private LabTrialState Trial { get; set; } = default!;
 
-    // Esito dell'importazione da XML (caso 18.1).
+    // Outcome of the XML import (case 18.1).
     [SupplyParameterFromQuery(Name = "imported")] public string? Imported { get; set; }
     [SupplyParameterFromQuery(Name = "import-error")] public string? ImportError { get; set; }
 
@@ -68,8 +68,8 @@ else
     {
         ClaimsPrincipal user = (await AuthState).User;
 
-        // Il Laboratorio decide quale versione del codice legge l'elenco (caso 1.2):
-        // fuori da una prova è sempre quella corretta.
+        // The Lab decides which version of the code reads the list (case 1.2):
+        // outside a trial it is always the secure one.
         CodeVariant variant = Trial.VariantFor(1, "function-level");
         if (variant == CodeVariant.Vulnerable)
         {

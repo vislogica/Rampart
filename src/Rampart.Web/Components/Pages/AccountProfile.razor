@@ -2,26 +2,26 @@
 @attribute [Authorize]
 @inject UserStore Users
 
-@* Il profilo dell'utente collegato, per tutti gli utenti. I dati si leggono dal database a ogni
-   apertura, non dal cookie di accesso: è qui che si vede il ruolo cambiare nel caso 8.1 del
-   Laboratorio (capitolo 8). Il profilo si modifica con l'API PUT /account/profile. *@
+@* The profile of the signed-in user, for every user. The data is read from the database each time
+   the page opens, not from the sign-in cookie: this is where you see the role change in Lab case 8.1
+   (chapter 8). The profile is changed through the PUT /account/profile API. *@
 
-<PageTitle>Il mio profilo · Rampart</PageTitle>
-<MudText Typo="Typo.h5" Class="mb-4">Il mio profilo</MudText>
+<PageTitle>My profile · Rampart</PageTitle>
+<MudText Typo="Typo.h5" Class="mb-4">My profile</MudText>
 
 @if (_user is not null)
 {
     <MudPaper Outlined="true" Class="pa-4">
         <MudSimpleTable Dense="true" Elevation="0">
             <tbody>
-                <tr><td style="width:160px"><b>Nome</b></td><td>@_user.DisplayName</td></tr>
-                <tr><td><b>Nome utente</b></td><td>@_user.Username</td></tr>
+                <tr><td style="width:160px"><b>Name</b></td><td>@_user.DisplayName</td></tr>
+                <tr><td><b>Username</b></td><td>@_user.Username</td></tr>
                 <tr><td><b>Email</b></td><td>@_user.Email</td></tr>
-                <tr><td><b>Ruolo</b></td><td>@Labels.Role(_user.Role)</td></tr>
+                <tr><td><b>Role</b></td><td>@Labels.Role(_user.Role)</td></tr>
             </tbody>
         </MudSimpleTable>
         <MudText Typo="Typo.caption" Class="mt-2 d-block">
-            Nome ed e-mail li puoi cambiare tu. Il ruolo lo decide un amministratore.
+            You can change your name and email. An administrator decides the role.
         </MudText>
     </MudPaper>
 }
@@ -33,7 +33,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // L'utente si legge dall'utente collegato, mai dall'indirizzo della pagina.
+        // The user comes from the signed-in user, never from the page address.
         var userId = (await AuthState).User.GetUserId();
         if (userId is null) return;
         _user = await Users.FindByIdAsync(userId.Value);

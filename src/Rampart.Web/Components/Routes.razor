@@ -4,7 +4,7 @@
         <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
             <NotAuthorized>
                 <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="ma-6">
-                    Questa pagina non è disponibile per il tuo ruolo. Usa "Entra come…" in alto a destra per cambiare utente.
+                    This page is not available for your role. Use "Sign in as…" at the top right to switch user.
                 </MudAlert>
             </NotAuthorized>
         </AuthorizeRouteView>
@@ -12,15 +12,15 @@
     </Found>
     <NotFound>
         <LayoutView Layout="typeof(Layout.MainLayout)">
-            <MudText Typo="Typo.h5" Class="ma-6">Pagina non trovata.</MudText>
+            <MudText Typo="Typo.h5" Class="ma-6">Page not found.</MudText>
         </LayoutView>
     </NotFound>
 </Router>
 </CascadingValue>
 
 @code {
-    // Il cookie della prova a mano in corso (vedi App.razor): diventa un valore a cascata che
-    // ogni pagina può leggere per scegliere la versione del codice.
+    // The cookie of the hands-on trial in progress (see App.razor): it becomes a cascading value
+    // that every page can read to choose the version of the code.
     [Parameter] public string? TrialCookie { get; set; }
 
     private LabTrialState _trial = new(null);

@@ -1,21 +1,21 @@
 @page "/log"
 @inject InMemoryLogStore Store
 
-<PageTitle>Registro · Rampart</PageTitle>
+<PageTitle>Log · Rampart</PageTitle>
 <div class="d-flex align-center mb-4">
-    <MudText Typo="Typo.h5">Registro</MudText>
+    <MudText Typo="Typo.h5">Log</MudText>
     <MudSpacer />
-    <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.Refresh" OnClick="Load">Aggiorna</MudButton>
+    <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.Refresh" OnClick="Load">Refresh</MudButton>
 </div>
 
 <MudDataGrid T="LogRecord" Items="_records" Dense="true" Hover="true" Elevation="0" Outlined="true">
     <Columns>
-        <TemplateColumn Title="Ora">
+        <TemplateColumn Title="Time">
             <CellTemplate>@context.Item.At.ToString("HH:mm:ss")</CellTemplate>
         </TemplateColumn>
-        <PropertyColumn Property="x => x.Level" Title="Livello" />
-        <PropertyColumn Property="x => x.Category" Title="Origine" />
-        <TemplateColumn Title="Messaggio">
+        <PropertyColumn Property="x => x.Level" Title="Level" />
+        <PropertyColumn Property="x => x.Category" Title="Source" />
+        <TemplateColumn Title="Message">
             <CellTemplate><pre class="rampart-log-line">@context.Item.Message</pre></CellTemplate>
         </TemplateColumn>
     </Columns>

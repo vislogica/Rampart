@@ -1,5 +1,5 @@
-@* L'esito di un modulo appena inviato. Le azioni dei moduli tornano alla pagina con
-   "?result=saved" oppure con "?error=..." e il messaggio da mostrare. *@
+@* The outcome of a form just submitted. Form actions come back to the page with
+   "?result=saved" or with "?error=..." and the message to show. *@
 
 @if (!string.IsNullOrEmpty(Error))
 {
@@ -13,5 +13,5 @@ else if (Outcome == "saved")
 @code {
     [Parameter] public string? Outcome { get; set; }
     [Parameter] public string? Error { get; set; }
-    [Parameter] public string SuccessText { get; set; } = "Modifica salvata.";
+    [Parameter] public string SuccessText { get; set; } = "Change saved.";
 }

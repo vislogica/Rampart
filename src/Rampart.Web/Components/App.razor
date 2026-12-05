@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 
 <head>
     <meta charset="utf-8" />
@@ -18,8 +18,8 @@
     <Routes @rendermode="InteractiveServer" TrialCookie="@_trialCookie" />
     @if (Environment.IsDevelopment())
     {
-        @* Solo per le prove col debugger: il browser aspetta 10 minuti prima di dare il server per perso
-           (normalmente 30 secondi), così una pausa sul punto di interruzione non stacca la pagina. *@
+        @* Only for debugger sessions: the browser waits 10 minutes before giving up on the server
+           (normally 30 seconds), so a pause on a breakpoint does not disconnect the page. *@
         <script src="@Assets["_framework/blazor.web.js"]" autostart="false"></script>
         <script>
             Blazor.start({
@@ -40,8 +40,8 @@
 </html>
 
 @code {
-    // Disponibile solo durante il primo disegno sul server, non nel circuito interattivo:
-    // per questo il cookie della prova si legge qui e si passa a Routes come parametro.
+    // Available only during the first render on the server, not in the interactive circuit:
+    // that is why the trial cookie is read here and passed to Routes as a parameter.
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     [Inject] private IWebHostEnvironment Environment { get; set; } = default!;

@@ -2,11 +2,11 @@
 @attribute [Authorize(Policy = Policies.Staff)]
 @inject RampartQueries Queries
 
-@* La modifica delle righe di una fattura. Nell'elenco il collegamento c'è solo per le bozze, ma
-   l'indirizzo si può scrivere a mano anche per una fattura emessa: è qui che si prova il caso 7.1
-   del Laboratorio (capitolo 7). Se il salvataggio passa o no lo decide il codice del server. *@
+@* Editing the lines of an invoice. In the list the link is there only for drafts, but anyone can
+   type the address by hand for an issued invoice too: this is where you try Lab case 7.1
+   (chapter 7). Whether the save goes through is decided by the server code. *@
 
-<PageTitle>Modifica fattura · Rampart</PageTitle>
+<PageTitle>Edit invoice · Rampart</PageTitle>
 <MudBreadcrumbs Items="_breadcrumbs" Class="px-0 pt-0" />
 
 @if (!_loaded)
@@ -16,28 +16,28 @@
 else if (_invoice is null)
 {
     <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined">
-        <b>Fattura non trovata.</b> Torna all'elenco delle fatture.
+        <b>Invoice not found.</b> Go back to the invoice list.
     </MudAlert>
 }
 else
 {
     var (statusText, statusColor) = Labels.Invoice(_invoice.Status);
     <div class="d-flex align-center mb-4">
-        <MudText Typo="Typo.h5">Modifica fattura @(_invoice.Number is null ? "in bozza" : _invoice.DisplayNumber)</MudText>
+        <MudText Typo="Typo.h5">Edit invoice @(_invoice.Number is null ? "(draft)" : _invoice.DisplayNumber)</MudText>
         <MudChip T="string" Size="Size.Small" Color="statusColor" Variant="Variant.Text" Class="ml-3">@statusText</MudChip>
     </div>
-    <MudText Typo="Typo.body2" Class="mb-3">Cliente: @_invoice.CustomerName</MudText>
+    <MudText Typo="Typo.body2" Class="mb-3">Customer: @_invoice.CustomerName</MudText>
 
-    <ActionOutcome Outcome="@Outcome" Error="@Error" SuccessText="Riga salvata: il totale della fattura è stato ricalcolato." />
+    <ActionOutcome Outcome="@Outcome" Error="@Error" SuccessText="Line saved: the invoice total has been recalculated." />
 
     <MudSimpleTable Dense="true" Outlined="true" Elevation="0">
         <thead>
-            <tr><th>Descrizione</th><th style="width:110px">Quantità</th><th style="width:130px">Prezzo (€)</th><th></th></tr>
+            <tr><th>Description</th><th style="width:110px">Quantity</th><th style="width:130px">Price ($)</th><th></th></tr>
         </thead>
         <tbody>
             @foreach (var line in _lines)
             {
-                string formId = $"riga-{line.Id}";
+                string formId = $"line-{line.Id}";
                 <tr>
                     <td>@line.Description</td>
                     <td><input class="rampart-input" form="@formId" name="Quantity" type="number" min="1" value="@line.Quantity" /></td>
@@ -45,52 +45,52 @@ else
                     <td style="text-align:right">
                         <form id="@formId" method="post" action="@($"/invoices/{_invoice.Id}/lines/{line.Id}")" class="rampart-menu-form">
                             <AntiforgeryToken />
-                            <MudButton ButtonType="ButtonType.Submit" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">Salva la riga</MudButton>
+                            <MudButton ButtonType="ButtonType.Submit" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">Save line</MudButton>
                         </form>
                     </td>
                 </tr>
             }
             <tr>
-                <td colspan="3" style="text-align:right"><b>Totale</b></td>
+                <td colspan="3" style="text-align:right"><b>Total</b></td>
                 <td style="text-align:right"><b>@Labels.Money(_invoice.Total)</b></td>
             </tr>
         </tbody>
     </MudSimpleTable>
 
-    @* L'emissione di una bozza, con il numero scelto a mano. Se il numero è già usato, l'emissione
-       fallisce: è qui che si prova il caso 13.1 del Laboratorio (capitolo 13). *@
+    @* Issuing a draft, with a number chosen by hand. If the number is already taken, issuing
+       fails: this is where you try Lab case 13.1 (chapter 13). *@
     @if (_invoice.Status == InvoiceStatus.Draft)
     {
         <MudPaper Outlined="true" Class="pa-4 mt-6" Style="max-width:520px">
-            <MudText Typo="Typo.h6" Class="mb-3">Emetti la fattura</MudText>
+            <MudText Typo="Typo.h6" Class="mb-3">Issue the invoice</MudText>
             <form method="post" action="/invoices/issue" class="d-flex align-end" style="gap:12px">
                 <AntiforgeryToken />
                 <input type="hidden" name="InvoiceId" value="@_invoice.Id" />
                 <input type="hidden" name="Year" value="2026" />
                 <div style="width:160px">
-                    <label for="number" class="mud-typography-body2">Numero (anno 2026)</label>
+                    <label for="number" class="mud-typography-body2">Number (year 2026)</label>
                     <input class="rampart-input" id="number" name="Number" type="number" min="1" value="@_nextNumber" />
                 </div>
-                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">Emetti</MudButton>
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">Issue</MudButton>
             </form>
-            <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-2">Il numero proposto è il primo libero.</MudText>
+            <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-2">The suggested number is the first free one.</MudText>
         </MudPaper>
     }
 
-    @* La finestra che si apre sopra il modulo se l'emissione non riesce. Il testo arriva dal server
-       così com'è: tutto il dettaglio nella versione vulnerabile, un messaggio generico nella corretta. *@
+    @* The dialog that opens over the form if issuing fails. The text comes from the server as is:
+       every detail in the vulnerable version, a generic message in the secure one. *@
     <MudDialog @bind-Visible="_issueErrorVisible" Options="_dialogOptions">
         <TitleContent>
             <div class="d-flex align-center" style="gap:10px">
                 <MudIcon Icon="@Icons.Material.Filled.ErrorOutline" Color="Color.Error" Size="Size.Large" />
-                <MudText Typo="Typo.h6" Color="Color.Error">Emissione non riuscita</MudText>
+                <MudText Typo="Typo.h6" Color="Color.Error">Issuing failed</MudText>
             </div>
         </TitleContent>
         <DialogContent>
             <pre class="rampart-error-text">@_issueError</pre>
         </DialogContent>
         <DialogActions>
-            <MudButton Variant="Variant.Filled" Color="Color.Error" OnClick="() => _issueErrorVisible = false">Chiudi</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Error" OnClick="() => _issueErrorVisible = false">Close</MudButton>
         </DialogActions>
     </MudDialog>
 }
@@ -100,7 +100,7 @@ else
 
     [SupplyParameterFromQuery(Name = "result")] public string? Outcome { get; set; }
     [SupplyParameterFromQuery(Name = "error")] public string? Error { get; set; }
-    // La chiave del messaggio di errore dell'emissione (caso 13.1).
+    // The key of the issuing error message (case 13.1).
     [SupplyParameterFromQuery(Name = "issue-error")] public string? IssueErrorKey { get; set; }
 
     private string? _issueError;
@@ -115,7 +115,7 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        _breadcrumbs = [new("Fatture", "/invoices"), new("Modifica", null, disabled: true)];
+        _breadcrumbs = [new("Invoices", "/invoices"), new("Edit", null, disabled: true)];
         _invoice = await Queries.GetInvoiceAsync(InvoiceId);
         if (_invoice is not null)
         {

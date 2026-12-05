@@ -26,7 +26,7 @@ public class Ch10ResourceConsumptionTests
 
         var result = await UploadTestImageAsync(mark);
 
-        Assert.Equal("24", result["byte"]);
+        Assert.Equal("24", result["bytes"]);
         Assert.True(long.Parse(result["mb"]!) >= 50, result.ToString());
     }
 

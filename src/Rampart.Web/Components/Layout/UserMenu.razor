@@ -1,13 +1,13 @@
-@* Menu dell'utente: mostra chi è collegato e permette di cambiare utente al volo ("Entra come…").
-   Il cambio utente è un form con token antiforgery inviato a /lab/switch-user. *@
+@* User menu: shows who is signed in and lets you switch user on the fly ("Sign in as…").
+   Switching user is a form with an antiforgery token posted to /lab/switch-user. *@
 @inject UserStore Users
 @inject NavigationManager Nav
 @inject IConfiguration Configuration
 
 <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
     <ActivatorContent>
-        @* Il cambio utente vale per le prove a mano: le prove automatiche del Laboratorio entrano da sole. *@
-        <MudTooltip Text="Il cambio utente vale solo per le prove a mano. I pulsanti «Prova codice vulnerabile» e «Prova codice corretto» del Laboratorio entrano da soli con l'utente indicato nel caso."
+        @* Switching user is for hands-on trials: the Lab's automatic trials sign in on their own. *@
+        <MudTooltip Text="Switching user is only for hands-on trials. The Lab buttons &quot;Try vulnerable code&quot; and &quot;Try secure code&quot; sign in on their own with the user named in the case."
                     Disabled="@(!_allowSwitch)" Placement="Placement.Bottom" Arrow="true">
             <MudButton Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small" Class="rampart-user-chip"
                        StartIcon="@Icons.Material.Outlined.AccountCircle" EndIcon="@Icons.Material.Filled.ArrowDropDown"
@@ -19,7 +19,7 @@
     <ChildContent>
         @if (_allowSwitch)
         {
-            <MudText Typo="Typo.overline" Class="px-4">Entra come…</MudText>
+            <MudText Typo="Typo.overline" Class="px-4">Sign in as…</MudText>
             @foreach (var user in _users)
             {
                 <form method="post" action="/lab/switch-user" class="rampart-menu-form">
@@ -33,10 +33,10 @@
             }
             <MudDivider Class="my-1" />
         }
-        <a href="/account" class="rampart-menu-item">Il mio profilo</a>
+        <a href="/account" class="rampart-menu-item">My profile</a>
         <form method="post" action="/auth/logout" class="rampart-menu-form">
             <AntiforgeryToken />
-            <button type="submit" class="rampart-menu-item">Esci</button>
+            <button type="submit" class="rampart-menu-item">Sign out</button>
         </form>
     </ChildContent>
 </MudMenu>

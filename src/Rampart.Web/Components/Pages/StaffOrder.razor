@@ -4,10 +4,10 @@
 @inject Rampart.Web.Chapters.Ch02.Vulnerable.OrderNoteRenderer VulnerableNote
 @inject Rampart.Web.Chapters.Ch02.Secure.OrderNoteRenderer SecureNote
 
-@* Il dettaglio di un ordine per lo staff. La nota l'ha scritta il cliente nel portale:
-   è qui che si prova il caso 2.2 del Laboratorio (capitolo 2). *@
+@* The detail of an order for staff. The customer wrote the note in the portal:
+   this is where you try Lab case 2.2 (chapter 2). *@
 
-<PageTitle>Ordine · Rampart</PageTitle>
+<PageTitle>Order · Rampart</PageTitle>
 <MudBreadcrumbs Items="_breadcrumbs" Class="px-0 pt-0" />
 
 @if (!_loaded)
@@ -17,22 +17,22 @@
 else if (_order is null)
 {
     <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined">
-        <b>Ordine non trovato.</b> Torna all'elenco degli ordini.
+        <b>Order not found.</b> Go back to the order list.
     </MudAlert>
 }
 else
 {
     var (statusText, statusColor) = Labels.Order(_order.Status);
     <div class="d-flex align-center mb-4">
-        <MudText Typo="Typo.h5">Ordine @_order.Number</MudText>
+        <MudText Typo="Typo.h5">Order @_order.Number</MudText>
         <MudChip T="string" Size="Size.Small" Color="statusColor" Variant="Variant.Text" Class="ml-3">@statusText</MudChip>
     </div>
 
-    <ActionOutcome Outcome="@Outcome" Error="@Error" SuccessText="Stato dell'ordine aggiornato." />
+    <ActionOutcome Outcome="@Outcome" Error="@Error" SuccessText="Order status updated." />
 
-    @* I pulsanti di stato: la pagina mostra solo i passaggi previsti dallo stato che vedeva quando
-       è stata aperta. Se nel frattempo un collega cambia lo stato da un'altra finestra, i pulsanti
-       restano quelli di prima: è qui che si prova il caso 7.3 del Laboratorio (capitolo 7). *@
+    @* The status buttons: the page shows only the transitions allowed by the status it saw when
+       it was opened. If a colleague changes the status from another window in the meantime, the
+       buttons stay the same: this is where you try Lab case 7.3 (chapter 7). *@
     @if (StatusButtons(_order.Status) is { Count: > 0 } buttons)
     {
         <div class="d-flex mb-4" style="gap:8px">
@@ -50,16 +50,16 @@ else
     <MudPaper Outlined="true" Class="pa-4 mb-4">
         <MudSimpleTable Dense="true" Elevation="0">
             <tbody>
-                <tr><td style="width:160px"><b>Cliente</b></td><td>@_order.CustomerName</td></tr>
-                <tr><td><b>Data</b></td><td>@_order.OrderDate.ToString("MM/dd/yyyy")</td></tr>
-                <tr><td><b>Note</b></td><td>@_note</td></tr>
+                <tr><td style="width:160px"><b>Customer</b></td><td>@_order.CustomerName</td></tr>
+                <tr><td><b>Date</b></td><td>@_order.OrderDate.ToString("MM/dd/yyyy")</td></tr>
+                <tr><td><b>Notes</b></td><td>@_note</td></tr>
             </tbody>
         </MudSimpleTable>
     </MudPaper>
 
     <MudSimpleTable Dense="true" Outlined="true" Elevation="0">
         <thead>
-            <tr><th>Articolo</th><th style="text-align:right">Quantità</th><th style="text-align:right">Prezzo</th><th style="text-align:right">Importo</th></tr>
+            <tr><th>Item</th><th style="text-align:right">Quantity</th><th style="text-align:right">Price</th><th style="text-align:right">Amount</th></tr>
         </thead>
         <tbody>
             @foreach (var line in _lines)
@@ -72,18 +72,18 @@ else
                 </tr>
             }
             <tr>
-                <td colspan="3" style="text-align:right"><b>Totale</b></td>
+                <td colspan="3" style="text-align:right"><b>Total</b></td>
                 <td style="text-align:right"><b>@Labels.Money(_order.Total)</b></td>
             </tr>
         </tbody>
     </MudSimpleTable>
 
-    @* Le fatture dell'ordine. «Crea la fattura» c'è solo se, quando la pagina è stata aperta, l'ordine
-       non ne aveva: è qui che si prova il caso 16.2 del Laboratorio (capitolo 16). *@
-    <MudText Typo="Typo.h6" Class="mt-6 mb-2">Fatture dell'ordine</MudText>
+    @* The invoices of the order. "Create invoice" appears only if the order had none when the page
+       was opened: this is where you try Lab case 16.2 (chapter 16). *@
+    <MudText Typo="Typo.h6" Class="mt-6 mb-2">Invoices for this order</MudText>
     @if (InvoiceCreated is not null)
     {
-        <MudAlert Severity="Severity.Success" Dense="true" Class="mb-3">Fattura creata.</MudAlert>
+        <MudAlert Severity="Severity.Success" Dense="true" Class="mb-3">Invoice created.</MudAlert>
     }
     @if (InvoiceError is not null)
     {
@@ -91,10 +91,10 @@ else
     }
     @if (_invoices.Count == 0)
     {
-        <MudText Typo="Typo.body2" Class="mb-2 mud-text-secondary">L'ordine non ha ancora una fattura.</MudText>
+        <MudText Typo="Typo.body2" Class="mb-2 mud-text-secondary">The order has no invoice yet.</MudText>
         <form method="post" action="@($"/orders/{OrderId}/invoice")" class="rampart-menu-form">
             <AntiforgeryToken />
-            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary">Crea la fattura</MudButton>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary">Create invoice</MudButton>
         </form>
     }
     else
@@ -104,38 +104,38 @@ else
             {
                 var (invoiceText, _) = Labels.Invoice(invoice.Status);
                 <MudListItem T="string" Icon="@Icons.Material.Outlined.ReceiptLong">
-                    Fattura n. interno @invoice.Id · @invoiceText · @Labels.Money(invoice.Total)
+                    Invoice internal no. @invoice.Id · @invoiceText · @Labels.Money(invoice.Total)
                 </MudListItem>
             }
         </MudList>
     }
 
-    @* La nota riservata del cliente: il pulsante c'è per tutti, la pagina la chiede al server
-       (GET /orders/{id}/note) e mostra la risposta. Chi può leggerla lo decide il server: è qui che
-       si prova il caso 13.2 del Laboratorio (capitolo 13). *@
-    <MudText Typo="Typo.h6" Class="mt-6 mb-2">Nota riservata del cliente</MudText>
-    <MudText Typo="Typo.body2" Class="mb-2 mud-text-secondary">La legge solo il cliente che ha fatto l'ordine.</MudText>
-    @* Un pulsante HTML con l'aspetto di MudBlazor: MudButton non lascia passare l'attributo onclick. *@
+    @* The customer's private note: everyone sees the button, the page asks the server for the note
+       (GET /orders/{id}/note) and shows the answer. Who may read it is decided by the server: this is
+       where you try Lab case 13.2 (chapter 13). *@
+    <MudText Typo="Typo.h6" Class="mt-6 mb-2">Customer's private note</MudText>
+    <MudText Typo="Typo.body2" Class="mb-2 mud-text-secondary">Only the customer who placed the order may read it.</MudText>
+    @* A plain HTML button styled like MudBlazor: MudButton does not pass the onclick attribute through. *@
     <button type="button" class="mud-button-root mud-button mud-button-outlined mud-button-outlined-primary mud-button-outlined-size-medium"
             onclick="rampartCh13.showNote(@OrderId)">
-        <span class="mud-button-label">Mostra la nota riservata</span>
+        <span class="mud-button-label">Show the private note</span>
     </button>
-    <div id="nota-riservata" class="rampart-note-result mt-3" hidden></div>
+    <div id="private-note" class="rampart-note-result mt-3" hidden></div>
 
-    @* Documenti allegati all'ordine: è qui che si provano i casi 9.1 (caricamento) e 9.2
-       (scaricamento) del Laboratorio. Lo scaricamento passa per l'indirizzo
+    @* Documents attached to the order: this is where you try Lab cases 9.1 (upload) and 9.2
+       (download). The download goes through the address
        /orders/{id}/documents/content?name=... *@
-    <MudText Typo="Typo.h6" Class="mt-6 mb-2">Documenti allegati</MudText>
+    <MudText Typo="Typo.h6" Class="mt-6 mb-2">Attached documents</MudText>
     @if (!string.IsNullOrEmpty(UploadedPath))
     {
-        @* Solo per il Laboratorio: un gestionale vero non mostrerebbe il percorso sul server. *@
+        @* Lab only: a real business app would not show the path on the server. *@
         <MudAlert Severity="Severity.Success" Dense="true" Class="mb-3">
-            Documento allegato. Salvato sul server in: <code>@UploadedPath</code>
+            Document attached. Saved on the server at: <code>@UploadedPath</code>
         </MudAlert>
     }
     @if (_documents.Count == 0)
     {
-        <MudText Typo="Typo.body2" Class="mud-text-secondary">Nessun documento allegato.</MudText>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">No documents attached.</MudText>
     }
     else
     {
@@ -149,30 +149,30 @@ else
         </MudList>
     }
 
-    @* Il modulo per allegare un documento: è qui che si prova il caso 9.1 del Laboratorio.
-       Il campo «Nome del documento» decide il nome con cui il file viene registrato. *@
+    @* The form to attach a document: this is where you try Lab case 9.1.
+       The "Document name" field decides the name the file is stored under. *@
     <form method="post" enctype="multipart/form-data" action="@($"/orders/{OrderId}/documents")"
           class="d-flex align-end mt-3" style="gap:12px;max-width:900px">
         <AntiforgeryToken />
         <div>
-            <label for="file" class="mud-typography-body2">File (PDF, PNG o JPG)</label>
+            <label for="file" class="mud-typography-body2">File (PDF, PNG or JPG)</label>
             <input class="rampart-input" id="file" name="file" type="file" required />
         </div>
         <div style="flex:1">
-            <label for="docname" class="mud-typography-body2">Nome del documento (facoltativo)</label>
-            <input class="rampart-input" id="docname" name="name" placeholder="per esempio preventivo-ottobre.pdf" />
+            <label for="docname" class="mud-typography-body2">Document name (optional)</label>
+            <input class="rampart-input" id="docname" name="name" placeholder="for example october-quote.pdf" />
         </div>
-        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary">Allega</MudButton>
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary">Attach</MudButton>
     </form>
 }
 
 @code {
     [Parameter] public int OrderId { get; set; }
 
-    // Dove il server ha salvato il documento appena allegato (caso 9.1 del Laboratorio).
+    // Where the server saved the document just attached (Lab case 9.1).
     [SupplyParameterFromQuery(Name = "uploaded")] public string? UploadedPath { get; set; }
 
-    // La fattura appena creata (caso 16.2).
+    // The invoice just created (case 16.2).
     [SupplyParameterFromQuery(Name = "invoice")] public string? InvoiceCreated { get; set; }
     [SupplyParameterFromQuery(Name = "invoice-error")] public string? InvoiceError { get; set; }
 
@@ -189,12 +189,12 @@ else
     private bool _loaded;
     private List<BreadcrumbItem> _breadcrumbs = [];
 
-    // I passaggi che l'interfaccia propone per lo stato che vede: bozza → approvato → spedito,
-    // e l'annullamento finché l'ordine non è spedito.
+    // The transitions the interface offers for the status it sees: draft → approved → shipped,
+    // and cancellation until the order has shipped.
     private static List<(OrderStatus Target, string Text, Color Color)> StatusButtons(OrderStatus status) => status switch
     {
-        OrderStatus.Draft => [(OrderStatus.Approved, "Approva", Color.Primary), (OrderStatus.Cancelled, "Annulla l'ordine", Color.Error)],
-        OrderStatus.Approved => [(OrderStatus.Shipped, "Spedisci", Color.Primary), (OrderStatus.Cancelled, "Annulla l'ordine", Color.Error)],
+        OrderStatus.Draft => [(OrderStatus.Approved, "Approve", Color.Primary), (OrderStatus.Cancelled, "Cancel order", Color.Error)],
+        OrderStatus.Approved => [(OrderStatus.Shipped, "Ship", Color.Primary), (OrderStatus.Cancelled, "Cancel order", Color.Error)],
         _ => [],
     };
 
@@ -203,7 +203,7 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        _breadcrumbs = [new("Ordini", "/orders"), new("Dettaglio ordine", null, disabled: true)];
+        _breadcrumbs = [new("Orders", "/orders"), new("Order detail", null, disabled: true)];
         _order = await Queries.GetOrderAsync(OrderId);
         if (_order is not null)
         {
@@ -211,8 +211,8 @@ else
             _documents = await Queries.GetOrderDocumentsAsync(OrderId);
             _invoices = (await Queries.GetInvoicesAsync()).Where(i => i.OrderId == OrderId).ToList();
 
-            // Il Laboratorio decide quale versione del codice prepara la nota (caso 2.2):
-            // fuori da una prova è sempre quella corretta.
+            // The Lab decides which version of the code prepares the note (case 2.2):
+            // outside a trial it is always the secure one.
             CodeVariant variant = Trial.VariantFor(2, "xss");
             if (variant == CodeVariant.Vulnerable)
             {

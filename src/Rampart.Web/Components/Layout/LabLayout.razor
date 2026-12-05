@@ -1,5 +1,5 @@
-@* Il layout del Laboratorio: la pagina "fuori" dall'applicazione, da cui il lettore sceglie
-   la prova. Non ha il menu del gestionale, perché qui non si è ancora entrati. *@
+@* The Lab layout: the page "outside" the application, where the reader picks a trial.
+   It has no business-app menu, because nobody has signed in yet. *@
 @inherits LayoutComponentBase
 
 <MudThemeProvider Theme="@Theme.RampartTheme.Default" />
@@ -10,9 +10,9 @@
 <MudLayout>
     <MudAppBar Elevation="0" Dense="true" Class="rampart-appbar">
         <img src="favicon.svg" alt="" width="22" height="22" />
-        <MudText Typo="Typo.subtitle1" Class="ml-2"><b>Laboratorio</b> · A prova di attacco</MudText>
+        <MudText Typo="Typo.subtitle1" Class="ml-2"><b>Lab</b> · Attack-Proof</MudText>
         <MudSpacer />
-        <MudButton Href="/lab" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary">Tutti i capitoli</MudButton>
+        <MudButton Href="/lab" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary">All chapters</MudButton>
     </MudAppBar>
 
     <MudMainContent>

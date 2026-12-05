@@ -5,31 +5,31 @@
 
 <AuthorizeView Policy="@Policies.Staff">
     <Authorized>
-        <MudText Typo="Typo.h5" Class="mb-4">Buongiorno, @context.User.GetDisplayName()</MudText>
+        <MudText Typo="Typo.h5" Class="mb-4">Good morning, @context.User.GetDisplayName()</MudText>
         @if (_figures is not null)
         {
             <MudGrid Class="mb-2">
-                <MudItem xs="12" sm="4"><KpiCard Value="@Labels.Money(_figures.Invoiced)" Label="Fatturato 2026" /></MudItem>
-                <MudItem xs="12" sm="4"><KpiCard Value="@Labels.Money(_figures.ToCollect)" Label="Da incassare" /></MudItem>
-                <MudItem xs="12" sm="4"><KpiCard Value="@_figures.DraftOrders.ToString()" Label="Ordini in bozza" /></MudItem>
+                <MudItem xs="12" sm="4"><KpiCard Value="@Labels.Money(_figures.Invoiced)" Label="2026 revenue" /></MudItem>
+                <MudItem xs="12" sm="4"><KpiCard Value="@Labels.Money(_figures.ToCollect)" Label="To be collected" /></MudItem>
+                <MudItem xs="12" sm="4"><KpiCard Value="@_figures.DraftOrders.ToString()" Label="Draft orders" /></MudItem>
             </MudGrid>
         }
     </Authorized>
     <NotAuthorized>
-        <MudText Typo="Typo.h5" Class="mb-4">Benvenuto nel portale clienti</MudText>
-        <MudButton Href="/portal" Variant="Variant.Filled" Color="Color.Primary" Class="mb-6">Vai ai tuoi ordini</MudButton>
+        <MudText Typo="Typo.h5" Class="mb-4">Welcome to the customer portal</MudText>
+        <MudButton Href="/portal" Variant="Variant.Filled" Color="Color.Primary" Class="mb-6">Go to your orders</MudButton>
     </NotAuthorized>
 </AuthorizeView>
 
 <MudPaper Class="pa-5" Outlined="true">
-    <MudText Typo="Typo.h6">Cos'è Rampart</MudText>
+    <MudText Typo="Typo.h6">What Rampart is</MudText>
     <MudText Class="mt-2">
-        Rampart è il gestionale di Paper &amp; Co., un distributore immaginario di forniture per ufficio.
-        Accompagna il libro <i>A prova di attacco</i>: ogni vulnerabilità del libro si prova nel
-        <MudLink Href="/lab">Laboratorio</MudLink>, prima sulla versione vulnerabile e poi su quella corretta.
+        Rampart is the business app of Paper &amp; Co., a fictional office supplies distributor.
+        It comes with the book <i>Attack-Proof</i>: you try every vulnerability in the book in the
+        <MudLink Href="/lab">Lab</MudLink>, first on the vulnerable version and then on the secure one.
     </MudText>
     <MudText Class="mt-2 mud-text-secondary" Typo="Typo.body2">
-        Dopo ogni prova, "Ripristina i dati" in alto riporta il database allo stato iniziale.
+        After every trial, "Reset data" at the top puts the database back to its initial state.
     </MudText>
 </MudPaper>
 
@@ -40,7 +40,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // I numeri dell'azienda si leggono solo per il personale, non per i clienti del portale.
+        // The company figures are read only for staff, not for portal customers.
         var user = (await AuthState).User;
         if (user.IsInRole("Admin") || user.IsInRole("Operator"))
             _figures = await Queries.GetDashboardAsync(2026);

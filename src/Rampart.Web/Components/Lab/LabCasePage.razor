@@ -5,45 +5,45 @@
 
 @if (_case is null)
 {
-    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined">Caso non trovato.</MudAlert>
+    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined">Case not found.</MudAlert>
 }
 else
 {
-    <PageTitle>@_case.Title · Laboratorio</PageTitle>
+    <PageTitle>@_case.Title · Lab</PageTitle>
     <MudBreadcrumbs Items="_breadcrumbs" Class="px-0 pt-0" />
 
-    @* Intestazione: cosa dimostra il caso, riferimenti e interruttore delle due versioni. *@
+    @* Header: what the case proves, references and the switch between the two versions. *@
     <MudPaper Outlined="true" Class="pa-4 mb-4">
         <div class="d-flex align-start gap-4">
             <div style="flex:1">
-                <MudText Typo="Typo.h6">Cap. @_case.Chapter · @_case.Title</MudText>
+                <MudText Typo="Typo.h6">Ch. @_case.Chapter · @_case.Title</MudText>
                 <MudText Typo="Typo.body2" Class="mt-1">@_case.Summary</MudText>
                 <MudText Typo="Typo.caption" Class="mud-text-secondary">
-                    Libro: @_case.BookReference · @_case.Owasp · ISO 27001 @_case.Iso27001
+                    Book: @_case.BookReference · @_case.Owasp · ISO 27001 @_case.Iso27001
                 </MudText>
             </div>
             <MudButtonGroup OverrideStyles="false" Size="Size.Small">
                 <MudButton Variant="@(_variant == CodeVariant.Vulnerable ? Variant.Filled : Variant.Outlined)"
                            Color="@(_variant == CodeVariant.Vulnerable ? Color.Error : Color.Default)"
                            Disabled="@(!_case.VulnerableAvailable)"
-                           OnClick="() => Select(CodeVariant.Vulnerable)">Vulnerabile</MudButton>
+                           OnClick="() => Select(CodeVariant.Vulnerable)">Vulnerable</MudButton>
                 <MudButton Variant="@(_variant == CodeVariant.Secure ? Variant.Filled : Variant.Outlined)"
                            Color="@(_variant == CodeVariant.Secure ? Color.Success : Color.Default)"
-                           OnClick="() => Select(CodeVariant.Secure)">Corretto</MudButton>
+                           OnClick="() => Select(CodeVariant.Secure)">Secure</MudButton>
             </MudButtonGroup>
         </div>
         @if (_case.IsProcess)
         {
             <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-2">
-                Capitolo di processo: non c'è un attacco da eseguire. La vulnerabilità sta in un pacchetto e
-                si scopre con un comando. I passi sono nella scheda del capitolo e nel libro, @_case.BookReference.
+                Process chapter: there is no attack to run. The vulnerability lives in a package and
+                a command reveals it. The steps are on the chapter page and in the book, @_case.BookReference.
             </MudText>
         }
         else if (!_case.VulnerableAvailable)
         {
             <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-2">
-                La versione vulnerabile e la dimostrazione dell'attacco non sono ancora incluse in questa
-                edizione del progetto: per ora puoi vedere e provare solo la versione corretta.
+                The vulnerable version and the attack demo are not yet included in this edition of
+                the project: for now you can see and try only the secure version.
             </MudText>
         }
     </MudPaper>
@@ -51,11 +51,11 @@ else
     <MudGrid Spacing="3">
         <MudItem xs="12" md="5">
             <MudPaper Outlined="true" Class="pa-4" Style="height:100%">
-                <MudText Typo="Typo.subtitle1" Class="mb-2"><b>Prova</b></MudText>
+                <MudText Typo="Typo.subtitle1" Class="mb-2"><b>Trial</b></MudText>
                 <MudText Typo="Typo.body2" Class="mud-text-secondary mb-3">@LabUsersText</MudText>
                 <MudButton Variant="Variant.Filled" Color="Color.Secondary" OnClick="RunAsync" Disabled="_running"
                            StartIcon="@Icons.Material.Filled.PlayArrow">
-                    @(_running ? "In corso…" : RunButtonText)
+                    @(_running ? "Running…" : RunButtonText)
                 </MudButton>
 
                 @if (_run is not null)
@@ -75,10 +75,10 @@ else
                     @switch (_run.Outcome)
                     {
                         case AttackOutcome.Succeeded:
-                            <MudAlert Severity="Severity.Error" Class="mt-3"><b>Attacco riuscito.</b> @_run.Verdict</MudAlert>
+                            <MudAlert Severity="Severity.Error" Class="mt-3"><b>Attack succeeded.</b> @_run.Verdict</MudAlert>
                             break;
                         case AttackOutcome.Blocked:
-                            <MudAlert Severity="Severity.Success" Class="mt-3"><b>Attacco bloccato.</b> @_run.Verdict</MudAlert>
+                            <MudAlert Severity="Severity.Success" Class="mt-3"><b>Attack blocked.</b> @_run.Verdict</MudAlert>
                             break;
                         default:
                             <MudAlert Severity="Severity.Warning" Class="mt-3">@_run.Verdict</MudAlert>
@@ -88,20 +88,20 @@ else
 
                 @if (_case.ManualPage is not null)
                 {
-                    @* Alcuni casi hanno una pagina dimostrativa da provare a mano: non c'è nel menu,
-                       ci si arriva da qui. *@
+                    @* Some cases have a demo page to try by hand: it is not in the menu,
+                       you reach it from here. *@
                     <MudDivider Class="my-4" />
-                    <MudText Typo="Typo.subtitle1" Class="mb-1"><b>Prova a mano</b></MudText>
+                    <MudText Typo="Typo.subtitle1" Class="mb-1"><b>Try it by hand</b></MudText>
                     <MudText Typo="Typo.body2" Class="mb-2">
-                        @_case.ManualHint I passi sono nel libro, @_case.BookReference.
-                        Il pulsante apre la versione scelta con l'interruttore in alto.
+                        @_case.ManualHint The steps are in the book, @_case.BookReference.
+                        The button opens the version chosen with the switch at the top.
                     </MudText>
                     <MudButton Href="@ManualPageUrl" Target="_blank" Variant="Variant.Outlined" Size="Size.Small"
                                StartIcon="@Icons.Material.Filled.OpenInNew">
-                        Apri la pagina · @(_variant == CodeVariant.Vulnerable ? "versione vulnerabile" : "versione corretta")
+                        Open the page · @(_variant == CodeVariant.Vulnerable ? "vulnerable version" : "secure version")
                     </MudButton>
                     <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-2">
-                        Indirizzo, da incollare anche nella finestra in incognito: <code>@ManualPageUrl</code>
+                        Address, which you can also paste into a private window: <code>@ManualPageUrl</code>
                     </MudText>
                 }
             </MudPaper>
@@ -109,15 +109,15 @@ else
         <MudItem xs="12" md="7">
             <MudPaper Outlined="true" Class="pa-4" Style="height:100%">
                 <MudText Typo="Typo.subtitle1" Class="mb-2">
-                    <b>@(_variant == CodeVariant.Vulnerable ? "Dove guardare nel codice" : "Cosa cambia nel codice")</b>
+                    <b>@(_variant == CodeVariant.Vulnerable ? "Where to look in the code" : "What changes in the code")</b>
                 </MudText>
                 <CodePanel Location="@(_variant == CodeVariant.Vulnerable ? _case.VulnerableCode : _case.SecureCode)"
                            Tone="@(_variant == CodeVariant.Vulnerable ? "bad" : "good")" />
                 <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-2">
-                    Metti un breakpoint nel file indicato e premi "@RunButtonText": Visual Studio si ferma lì.
+                    Set a breakpoint in that file and press "@RunButtonText": Visual Studio stops there.
                 </MudText>
                 <MudButton Variant="Variant.Text" Size="Size.Small" Class="mt-2 px-0" OnClick="() => _compare = !_compare">
-                    @(_compare ? "Nascondi il confronto" : "Confronta le due versioni")
+                    @(_compare ? "Hide the comparison" : "Compare the two versions")
                 </MudButton>
             </MudPaper>
         </MudItem>
@@ -132,7 +132,7 @@ else
     }
 
     <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-4">
-        Test automatici di questo caso: <code>@_case.TestClass</code> (Esplora test di Visual Studio, oppure <code>dotnet test</code>).
+        Automated tests for this case: <code>@_case.TestClass</code> (Visual Studio Test Explorer, or <code>dotnet test</code>).
     </MudText>
 }
 
@@ -147,37 +147,37 @@ else
     private bool _compare;
     private List<BreadcrumbItem> _breadcrumbs = [];
 
-    // La scritta del pulsante segue la versione scelta con l'interruttore.
-    private string RunButtonText => _variant == CodeVariant.Vulnerable ? "Prova codice vulnerabile" : "Prova codice corretto";
+    // The button label follows the version chosen with the switch.
+    private string RunButtonText => _variant == CodeVariant.Vulnerable ? "Try vulnerable code" : "Try secure code";
 
-    // Con quale utente entra la prova automatica: non è quello scelto nella tendina in alto.
+    // Which user the automatic trial signs in as: not the one chosen in the menu at the top.
     private string LabUsersText
     {
         get
         {
             if (_case!.LabUsers.Count == 0)
-                return "Questa prova non entra con nessun utente: l'utente scelto in alto non conta.";
+                return "This trial does not sign in as any user: the user chosen at the top does not matter.";
             var names = _case.LabUsers
                 .Select(username => SeedData.Users.Single(u => u.Username == username))
                 .Select(u => $"{u.DisplayName} ({Labels.Role(u.Role).ToLowerInvariant()})");
-            return $"Questa prova entra da sola come {string.Join(" e ", names)}, qualunque sia l'utente scelto in alto.";
+            return $"This trial signs in on its own as {string.Join(" and ", names)}, whatever user is chosen at the top.";
         }
     }
 
-    // L'indirizzo della pagina da provare a mano, nella versione scelta con l'interruttore.
+    // The address of the page to try by hand, in the version chosen with the switch.
     private string ManualPageUrl => $"{LabContext.BasePath(_case!.Chapter, _variant)}/{_case.ManualPage}";
 
     protected override void OnParametersSet()
     {
         var chapter = ChapterCatalog.FindBySlug(ChapterSlug);
         _case = chapter is null ? null : Registry.Find(chapter.Number, CaseSlug);
-        // Se la versione vulnerabile non è disponibile, si parte dalla versione corretta.
+        // If the vulnerable version is not available, start from the secure version.
         if (_case is { VulnerableAvailable: false })
             _variant = CodeVariant.Secure;
         _breadcrumbs =
         [
-            new("Laboratorio", "/lab"),
-            new($"Capitolo {chapter?.Number}", $"/lab/{ChapterSlug}"),
+            new("Lab", "/lab"),
+            new($"Chapter {chapter?.Number}", $"/lab/{ChapterSlug}"),
             new(_case?.Title ?? "", null, disabled: true),
         ];
     }
@@ -185,7 +185,7 @@ else
     private void Select(CodeVariant variant)
     {
         _variant = variant;
-        _run = null;   // il risultato precedente riguardava l'altra versione
+        _run = null;   // the previous result was about the other version
     }
 
     private async Task RunAsync()

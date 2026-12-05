@@ -7,35 +7,35 @@
 
 <MudNavMenu Class="rampart-nav">
     <AuthorizeView Policy="@Policies.Staff">
-        <MudText Typo="Typo.overline" Class="rampart-nav-group">Gestionale</MudText>
+        <MudText Typo="Typo.overline" Class="rampart-nav-group">Business app</MudText>
         <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Dashboard">Home</MudNavLink>
-        <MudNavLink Href="/customers" Icon="@Icons.Material.Outlined.Business">Clienti</MudNavLink>
-        <MudNavLink Href="/orders" Icon="@Icons.Material.Outlined.ShoppingCart">Ordini</MudNavLink>
-        <MudNavLink Href="/invoices" Icon="@Icons.Material.Outlined.ReceiptLong">Fatture</MudNavLink>
-        <MudNavLink Href="/coupons" Icon="@Icons.Material.Outlined.LocalOffer">Buoni sconto</MudNavLink>
-        <MudNavLink Href="/documents" Icon="@Icons.Material.Outlined.Description">Documenti</MudNavLink>
+        <MudNavLink Href="/customers" Icon="@Icons.Material.Outlined.Business">Customers</MudNavLink>
+        <MudNavLink Href="/orders" Icon="@Icons.Material.Outlined.ShoppingCart">Orders</MudNavLink>
+        <MudNavLink Href="/invoices" Icon="@Icons.Material.Outlined.ReceiptLong">Invoices</MudNavLink>
+        <MudNavLink Href="/coupons" Icon="@Icons.Material.Outlined.LocalOffer">Coupons</MudNavLink>
+        <MudNavLink Href="/documents" Icon="@Icons.Material.Outlined.Description">Documents</MudNavLink>
         <AuthorizeView Roles="Admin" Context="admin">
-            <MudNavLink Href="/users" Icon="@Icons.Material.Outlined.ManageAccounts">Utenti</MudNavLink>
-            <MudNavLink Href="/settings" Icon="@Icons.Material.Outlined.Settings">Impostazioni</MudNavLink>
-            <MudNavLink Href="/database" Icon="@Icons.Material.Outlined.Storage">Vista database</MudNavLink>
+            <MudNavLink Href="/users" Icon="@Icons.Material.Outlined.ManageAccounts">Users</MudNavLink>
+            <MudNavLink Href="/settings" Icon="@Icons.Material.Outlined.Settings">Settings</MudNavLink>
+            <MudNavLink Href="/database" Icon="@Icons.Material.Outlined.Storage">Database view</MudNavLink>
         </AuthorizeView>
     </AuthorizeView>
     <AuthorizeView Policy="@Policies.Customer">
-        <MudText Typo="Typo.overline" Class="rampart-nav-group">Portale clienti</MudText>
-        <MudNavLink Href="/portal" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Storefront">I miei ordini</MudNavLink>
-        <MudNavLink Href="/portal/catalog" Icon="@Icons.Material.Outlined.Inventory2">Catalogo</MudNavLink>
-        <MudNavLink Href="/portal/assistant" Icon="@Icons.Material.Outlined.SmartToy">Assistente</MudNavLink>
-        <MudNavLink Href="/portal/quantities" Icon="@Icons.Material.Outlined.Tune">Ordini in bozza</MudNavLink>
-        <MudNavLink Href="/portal/invoices" Icon="@Icons.Material.Outlined.ReceiptLong">Le mie fatture</MudNavLink>
-        <MudNavLink Href="/portal/profile" Icon="@Icons.Material.Outlined.Badge">La mia anagrafica</MudNavLink>
+        <MudText Typo="Typo.overline" Class="rampart-nav-group">Customer portal</MudText>
+        <MudNavLink Href="/portal" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Storefront">My orders</MudNavLink>
+        <MudNavLink Href="/portal/catalog" Icon="@Icons.Material.Outlined.Inventory2">Catalog</MudNavLink>
+        <MudNavLink Href="/portal/assistant" Icon="@Icons.Material.Outlined.SmartToy">Assistant</MudNavLink>
+        <MudNavLink Href="/portal/quantities" Icon="@Icons.Material.Outlined.Tune">Draft orders</MudNavLink>
+        <MudNavLink Href="/portal/invoices" Icon="@Icons.Material.Outlined.ReceiptLong">My invoices</MudNavLink>
+        <MudNavLink Href="/portal/profile" Icon="@Icons.Material.Outlined.Badge">My company details</MudNavLink>
     </AuthorizeView>
     <AuthorizeView>
-        <MudText Typo="Typo.overline" Class="rampart-nav-group">Strumenti</MudText>
-        <MudNavLink Href="/mailbox" Icon="@Icons.Material.Outlined.Mail">Posta finta</MudNavLink>
-        <MudNavLink Href="/log" Icon="@Icons.Material.Outlined.ListAlt">Registro</MudNavLink>
-        <MudText Typo="Typo.overline" Class="rampart-nav-group">Libro</MudText>
+        <MudText Typo="Typo.overline" Class="rampart-nav-group">Tools</MudText>
+        <MudNavLink Href="/mailbox" Icon="@Icons.Material.Outlined.Mail">Fake mailbox</MudNavLink>
+        <MudNavLink Href="/log" Icon="@Icons.Material.Outlined.ListAlt">Log</MudNavLink>
+        <MudText Typo="Typo.overline" Class="rampart-nav-group">Book</MudText>
         <MudNavLink Href="/lab" Icon="@Icons.Material.Outlined.Science">
-            Laboratorio <MudChip T="string" Size="Size.Small" Class="ml-1 rampart-count">@Lab.All.Count</MudChip>
+            Lab <MudChip T="string" Size="Size.Small" Class="ml-1 rampart-count">@Lab.All.Count</MudChip>
         </MudNavLink>
     </AuthorizeView>
 </MudNavMenu>

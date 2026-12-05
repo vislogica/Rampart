@@ -23,7 +23,7 @@ public static class ToolsApi
             sw.Stop();
             return Ch10Header.BackTo("/documents", new()
             {
-                ["byte"] = file.Length.ToString(),
+                ["bytes"] = file.Length.ToString(),
                 ["width"] = width.ToString(),
                 ["height"] = height.ToString(),
                 ["check"] = result.ToString(),

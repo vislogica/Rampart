@@ -2,37 +2,37 @@
 @attribute [Authorize(Policy = Policies.Staff)]
 @inject RampartQueries Queries
 
-<PageTitle>Documenti · Rampart</PageTitle>
-<MudText Typo="Typo.h5" Class="mb-4">Documenti</MudText>
+<PageTitle>Documents · Rampart</PageTitle>
+<MudText Typo="Typo.h5" Class="mb-4">Documents</MudText>
 
 @if (_items.Count == 0)
 {
     <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
-        Nessun documento caricato. Upload e download si provano nei capitoli 9 e 10 del Laboratorio.
+        No documents uploaded. Uploads and downloads are tried in Lab chapters 9 and 10.
     </MudAlert>
 }
 else
 {
     <MudDataGrid T="StoredDocument" Items="_items" Dense="true" Hover="true" Elevation="0" Outlined="true">
         <Columns>
-            <PropertyColumn Property="x => x.OriginalName" Title="Nome" />
-            <PropertyColumn Property="x => x.ContentType" Title="Tipo" />
-            <PropertyColumn Property="x => x.Size" Title="Dimensione (byte)" />
-            <TemplateColumn Title="Caricato il">
+            <PropertyColumn Property="x => x.OriginalName" Title="Name" />
+            <PropertyColumn Property="x => x.ContentType" Title="Type" />
+            <PropertyColumn Property="x => x.Size" Title="Size (bytes)" />
+            <TemplateColumn Title="Uploaded on">
                 <CellTemplate>@context.Item.UploadedAt.ToString("MM/dd/yyyy h:mm tt")</CellTemplate>
             </TemplateColumn>
         </Columns>
     </MudDataGrid>
 }
 
-@* Due controlli che il server fa prima di accettare un contenuto: sono qui che si provano i casi
-   10.1 (immagine con dimensioni enormi) e 10.2 (espressione regolare lenta) del Laboratorio.
-   Dopo il controllo il server torna qui con la misura dell'effetto nell'indirizzo. *@
+@* Two checks the server runs before accepting content: this is where you try Lab cases
+   10.1 (image with huge dimensions) and 10.2 (slow regular expression).
+   After the check the server comes back here with the measured effect in the address. *@
 <MudGrid Class="mt-6">
     <MudItem xs="12" md="6">
         <MudPaper Outlined="true" Class="pa-4" Style="height:100%">
-            <MudText Typo="Typo.h6" Class="mb-1">Controlla un'immagine</MudText>
-            <MudText Typo="Typo.body2" Class="mb-3">Prima di allegare un'immagine PNG, il server ne prepara l'anteprima.</MudText>
+            <MudText Typo="Typo.h6" Class="mb-1">Check an image</MudText>
+            <MudText Typo="Typo.body2" Class="mb-3">Before attaching a PNG image, the server prepares its preview.</MudText>
             @if (ImageBytes is not null)
             {
                 <MudAlert Severity="@(ImageMb is not null ? Severity.Warning : ImageCheck == "Ok" ? Severity.Success : Severity.Error)" Dense="true" Class="mb-3">
@@ -42,16 +42,16 @@ else
             <form method="post" enctype="multipart/form-data" action="/documents/check-image">
                 <AntiforgeryToken />
                 <input class="rampart-input" id="image" name="file" type="file" accept="image/png" required />
-                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary" Class="mt-2">Controlla l'immagine</MudButton>
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary" Class="mt-2">Check the image</MudButton>
             </form>
         </MudPaper>
     </MudItem>
     <MudItem xs="12" md="6">
         <MudPaper Outlined="true" Class="pa-4" Style="height:100%">
-            <MudText Typo="Typo.h6" Class="mb-1">Controlla un testo</MudText>
+            <MudText Typo="Typo.h6" Class="mb-1">Check a text</MudText>
             <MudText Typo="Typo.body2" Class="mb-3">
-                Il controllo di formato usa l'espressione regolare <code>^(a+)+$</code> del capitolo 10:
-                accetta solo testi fatti di lettere «a».
+                The format check uses the regular expression <code>^(a+)+$</code> from chapter 10:
+                it accepts only texts made of the letter "a".
             </MudText>
             @if (TextOutcome is not null)
             {
@@ -61,26 +61,26 @@ else
             }
             <form method="post" action="/notes/validate">
                 <AntiforgeryToken />
-                <input class="rampart-input" id="text" name="text" placeholder="per esempio aaaa" required />
-                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary" Class="mt-2">Controlla il testo</MudButton>
+                <input class="rampart-input" id="text" name="text" placeholder="for example aaaa" required />
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary" Class="mt-2">Check the text</MudButton>
             </form>
         </MudPaper>
     </MudItem>
 </MudGrid>
 
 @code {
-    // Esito del controllo dell'immagine (caso 10.1).
-    [SupplyParameterFromQuery(Name = "byte")] public string? ImageBytes { get; set; }
+    // Outcome of the image check (case 10.1).
+    [SupplyParameterFromQuery(Name = "bytes")] public string? ImageBytes { get; set; }
     [SupplyParameterFromQuery(Name = "width")] public string? ImageWidth { get; set; }
     [SupplyParameterFromQuery(Name = "height")] public string? ImageHeight { get; set; }
     [SupplyParameterFromQuery(Name = "mb")] public string? ImageMb { get; set; }
     [SupplyParameterFromQuery(Name = "check")] public string? ImageCheck { get; set; }
 
-    // Esito del controllo del testo (caso 10.2).
+    // Outcome of the text check (case 10.2).
     [SupplyParameterFromQuery(Name = "chars")] public string? TextLength { get; set; }
     [SupplyParameterFromQuery(Name = "result")] public string? TextOutcome { get; set; }
 
-    // Tempo impiegato dal server, per tutti e due i controlli.
+    // Time taken by the server, for both checks.
     [SupplyParameterFromQuery(Name = "ms")] public string? Milliseconds { get; set; }
 
     private IReadOnlyList<StoredDocument> _items = [];
@@ -89,24 +89,24 @@ else
 
     private string ImageMessage()
     {
-        string declared = $"{ImageWidth} × {ImageHeight} pixel";
+        string declared = $"{ImageWidth} × {ImageHeight} pixels";
         if (ImageMb is not null)
-            return $"Anteprima pronta. Il file pesa {ImageBytes} byte ma dichiara {declared}: il server ha preparato {ImageMb} MB di memoria.";
+            return $"Preview ready. The file is {ImageBytes} bytes but declares {declared}: the server set aside {ImageMb} MB of memory.";
         return ImageCheck switch
         {
-            "Ok" => $"Immagine accettata ({declared}).",
-            "TooManyPixels" => $"Immagine rifiutata: dichiara {declared}, oltre il limite. Il server non ha preparato memoria.",
-            "TooManyBytes" => "Immagine rifiutata: il file è troppo grande.",
-            _ => "Immagine rifiutata: il file non è un PNG.",
+            "Ok" => $"Image accepted ({declared}).",
+            "TooManyPixels" => $"Image rejected: it declares {declared}, over the limit. The server set aside no memory.",
+            "TooManyBytes" => "Image rejected: the file is too large.",
+            _ => "Image rejected: the file is not a PNG.",
         };
     }
 
     private string TextMessage() => TextOutcome switch
     {
-        "Valid" => $"Testo di {TextLength} caratteri controllato in {Milliseconds} ms: valido.",
-        "NotValid" => $"Testo di {TextLength} caratteri controllato in {Milliseconds} ms: non valido.",
-        "TimedOut" => $"Testo rifiutato dopo {Milliseconds} ms: il controllo ha superato il tempo massimo.",
-        "TooLong" => $"Testo rifiutato: è più lungo di {Rampart.Web.Chapters.Ch10.Secure.SafeTextValidator.MaxLength} caratteri.",
-        _ => "Testo vuoto: niente da controllare.",
+        "Valid" => $"Text of {TextLength} characters checked in {Milliseconds} ms: valid.",
+        "NotValid" => $"Text of {TextLength} characters checked in {Milliseconds} ms: not valid.",
+        "TimedOut" => $"Text rejected after {Milliseconds} ms: the check went over the time limit.",
+        "TooLong" => $"Text rejected: it is longer than {Rampart.Web.Chapters.Ch10.Secure.SafeTextValidator.MaxLength} characters.",
+        _ => "Empty text: nothing to check.",
     };
 }

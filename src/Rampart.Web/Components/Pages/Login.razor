@@ -1,9 +1,9 @@
 @page "/login"
-@* Il campo nascosto ReturnUrl è il punto del caso 15.1 (open redirect): dopo l'accesso si torna lì. *@
+@* The hidden ReturnUrl field is the heart of case 15.1 (open redirect): after sign-in you go back there. *@
 @attribute [AllowAnonymous]
 @layout Layout.EmptyLayout
 
-<PageTitle>Accesso · Rampart</PageTitle>
+<PageTitle>Sign in · Rampart</PageTitle>
 
 <div class="rampart-login">
     <MudPaper Class="pa-8" Elevation="2" Style="width:380px">
@@ -11,63 +11,63 @@
             <img src="favicon.svg" alt="" width="28" height="28" />
             <MudText Typo="Typo.h5"><b>Rampart</b></MudText>
         </div>
-        <MudText Typo="Typo.body2" Class="mb-6 mud-text-secondary">Gestionale dimostrativo di Paper &amp; Co.</MudText>
+        <MudText Typo="Typo.body2" Class="mb-6 mud-text-secondary">Demo business app of Paper &amp; Co.</MudText>
 
         @if (_trialCase?.Trial is not null)
         {
-            @* Prova a mano del Laboratorio: chi deve entrare e con quale versione del codice. *@
+            @* Lab hands-on trial: who must sign in and with which version of the code. *@
             <MudAlert Severity="@(_trialVulnerable ? Severity.Error : Severity.Success)" Dense="true" Class="mb-4">
-                <b>Prova: @_trialCase.BookReference, @(_trialVulnerable ? "versione vulnerabile" : "versione corretta").</b><br />
-                Entra come <code>@_trialCase.Trial.Username</code> (@_trialUserName), password <code>@SeedData.DemoPassword</code>.
+                <b>Trial: @_trialCase.BookReference, @(_trialVulnerable ? "vulnerable version" : "secure version").</b><br />
+                Sign in as <code>@_trialCase.Trial.Username</code> (@_trialUserName), password <code>@SeedData.DemoPassword</code>.
             </MudAlert>
-            @* Solo per il Laboratorio: le credenziali della prova sono già nei campi, per non riscriverle a
-               ogni prova. In un programma vero non si fa mai. *@
+            @* Lab only: the trial credentials are already in the fields, so you do not retype them
+               for every trial. A real program never does this. *@
             <MudText Typo="Typo.caption" Class="d-block mb-4 mud-text-secondary">
-                Nome utente e password sono già scritti per comodità, perché nel Laboratorio entri molte volte;
-                puoi cambiarli. In un programma vero sarebbe un errore grave: le credenziali non si
-                preimpostano mai.
+                Username and password are already filled in for convenience, because you sign in many times in the Lab;
+                you can change them. In a real program this would be a serious mistake: credentials are never
+                prefilled.
             </MudText>
         }
 
-        @* Il testo è fisso: dall'indirizzo arriva solo un codice (capitolo 15). *@
+        @* The text is fixed: only a code comes from the address (chapter 15). *@
         @if (Error == "2")
         {
-            @* Caso 3.1: il nome utente è bloccato dopo troppi errori. *@
+            @* Case 3.1: the username is locked after too many failures. *@
             <MudAlert Severity="Severity.Error" Dense="true" Class="mb-4">
-                Troppi tentativi sbagliati con questo nome utente. Riprova tra 15 minuti.
+                Too many failed attempts with this username. Try again in 15 minutes.
             </MudAlert>
         }
         else if (Error is not null)
         {
-            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-4">Nome utente o password non corretti.</MudAlert>
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-4">Incorrect username or password.</MudAlert>
         }
 
         <form method="post" action="/auth/login">
             <AntiforgeryToken />
             <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
-            <label class="rampart-label" for="username">Nome utente</label>
+            <label class="rampart-label" for="username">Username</label>
             <input class="rampart-input" id="username" name="Username" autocomplete="username" required value="@_prefillUsername" />
             <label class="rampart-label" for="password">Password</label>
             <div class="rampart-password">
                 <input class="rampart-input" id="password" name="Password" type="password" autocomplete="current-password" required value="@_prefillPassword" />
-                @* L'occhio mostra o nasconde la password: cambia solo il tipo del campo, nel browser. *@
-                <button type="button" class="rampart-password-eye" aria-label="Mostra o nascondi la password" title="Mostra o nascondi la password"
+                @* The eye shows or hides the password: it only changes the field type, in the browser. *@
+                <button type="button" class="rampart-password-eye" aria-label="Show or hide the password" title="Show or hide the password"
                         onclick="const p = document.getElementById('password'); p.type = p.type === 'password' ? 'text' : 'password'; this.classList.toggle('is-visible');">
                     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 5c-5 0-9.3 3.1-11 7.5C2.7 16.9 7 20 12 20s9.3-3.1 11-7.5C21.3 8.1 17 5 12 5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
                 </button>
             </div>
             <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Class="mt-4">
-                Accedi
+                Sign in
             </MudButton>
         </form>
-        <MudLink Href="/lost-password" Typo="Typo.body2" Class="d-block mt-3">Password dimenticata?</MudLink>
+        <MudLink Href="/lost-password" Typo="Typo.body2" Class="d-block mt-3">Forgot your password?</MudLink>
 
         <MudText Typo="Typo.caption" Class="mt-6 d-block mud-text-secondary">
-            Utenti dimostrativi: anna, mark, greenfield, lumen. La password è nel README del progetto.
+            Demo users: anna, mark, greenfield, lumen. The password is in the project README.
         </MudText>
         <MudButton Href="/lab" Variant="Variant.Text" Size="Size.Small" Class="mt-2 px-0"
                    StartIcon="@Icons.Material.Outlined.Science">
-            Torna al Laboratorio
+            Back to the Lab
         </MudButton>
     </MudPaper>
 </div>
@@ -80,7 +80,7 @@
     private ILabCase? _trialCase;
     private bool _trialVulnerable;
     private string _trialUserName = "";
-    // Solo durante una prova del Laboratorio: le credenziali indicate dalla prova, già nei campi.
+    // Only during a Lab trial: the credentials named by the trial, already in the fields.
     private string? _prefillUsername;
     private string? _prefillPassword;
 

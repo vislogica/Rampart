@@ -1,15 +1,15 @@
 @page "/mailbox"
 @inject FakeMailbox Mail
 
-<PageTitle>Posta finta · Rampart</PageTitle>
-<MudText Typo="Typo.h5" Class="mb-1">Posta finta</MudText>
+<PageTitle>Fake mailbox · Rampart</PageTitle>
+<MudText Typo="Typo.h5" Class="mb-1">Fake mailbox</MudText>
 <MudText Typo="Typo.body2" Class="mb-4 mud-text-secondary">
-    Rampart non spedisce email vere: le salva qui, così puoi vedere cosa riceverebbe ogni utente.
+    Rampart does not send real emails: it stores them here, so you can see what each user would receive.
 </MudText>
 
 @if (_messages.Count == 0)
 {
-    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">Nessun messaggio.</MudAlert>
+    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">No messages.</MudAlert>
 }
 else
 {
@@ -21,7 +21,7 @@ else
                     {
                         <MudListItem Value="message">
                             <MudText Typo="Typo.body2"><b>@message.Subject</b></MudText>
-                            <MudText Typo="Typo.caption" Class="mud-text-secondary">a: @message.Recipient · @message.SentAt.ToString("MM/dd h:mm tt")</MudText>
+                            <MudText Typo="Typo.caption" Class="mud-text-secondary">to: @message.Recipient · @message.SentAt.ToString("MM/dd h:mm tt")</MudText>
                         </MudListItem>
                     }
                 </MudList>
@@ -32,9 +32,9 @@ else
             {
                 <MudPaper Outlined="true" Class="pa-4">
                     <MudText Typo="Typo.h6">@_selected.Subject</MudText>
-                    <MudText Typo="Typo.caption" Class="mud-text-secondary">A: @_selected.Recipient</MudText>
-                    @* Il corpo è mostrato come testo, non come HTML: così un'email non può eseguire script in questa pagina.
-                       Solo gli indirizzi https://... diventano collegamenti, come in un vero programma di posta. *@
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">To: @_selected.Recipient</MudText>
+                    @* The body is shown as text, not as HTML: that way an email cannot run scripts on this page.
+                       Only https://... addresses become links, as in a real mail program. *@
                     <pre class="rampart-mail-body">@foreach (var (text, isLink) in SplitLinks(_selected.HtmlBody))
                     {
                         if (isLink)
@@ -56,7 +56,7 @@ else
     private IReadOnlyList<MailMessage> _messages = [];
     private MailMessage? _selected;
 
-    // Divide il testo in pezzi normali e indirizzi https://, che la pagina mostra come collegamenti.
+    // Splits the text into plain pieces and https:// addresses, which the page shows as links.
     private static IEnumerable<(string Text, bool IsLink)> SplitLinks(string body)
     {
         int last = 0;

@@ -1,11 +1,11 @@
-@* Riporta il database allo stato iniziale: si usa dopo ogni prova del Laboratorio. *@
+@* Puts the database back to its initial state: use it after every Lab trial. *@
 @inject DatabaseInitializer Database
 @inject NavigationManager Nav
 @inject ISnackbar Snackbar
 
 <MudButton Variant="Variant.Outlined" Size="Size.Small" Class="mr-3" Disabled="_busy"
            StartIcon="@Icons.Material.Outlined.RestartAlt" OnClick="ResetAsync">
-    Ripristina i dati
+    Reset data
 </MudButton>
 
 @code {
@@ -15,7 +15,7 @@
     {
         _busy = true;
         await Database.ResetAsync();
-        Snackbar.Add("Dati riportati allo stato iniziale.", Severity.Success);
+        Snackbar.Add("Data reset to the initial state.", Severity.Success);
         _busy = false;
         Nav.Refresh(forceReload: true);
     }

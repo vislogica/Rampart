@@ -4,34 +4,34 @@
 @inject Rampart.Web.Chapters.Ch02.Vulnerable.OrderSearchReader VulnerableSearch
 @inject Rampart.Web.Chapters.Ch02.Secure.OrderSearchReader SecureSearch
 
-@* La pagina iniziale del portale clienti. La ricerca per numero d'ordine arriva nell'indirizzo
-   (/portal?search=...): è qui che si prova il caso 2.1 del Laboratorio (capitolo 2). *@
+@* The home page of the customer portal. The search by order number arrives in the address
+   (/portal?search=...): this is where you try Lab case 2.1 (chapter 2). *@
 
-<PageTitle>I miei ordini · Rampart</PageTitle>
-<MudText Typo="Typo.h5" Class="mb-4">I miei ordini</MudText>
+<PageTitle>My orders · Rampart</PageTitle>
+<MudText Typo="Typo.h5" Class="mb-4">My orders</MudText>
 
-@* Un form normale con method="get": il termine finisce nella barra degli indirizzi. *@
+@* A plain form with method="get": the term ends up in the address bar. *@
 <form method="get" action="/portal" class="d-flex align-end gap-2 mb-4" style="max-width:520px">
     <div class="flex-grow-1">
-        <label for="cerca" class="mud-typography-body2">Cerca un ordine per numero</label>
-        <input class="rampart-input" id="cerca" name="search" value="@Cerca" autocomplete="off" />
+        <label for="search" class="mud-typography-body2">Search an order by number</label>
+        <input class="rampart-input" id="search" name="search" value="@SearchTerm" autocomplete="off" />
     </div>
-    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">Cerca</MudButton>
+    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">Search</MudButton>
 </form>
 
-@if (Cerca is not null)
+@if (SearchTerm is not null)
 {
     <div class="d-flex align-center mb-2">
-        <MudText Typo="Typo.subtitle1">Risultati per «@Cerca»</MudText>
-        <MudLink Href="/portal" Class="ml-4">Mostra tutti i miei ordini</MudLink>
+        <MudText Typo="Typo.subtitle1">Results for "@SearchTerm"</MudText>
+        <MudLink Href="/portal" Class="ml-4">Show all my orders</MudLink>
     </div>
     @if (_orders.Count == 0)
     {
-        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">Nessun ordine trovato.</MudAlert>
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">No orders found.</MudAlert>
     }
     else
     {
-        @* Nei risultati si mostra anche il cliente: nel caso 2.1 si vede di chi sono gli ordini. *@
+        @* The results also show the customer: in case 2.1 you can see whose orders they are. *@
         <OrderGrid Items="_orders" ShowCustomer="true" DetailPath="/portal/orders" />
     }
 }
@@ -40,11 +40,11 @@ else
     <OrderGrid Items="_orders" DetailPath="/portal/orders" />
 }
 
-<MudText Typo="Typo.h6" Class="mt-8 mb-3">Le mie fatture</MudText>
+<MudText Typo="Typo.h6" Class="mt-8 mb-3">My invoices</MudText>
 <InvoiceGrid Items="_invoices" />
 
 @code {
-    [SupplyParameterFromQuery(Name = "search")] public string? Cerca { get; set; }
+    [SupplyParameterFromQuery(Name = "search")] public string? SearchTerm { get; set; }
 
     [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
     [CascadingParameter] private LabTrialState Trial { get; set; } = default!;
@@ -54,28 +54,28 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        // Il cliente si legge dall'utente collegato, mai dall'indirizzo della pagina.
+        // The customer comes from the signed-in user, never from the page address.
         ClaimsPrincipal user = (await AuthState).User;
         var customerId = user.GetCustomerId();
         if (customerId is null) return;
         _invoices = await Queries.GetInvoicesForCustomerAsync(customerId.Value);
 
-        if (Cerca is null)
+        if (SearchTerm is null)
         {
             _orders = await Queries.GetOrdersForCustomerAsync(customerId.Value);
             return;
         }
 
-        // Il Laboratorio decide quale versione del codice fa la ricerca (caso 2.1):
-        // fuori da una prova è sempre quella corretta.
+        // The Lab decides which version of the code runs the search (case 2.1):
+        // outside a trial it is always the secure one.
         CodeVariant variant = Trial.VariantFor(2, "sql-injection");
         if (variant == CodeVariant.Vulnerable)
         {
-            _orders = await VulnerableSearch.SearchAsync(Cerca, user);
+            _orders = await VulnerableSearch.SearchAsync(SearchTerm, user);
         }
         else
         {
-            _orders = await SecureSearch.SearchAsync(Cerca, user);
+            _orders = await SecureSearch.SearchAsync(SearchTerm, user);
         }
     }
 }

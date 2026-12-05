@@ -1,6 +1,6 @@
 <MudDataGrid T="Invoice" Items="Items" Dense="true" Hover="true" Elevation="0" Outlined="true">
     <Columns>
-        <TemplateColumn Title="Numero">
+        <TemplateColumn Title="Number">
             <CellTemplate>
                 @if (LinkToDetail && context.Item.Status != InvoiceStatus.Draft)
                 {
@@ -12,23 +12,23 @@
                 }
             </CellTemplate>
         </TemplateColumn>
-        <TemplateColumn Title="Data">
+        <TemplateColumn Title="Date">
             <CellTemplate>@(context.Item.IssueDate?.ToString("MM/dd/yyyy") ?? "—")</CellTemplate>
         </TemplateColumn>
         @if (ShowCustomer)
         {
-            <PropertyColumn Property="x => x.CustomerName" Title="Cliente" />
+            <PropertyColumn Property="x => x.CustomerName" Title="Customer" />
         }
-        <TemplateColumn Title="Totale">
+        <TemplateColumn Title="Total">
             <CellTemplate>@Labels.Money(context.Item.Total)</CellTemplate>
         </TemplateColumn>
         @if (PaymentAccounts is not null)
         {
-            <TemplateColumn Title="IBAN su cui pagare">
+            <TemplateColumn Title="Pay to bank account">
                 <CellTemplate>@(PaymentAccounts.GetValueOrDefault(context.Item.Id) ?? "—")</CellTemplate>
             </TemplateColumn>
         }
-        <TemplateColumn Title="Stato">
+        <TemplateColumn Title="Status">
             <CellTemplate>
                 @{ var (text, color) = Labels.Invoice(context.Item.Status); }
                 <MudChip T="string" Size="Size.Small" Color="color" Variant="Variant.Text">@text</MudChip>
@@ -36,13 +36,13 @@
         </TemplateColumn>
         @if (LinkToDetail)
         {
-            @* Il collegamento «Modifica» c'è solo per le bozze: una fattura emessa non si tocca.
-               L'interfaccia però non basta (caso 7.1 del Laboratorio): l'indirizzo si scrive anche a mano. *@
+            @* The "Edit" link is there only for drafts: an issued invoice must not change.
+               The interface alone is not enough, though (Lab case 7.1): anyone can type the address by hand. *@
             <TemplateColumn Title="">
                 <CellTemplate>
                     @if (context.Item.Status == InvoiceStatus.Draft)
                     {
-                        <MudLink Href="@($"/invoices/{context.Item.Id}/edit")">Modifica</MudLink>
+                        <MudLink Href="@($"/invoices/{context.Item.Id}/edit")">Edit</MudLink>
                     }
                 </CellTemplate>
             </TemplateColumn>
@@ -53,8 +53,8 @@
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<Invoice> Items { get; set; } = [];
     [Parameter] public bool ShowCustomer { get; set; }
-    // Il numero diventa un collegamento al dettaglio della fattura (solo per lo staff).
+    // The number becomes a link to the invoice detail (staff only).
     [Parameter] public bool LinkToDetail { get; set; }
-    // L'IBAN stampato sul documento di ogni fattura emessa (caso 7.2 del Laboratorio).
+    // The bank account printed on the document of each issued invoice (Lab case 7.2).
     [Parameter] public IReadOnlyDictionary<int, string>? PaymentAccounts { get; set; }
 }

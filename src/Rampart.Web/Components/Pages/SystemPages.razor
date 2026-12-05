@@ -5,14 +5,14 @@
 
 @if (Nav.Uri.Contains("/error"))
 {
-    <PageTitle>Errore · Rampart</PageTitle>
-    @* Messaggio generico: i dettagli dell'errore vanno nel Registro, non a video (capitolo 13). *@
-    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">Si è verificato un errore. Riprova tra qualche istante.</MudAlert>
+    <PageTitle>Error · Rampart</PageTitle>
+    @* Generic message: the error details go to the Log, not on screen (chapter 13). *@
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">An error occurred. Please try again in a moment.</MudAlert>
 }
 else
 {
-    <PageTitle>Accesso negato · Rampart</PageTitle>
+    <PageTitle>Access denied · Rampart</PageTitle>
     <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined">
-        Non hai i permessi per questa pagina. Usa "Entra come…" in alto a destra per cambiare utente.
+        You do not have permission for this page. Use "Sign in as…" at the top right to switch user.
     </MudAlert>
 }

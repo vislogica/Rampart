@@ -2,32 +2,32 @@
     <Columns>
         @if (DetailPath is null)
         {
-            <PropertyColumn Property="x => x.Number" Title="Numero" />
+            <PropertyColumn Property="x => x.Number" Title="Number" />
         }
         else
         {
-            @* Il numero apre il dettaglio: l'indirizzo contiene l'identificativo dell'ordine. *@
-            <TemplateColumn Title="Numero">
+            @* The number opens the detail: the address contains the order id. *@
+            <TemplateColumn Title="Number">
                 <CellTemplate><MudLink Href="@($"{DetailPath}/{context.Item.Id}")">@context.Item.Number</MudLink></CellTemplate>
             </TemplateColumn>
         }
-        <TemplateColumn Title="Data">
+        <TemplateColumn Title="Date">
             <CellTemplate>@context.Item.OrderDate.ToString("MM/dd/yyyy")</CellTemplate>
         </TemplateColumn>
         @if (ShowCustomer)
         {
-            <PropertyColumn Property="x => x.CustomerName" Title="Cliente" />
+            <PropertyColumn Property="x => x.CustomerName" Title="Customer" />
         }
-        <TemplateColumn Title="Totale">
+        <TemplateColumn Title="Total">
             <CellTemplate>@Labels.Money(context.Item.Total)</CellTemplate>
         </TemplateColumn>
-        <TemplateColumn Title="Stato">
+        <TemplateColumn Title="Status">
             <CellTemplate>
                 @{ var (text, color) = Labels.Order(context.Item.Status); }
                 <MudChip T="string" Size="Size.Small" Color="color" Variant="Variant.Text">@text</MudChip>
             </CellTemplate>
         </TemplateColumn>
-        <PropertyColumn Property="x => x.Notes" Title="Note" />
+        <PropertyColumn Property="x => x.Notes" Title="Notes" />
     </Columns>
 </MudDataGrid>
 
@@ -35,6 +35,6 @@
     [Parameter, EditorRequired] public IReadOnlyList<Order> Items { get; set; } = [];
     [Parameter] public bool ShowCustomer { get; set; }
 
-    // Se c'è, il numero dell'ordine diventa un collegamento a {DetailPath}/{Id}.
+    // When set, the order number becomes a link to {DetailPath}/{Id}.
     [Parameter] public string? DetailPath { get; set; }
 }

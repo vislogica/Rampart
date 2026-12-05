@@ -1,5 +1,5 @@
-@* La fascia della prova a mano in corso: ricorda sempre quale caso e quale versione del codice
-   stanno rispondendo, mostra di nuovo i passi e permette di chiudere la prova. *@
+@* The banner of the hands-on trial in progress: it always reminds you which case and which version
+   of the code are answering, shows the steps again and lets you close the trial. *@
 @inject LabRegistry Registry
 
 @if (_case is not null && _instructions is not null)
@@ -9,26 +9,26 @@
         <div class="d-flex align-center flex-wrap gap-2">
             <MudIcon Icon="@Icons.Material.Outlined.Science" Size="Size.Small" />
             <span>
-                <b>Prova in corso</b> · @_case.BookReference · @_case.Title ·
-                <b>@(vulnerable ? "versione vulnerabile" : "versione corretta")</b>
+                <b>Trial in progress</b> · @_case.BookReference · @_case.Title ·
+                <b>@(vulnerable ? "vulnerable version" : "secure version")</b>
             </span>
             <MudSpacer />
             <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Inherit"
                        OnClick="() => _showSteps = !_showSteps">
-                @(_showSteps ? "Nascondi i passi" : "Mostra i passi")
+                @(_showSteps ? "Hide the steps" : "Show the steps")
             </MudButton>
             <form method="post" action="/lab/trial/end" class="rampart-menu-form">
                 <AntiforgeryToken />
                 <input type="hidden" name="Done" value="true" />
                 <MudButton ButtonType="ButtonType.Submit" Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary">
-                    Ho fatto la prova
+                    I did the trial
                 </MudButton>
             </form>
             <form method="post" action="/lab/trial/end" class="rampart-menu-form">
                 <AntiforgeryToken />
                 <input type="hidden" name="Done" value="false" />
                 <MudButton ButtonType="ButtonType.Submit" Size="Size.Small" Variant="Variant.Text" Color="Color.Inherit">
-                    Interrompi
+                    Stop
                 </MudButton>
             </form>
         </div>

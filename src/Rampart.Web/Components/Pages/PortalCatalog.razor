@@ -2,12 +2,12 @@
 @attribute [Authorize(Policy = Policies.Customer)]
 @inject RampartQueries Queries
 
-@* Il catalogo del portale clienti. «Aggiungi all'ordine» porta alla pagina di conferma
-   /portal/cart con tutti i dati della riga nell'indirizzo, prezzo compreso: è qui che
-   comincia il caso 8.2 del Laboratorio (capitolo 8). *@
+@* The customer portal catalog. "Add to order" leads to the confirmation page /portal/cart
+   with all the line data in the address, price included: this is where Lab case 8.2 begins
+   (chapter 8). *@
 
-<PageTitle>Catalogo · Rampart</PageTitle>
-<MudText Typo="Typo.h5" Class="mb-4">Catalogo</MudText>
+<PageTitle>Catalog · Rampart</PageTitle>
+<MudText Typo="Typo.h5" Class="mb-4">Catalog</MudText>
 
 @if (!_loaded)
 {
@@ -16,15 +16,15 @@
 else if (_draft is null)
 {
     <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
-        Non hai ordini in bozza: gli articoli si aggiungono solo a un ordine in bozza.
+        You have no draft orders: items can be added only to a draft order.
     </MudAlert>
 }
 else
 {
-    <MudText Typo="Typo.body2" Class="mb-3">Gli articoli si aggiungono al tuo ordine in bozza <b>@_draft.Number</b>.</MudText>
+    <MudText Typo="Typo.body2" Class="mb-3">Items are added to your draft order <b>@_draft.Number</b>.</MudText>
     <MudSimpleTable Dense="true" Outlined="true" Elevation="0">
         <thead>
-            <tr><th>Articolo</th><th>Codice</th><th style="text-align:right">Prezzo</th><th style="width:330px"></th></tr>
+            <tr><th>Item</th><th>Code</th><th style="text-align:right">Price</th><th style="width:330px"></th></tr>
         </thead>
         <tbody>
             @foreach (var product in _products)
@@ -39,8 +39,8 @@ else
                             <input type="hidden" name="product" value="@product.Id" />
                             <input type="hidden" name="description" value="@product.Name" />
                             <input type="hidden" name="price" value="@product.UnitPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
-                            <input class="rampart-input" style="width:90px" name="quantity" type="number" min="1" value="1" aria-label="Quantità di @product.Name" />
-                            <MudButton ButtonType="ButtonType.Submit" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">Aggiungi all'ordine</MudButton>
+                            <input class="rampart-input" style="width:90px" name="quantity" type="number" min="1" value="1" aria-label="Quantity of @product.Name" />
+                            <MudButton ButtonType="ButtonType.Submit" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">Add to order</MudButton>
                         </form>
                     </td>
                 </tr>
