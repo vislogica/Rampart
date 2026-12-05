@@ -2,20 +2,20 @@ using System.Text.RegularExpressions;
 
 namespace Rampart.Web.Chapters.Ch10.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
 public static class SlowRegex
 {
     #region book: regex-vulnerable
-    // Un'espressione regolare con "backtracking catastrofico" e senza limite di tempo: su certi input
-    // preparati apposta, il tempo di confronto cresce in modo esplosivo e tiene occupata la CPU.
+    // A regular expression with "catastrophic backtracking" and no time limit: on certain specially
+    // crafted inputs, the matching time grows explosively and keeps the CPU busy.
     private static readonly Regex Pattern = new("^(a+)+$");
 
     public static bool IsMatch(string input)
     {
-        // Nessun limite di lunghezza e nessun tempo massimo. Con il testo del Laboratorio,
-        //   aaaaaaaaaaaaaaaaaaaaaaaaaa!   (26 lettere "a" e un punto esclamativo)
-        // il motore prova circa 33 milioni di modi di dividere le lettere prima di rispondere
-        // "non corrisponde": questa riga tiene occupata la CPU per secondi.
+        // No length limit and no timeout. With the Lab text,
+        //   aaaaaaaaaaaaaaaaaaaaaaaaaa!   (26 letters "a" and an exclamation mark)
+        // the engine tries about 33 million ways of splitting the letters before answering
+        // "no match": this line keeps the CPU busy for seconds.
         bool matches = Pattern.IsMatch(input);
         return matches;
     }

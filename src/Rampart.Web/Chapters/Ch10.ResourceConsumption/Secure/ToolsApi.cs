@@ -3,13 +3,13 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Rampart.Web.Chapters.Ch10.Secure;
 
-// VERSIONE CORRETTA. Gli stessi indirizzi della versione vulnerabile, protetti dalle difese del
-// capitolo 10 (controllo delle dimensioni dichiarate, limite di lunghezza più tempo massimo, limite
-// al numero di elementi). La riga che conta sta nelle classi ImageSizeGuard, SafeTextValidator e
-// StreamingZipExport; qui c'è l'indirizzo che le usa.
+// SECURE VERSION. The same addresses as the vulnerable version, protected by the chapter 10
+// defenses (check of the declared dimensions, length limit plus timeout, limit on the
+// number of items). The line that matters lives in the ImageSizeGuard, SafeTextValidator and
+// StreamingZipExport classes; here is the address that uses them.
 public static class ToolsApi
 {
-    // 10.1 Immagine con dimensioni enormi: il modulo «Controlla un'immagine» della pagina /documents.
+    // 10.1 Image with huge dimensions: the "Check an image" form of the /documents page.
     public static void MapCheckImage(RouteGroupBuilder group)
     {
         group.MapPost("/documents/check-image", async (IFormFile file) =>
@@ -19,7 +19,7 @@ public static class ToolsApi
             using var header = new MemoryStream();
             await file.CopyToAsync(header);
             header.Position = 0;
-            ImageSizeGuard.Result result = ImageSizeGuard.Check(header, file.Length);   // controlla, non alloca
+            ImageSizeGuard.Result result = ImageSizeGuard.Check(header, file.Length);   // checks, does not allocate
             sw.Stop();
             return Ch10Header.BackTo("/documents", new()
             {
@@ -32,13 +32,13 @@ public static class ToolsApi
         });
     }
 
-    // 10.2 Espressione regolare lenta (ReDoS): il modulo «Controlla un testo» della pagina /documents.
+    // 10.2 Slow regular expression (ReDoS): the "Check a text" form of the /documents page.
     public static void MapValidate(RouteGroupBuilder group)
     {
         group.MapPost("/notes/validate", ([FromForm] string? text) =>
         {
             var sw = Stopwatch.StartNew();
-            SafeTextValidator.Outcome outcome = SafeTextValidator.Check(text);   // limite + tempo massimo
+            SafeTextValidator.Outcome outcome = SafeTextValidator.Check(text);   // limit + timeout
             sw.Stop();
             return Ch10Header.BackTo("/documents", new()
             {
@@ -49,7 +49,7 @@ public static class ToolsApi
         });
     }
 
-    // 10.3 Esportazione senza limiti: il modulo «Esporta in ZIP» della pagina /orders, GET /orders/export?count=N
+    // 10.3 Export with no limits: the "Export to ZIP" form of the /orders page, GET /orders/export?count=N
     public static void MapExport(RouteGroupBuilder group)
     {
         group.MapGet("/orders/export", async (int count, CancellationToken ct) =>
@@ -58,7 +58,7 @@ public static class ToolsApi
             await using var output = new MemoryStream();
             try
             {
-                await StreamingZipExport.WriteAsync(output, Ch10Header.Entries(count), ct);   // si ferma al limite
+                await StreamingZipExport.WriteAsync(output, Ch10Header.Entries(count), ct);   // stops at the limit
             }
             catch (InvalidOperationException ex)
             {

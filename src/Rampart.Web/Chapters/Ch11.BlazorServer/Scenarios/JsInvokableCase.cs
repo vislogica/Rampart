@@ -4,30 +4,30 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch11.Scenarios;
 
-// Caso 11.2: dalla console del browser, un cliente chiama il metodo [JSInvokable] del selettore
-// della quantità con valori che la pagina non gli permetterebbe mai di scegliere.
+// Case 11.2: from the browser console, a customer calls the [JSInvokable] method of the quantity
+// slider with values the page would never let them choose.
 public sealed class JsInvokableCase : Ch11Case
 {
     public override string Slug => "jsinvokable";
     public override IReadOnlyList<string> LabUsers => ["lumen"];
-    public override string Title => "Metodo chiamato dalla console";
+    public override string Title => "Method called from the console";
     public override string Summary =>
-        "Lumen Optics chiama dalla console del browser il metodo che cambia le quantità: mette 600 sedie nell'ordine di un altro cliente e 500 toner nel suo, oltre il massimo del cursore.";
-    public override string BookReference => "capitolo 11, caso 11.2";
+        "Lumen Optics calls the method that changes quantities from the browser console: it puts 600 chairs in another customer's order and 500 toners in its own, over the slider's maximum.";
+    public override string BookReference => "chapter 11, case 11.2";
     public override CodeLocation VulnerableCode => new("Ch11.BlazorServer/Vulnerable/QuantityEditor.cs", "quantity-vulnerable");
     public override CodeLocation SecureCode => new("Ch11.BlazorServer/Secure/QuantityEditor.cs", "quantity-secure");
 
-    private const long OwnLine = 8;       // toner nell'ordine ORD-2026-0105 di Lumen Optics, in bozza
-    private const long ForeignLine = 9;   // sedie nell'ordine ORD-2026-0106 di Northside Hardware, in bozza
+    private const long OwnLine = 8;       // toner in Lumen Optics' order ORD-2026-0105, a draft
+    private const long ForeignLine = 9;   // chairs in Northside Hardware's order ORD-2026-0106, a draft
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel portale come Lumen Optics, nella pagina «I miei ordini in bozza» (`/portal/quantities`). La tabella mostra le righe dei tuoi ordini, con il numero di riga e un cursore da 1 a 99.",
-        "Prima l'uso normale: sposta il cursore della riga 8 (toner) e lascialo. La quantità cambia e la tabella si rilegge da sola. Il cursore chiama il metodo `SetQuantity` dell'oggetto che cambia le quantità: è lo stesso metodo che userai dalla console.",
-        "La pagina lascia l'oggetto che cambia le quantità raggiungibile dalla console come `window.rampartCh11.editor`. Apri la console (F12 › Console) e chiamalo su una riga di un ALTRO cliente (la riga 9, sedie nell'ordine di Northside Hardware) con una quantità che il cursore non permette: `window.rampartCh11.editor.invokeMethodAsync('SetQuantity', 9, 600)`",
-        "Poi sulla tua riga 8 (toner) con una quantità oltre il massimo del cursore: `window.rampartCh11.editor.invokeMethodAsync('SetQuantity', 8, 500)`",
-        "Premi «Rileggi dal database»: vedi la tua riga 8.",
-        "La riga 9 è di un altro cliente, quindi il tuo portale non la mostra. Per vederla, dal menu utente in alto a destra scegli «Entra come…» › anna (Amministratore), poi Ordini e apri ORD-2026-0106 (Northside Hardware). Non premere «Ripristina i dati» prima, o le modifiche spariscono.",
+        "After signing in you are in the portal as Lumen Optics, on the \"My draft orders\" page (`/portal/quantities`). The table shows the lines of your orders, with the line number and a slider from 1 to 99.",
+        "First the normal use: move the slider of line 8 (toner) and let go. The quantity changes and the table reloads on its own. The slider calls the `SetQuantity` method of the object that changes the quantities: it is the same method you will use from the console.",
+        "The page leaves the object that changes the quantities reachable from the console as `window.rampartCh11.editor`. Open the console (F12 › Console) and call it on a line of ANOTHER customer (line 9, chairs in Northside Hardware's order) with a quantity the slider does not allow: `window.rampartCh11.editor.invokeMethodAsync('SetQuantity', 9, 600)`",
+        "Then on your line 8 (toner) with a quantity over the slider's maximum: `window.rampartCh11.editor.invokeMethodAsync('SetQuantity', 8, 500)`",
+        "Press \"Reload from the database\": you see your line 8.",
+        "Line 9 belongs to another customer, so your portal does not show it. To see it, from the user menu at the top right choose \"Sign in as…\" › anna (Administrator), then Orders and open ORD-2026-0106 (Northside Hardware). Do not press \"Reset data\" first, or the changes disappear.",
     ];
 
     public override ManualTrial Trial => new(
@@ -35,26 +35,26 @@ public sealed class JsInvokableCase : Ch11Case
         StartPath: "/portal/quantities",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "La tua riga 8 diventa 500, una quantità che il cursore non permette. La chiamata sulla riga 9 (di un altro cliente) non dà errore: aprendo ORD-2026-0106 come anna, la riga delle sedie è a 600 e il totale dell'ordine è $113,400.00 (invece di $1,134.00).",
-            Proves: "Il metodo [JSInvokable] si fida di quello che arriva dal browser: accetta qualunque riga (anche di un altro cliente) e qualunque quantità (anche oltre il massimo), perché la pagina mostrava solo valori leciti.",
+            Expected: "Your line 8 becomes 500, a quantity the slider does not allow. The call on line 9 (another customer's) gives no error: opening ORD-2026-0106 as anna, the chairs line is at 600 and the order total is $113,400.00 (instead of $1,134.00).",
+            Proves: "The [JSInvokable] method trusts whatever comes from the browser: it accepts any line (even another customer's) and any quantity (even over the maximum), because the page showed only allowed values.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch11.BlazorServer/Vulnerable/QuantityEditor.cs",
-                Line: "sulla riga dell'`UPDATE OrderLine`, nella regione `quantita-vulnerabile`",
+                Line: "on the `UPDATE OrderLine` line, in the `quantity-vulnerable` region",
                 Watch:
                 [
-                    "`lineId` e `quantity` sono quelli scritti nella console (9 e 600, oppure 8 e 500): non vengono controllati.",
+                    "`lineId` and `quantity` are the ones typed in the console (9 and 600, or 8 and 500): they are not checked.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "`invokeMethodAsync` restituisce `false` tutte e due le volte e nessuna quantità cambia: la riga 8 resta com'era e, aprendo ORD-2026-0106 come anna, è ancora 6 sedie (totale $1,134.00).",
-            Proves: "La versione corretta controlla la quantità (da 1 a 99) e cambia la riga solo se appartiene a un ordine in bozza del cliente di questo circuito, letto sul server e non dal browser.",
+            Expected: "`invokeMethodAsync` returns `false` both times and no quantity changes: line 8 stays as it was and, opening ORD-2026-0106 as anna, it is still 6 chairs (total $1,134.00).",
+            Proves: "The secure version checks the quantity (from 1 to 99) and changes the line only if it belongs to a draft order of this circuit's customer, read on the server and not from the browser.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch11.BlazorServer/Secure/QuantityEditor.cs",
-                Line: "sulla riga `bool quantityIsValid = ...`, nella regione `quantita-corretta`",
+                Line: "on the `bool quantityIsValid = ...` line, in the `quantity-secure` region",
                 Watch:
                 [
-                    "Con quantità 600 o 500 `quantityIsValid` è false e si restituisce subito false.",
-                    "Con una quantità valida ma riga di un altro cliente, l'UPDATE non cambia righe (il filtro sul cliente) e si restituisce false.",
+                    "With quantity 600 or 500 `quantityIsValid` is false and false is returned at once.",
+                    "With a valid quantity but another customer's line, the UPDATE changes no rows (the customer filter) and false is returned.",
                 ])));
 
     public override async Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
@@ -62,37 +62,37 @@ public sealed class JsInvokableCase : Ch11Case
         await context.ResetDataAsync(run, ct);
         var factory = context.Services.GetRequiredService<DbConnectionFactory>();
         var before = await DraftLines.ByIdAsync(factory, OwnLine, ForeignLine);
-        LogLines(run, "PRIMA dell'attacco", before);
+        LogLines(run, "BEFORE the attack", before);
 
         await using var lumen = await OpenCircuitAsync(context, LabUsers[0]);
         var user = await CurrentUserAsync(lumen.ServiceProvider);
-        run.Log("Entra Lumen Optics e apre la pagina delle quantità. La pagina passa al JavaScript l'oggetto " +
-                "QuantityEditor: da qui in poi la console del browser può chiamarne i metodi [JSInvokable].");
+        run.Log("Lumen Optics signs in and opens the quantities page. The page hands JavaScript the " +
+                "QuantityEditor object: from here on the browser console can call its [JSInvokable] methods.");
 
-        // La pagina crea l'oggetto così (vedi le pagine Quantities.razor delle due versioni).
+        // The page creates the object like this (see the Quantities.razor pages of the two versions).
         Func<long, int, Task<string>> setQuantity = variant == CodeVariant.Vulnerable
-            ? async (line, quantity) => { await new Vulnerable.QuantityEditor(factory).SetQuantity((int)line, quantity); return "nessun errore"; }
+            ? async (line, quantity) => { await new Vulnerable.QuantityEditor(factory).SetQuantity((int)line, quantity); return "no error"; }
             : async (line, quantity) => await new Secure.QuantityEditor(factory, user.GetCustomerId()!.Value)
-                .SetQuantity((int)line, quantity) ? "true, quantità cambiata" : "false, richiesta rifiutata";
+                .SetQuantity((int)line, quantity) ? "true, quantity changed" : "false, request rejected";
 
-        run.Log($"Console: SetQuantity({ForeignLine}, 600), riga di un ordine di Northside Hardware. " +
-                $"Risposta: {await setQuantity(ForeignLine, 600)}.");
-        run.Log($"Console: SetQuantity({OwnLine}, 500), riga del suo ordine, oltre il massimo del cursore. " +
-                $"Risposta: {await setQuantity(OwnLine, 500)}.");
+        run.Log($"Console: SetQuantity({ForeignLine}, 600), a line of a Northside Hardware order. " +
+                $"Answer: {await setQuantity(ForeignLine, 600)}.");
+        run.Log($"Console: SetQuantity({OwnLine}, 500), a line of its own order, over the slider's maximum. " +
+                $"Answer: {await setQuantity(OwnLine, 500)}.");
 
         var after = await DraftLines.ByIdAsync(factory, OwnLine, ForeignLine);
-        LogLines(run, "DOPO l'attacco", after);
+        LogLines(run, "AFTER the attack", after);
 
         var changed = after.Where(a => before.Single(b => b.Id == a.Id).Quantity != a.Quantity).ToList();
         if (changed.Count > 0)
-            run.Succeeded("Il metodo ha accettato valori che la pagina non permette: " +
+            run.Succeeded("The method accepted values the page does not allow: " +
                           string.Join("; ", changed.Select(l => $"{l.CustomerName}, {l.Description}: {l.Quantity}")) + ". " +
-                          "Il database resta così: premi \"Ripristina i dati\" per tornare agli ordini originali.");
+                          "The database stays like this: press \"Reset data\" to go back to the original orders.");
         else
-            run.Blocked("Il metodo ha controllato i valori ricevuti: le quantità nel database non sono cambiate.");
+            run.Blocked("The method checked the received values: the quantities in the database did not change.");
     }
 
     private static void LogLines(AttackRun run, string when, List<DraftLine> lines) =>
-        run.Log($"Righe nel database {when}: " +
-                string.Join("; ", lines.Select(l => $"riga {l.Id}, {l.OrderNumber} di {l.CustomerName}, {l.Description}, quantità {l.Quantity}")) + ".");
+        run.Log($"Lines in the database {when}: " +
+                string.Join("; ", lines.Select(l => $"line {l.Id}, {l.OrderNumber} of {l.CustomerName}, {l.Description}, quantity {l.Quantity}")) + ".");
 }

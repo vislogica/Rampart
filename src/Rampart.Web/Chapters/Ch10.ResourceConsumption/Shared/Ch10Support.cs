@@ -2,20 +2,20 @@ using Rampart.Web.Chapters.Ch10.Secure;
 
 namespace Rampart.Web.Chapters.Ch10;
 
-// Aiuti condivisi dai tre casi del capitolo 10: non sono codice mostrato nel libro, solo il
-// contorno degli indirizzi (leggere le dimensioni dichiarate, il corpo della richiesta, gli elementi).
+// Helpers shared by the three chapter 10 cases: they are not code shown in the book, only the
+// plumbing around the addresses (reading the declared dimensions, the request body, the items).
 public static class Ch10Header
 {
-    // Torna alla pagina con la misura dell'effetto nell'indirizzo (memoria, tempo, dimensione):
-    // la pagina la mostra al lettore.
+    // Goes back to the page with the measured effect in the address (memory, time, size):
+    // the page shows it to the reader.
     public static IResult BackTo(string page, Dictionary<string, string> values)
     {
         string query = string.Join("&", values.Select(v => $"{v.Key}={Uri.EscapeDataString(v.Value)}"));
         return Results.LocalRedirect($"{page}?{query}");
     }
 
-    // Il file del caso 10.1: solo l'intestazione di un PNG (24 byte: firma più blocco IHDR) che
-    // dichiara width × height pixel. Non è un'immagine vera: è tutto quello che serve all'attacco.
+    // The case 10.1 file: only the header of a PNG (24 bytes: signature plus IHDR chunk) that
+    // declares width × height pixels. It is not a real image: it is all the attack needs.
     public static byte[] PngHeader(int width, int height)
     {
         byte[] bytes = new byte[24];
@@ -36,8 +36,8 @@ public static class Ch10Header
         bytes[start + 3] = (byte)value;
     }
 
-    // Legge larghezza e altezza DICHIARATE nell'intestazione PNG (24 byte: firma + blocco IHDR),
-    // senza caricare l'immagine. Se il file è più corto, restituisce (0, 0).
+    // Reads the width and height DECLARED in the PNG header (24 bytes: signature + IHDR chunk),
+    // without loading the image. If the file is shorter, it returns (0, 0).
     public static async Task<(int Width, int Height)> ReadPngSizeAsync(IFormFile file)
     {
         byte[] buffer = new byte[24];
@@ -58,13 +58,13 @@ public static class Ch10Header
     private static int ReadBigEndian(byte[] buffer, int start) =>
         (buffer[start] << 24) | (buffer[start + 1] << 16) | (buffer[start + 2] << 8) | buffer[start + 3];
 
-    // Gli elementi di un'esportazione (caso 10.3): generati uno alla volta, senza tenerli tutti.
+    // The items of an export (case 10.3): generated one at a time, without keeping them all.
     public static async IAsyncEnumerable<StreamingZipExport.ExportEntry> Entries(int count)
     {
         for (int i = 0; i < count; i++)
         {
             await Task.Yield();
-            yield return new StreamingZipExport.ExportEntry($"documento-{i}.txt", $"contenuto del documento numero {i}");
+            yield return new StreamingZipExport.ExportEntry($"document-{i}.txt", $"content of document number {i}");
         }
     }
 }

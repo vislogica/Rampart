@@ -5,12 +5,12 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch11;
 
-// Capitolo 11 — Specificità di Blazor Server.
-// Qui non ci sono API: i casi riguardano pagine Blazor e servizi. Le prove si fanno su due pagine
-// vere del portale clienti, che scelgono la versione dal cookie della prova (fuori da una prova, la
-// corretta):
-//   /portal/invoices     "Le mie fatture"            (caso 11.1, servizio singleton condiviso)
-//   /portal/quantities   "I miei ordini in bozza"    (caso 11.2, metodo [JSInvokable] dalla console)
+// Chapter 11 — Blazor Server specifics.
+// There are no APIs here: the cases are about Blazor pages and services. The trials are done on two
+// real pages of the customer portal, which choose the version from the trial cookie (outside a trial, the
+// secure one):
+//   /portal/invoices     "My invoices"         (case 11.1, shared singleton service)
+//   /portal/quantities   "My draft orders"     (case 11.2, [JSInvokable] method from the console)
 public sealed class Ch11Module : ILabChapterModule
 {
     public int Chapter => 11;

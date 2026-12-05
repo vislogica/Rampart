@@ -4,24 +4,24 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch11.Scenarios;
 
-// Caso 11.1: due clienti aprono "Le mie fatture" nello stesso momento. Il servizio che ricorda
-// il cliente collegato è un singleton, quindi il secondo prende il posto del primo.
+// Case 11.1: two customers open "My invoices" at the same moment. The service that remembers
+// the signed-in customer is a singleton, so the second takes the place of the first.
 public sealed class SharedSingletonCase : Ch11Case
 {
     public override string Slug => "shared-singleton";
     public override IReadOnlyList<string> LabUsers => ["lumen", "greenfield"];
-    public override string Title => "Fatture di un altro cliente";
+    public override string Title => "Another customer's invoices";
     public override string Summary =>
-        "Lumen Optics e Greenfield Studio aprono le loro fatture in due browser. Quando Lumen Optics preme \"Aggiorna\", vede le fatture di Greenfield Studio.";
-    public override string BookReference => "capitolo 11, caso 11.1";
+        "Lumen Optics and Greenfield Studio open their invoices in two browsers. When Lumen Optics presses \"Refresh\", it sees Greenfield Studio's invoices.";
+    public override string BookReference => "chapter 11, case 11.1";
     public override CodeLocation VulnerableCode => new("Ch11.BlazorServer/Vulnerable/MyInvoicesService.cs", "invoices-vulnerable");
     public override CodeLocation SecureCode => new("Ch11.BlazorServer/Secure/MyInvoicesService.cs", "invoices-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel portale come Lumen Optics, in «Le mie fatture» (`/portal/invoices`). Vedi le tue fatture; l'avviso dice che il servizio crede che il cliente sia Lumen Optics.",
-        "Apri una seconda finestra del browser in incognito. Vai a `/lab/ch11`, caso «Fatture di un altro cliente», e premi di nuovo «Inizia la prova sulla versione vulnerabile»: entra come `greenfield` (Greenfield Studio) e arrivi nella stessa pagina. Ora l'avviso dice che il servizio crede che il cliente sia Greenfield Studio.",
-        "Torna alla prima finestra (Lumen Optics) e premi «Aggiorna».",
+        "After signing in you are in the portal as Lumen Optics, in \"My invoices\" (`/portal/invoices`). You see your invoices; the notice says the service believes the customer is Lumen Optics.",
+        "Open a second, private (incognito) browser window. Go to `/lab/ch11`, case \"Another customer's invoices\", and press \"Start the trial on the vulnerable version\" again: sign in as `greenfield` (Greenfield Studio) and you land on the same page. Now the notice says the service believes the customer is Greenfield Studio.",
+        "Go back to the first window (Lumen Optics) and press \"Refresh\".",
     ];
 
     public override ManualTrial Trial => new(
@@ -29,25 +29,25 @@ public sealed class SharedSingletonCase : Ch11Case
         StartPath: "/portal/invoices",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Lumen Optics, premendo «Aggiorna», vede le fatture di Greenfield Studio: l'ultimo cliente che ha aperto la pagina nell'altra finestra.",
-            Proves: "Il servizio che ricorda il cliente è un singleton, cioè uno solo per tutta l'applicazione: il secondo utente che apre la pagina prende il posto del primo.",
+            Expected: "Lumen Optics, pressing \"Refresh\", sees Greenfield Studio's invoices: the last customer who opened the page in the other window.",
+            Proves: "The service that remembers the customer is a singleton, that is one for the whole application: the second user who opens the page takes the place of the first.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch11.BlazorServer/Vulnerable/MyInvoicesService.cs",
-                Line: "sulla riga `int? customerId = current.CustomerId;`, nella regione `fatture-vulnerabile`",
+                Line: "on the `int? customerId = current.CustomerId;` line, in the `invoices-vulnerable` region",
                 Watch:
                 [
-                    "`current.CustomerId` è il cliente dell'ultima finestra che ha aperto la pagina (Greenfield Studio), non per forza chi sta chiedendo adesso le fatture (Lumen Optics).",
+                    "`current.CustomerId` is the customer of the last window that opened the page (Greenfield Studio), not necessarily who is asking for the invoices now (Lumen Optics).",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Lumen Optics, premendo «Aggiorna», vede ancora soltanto le proprie fatture: la seconda finestra non cambia quello che vede la prima.",
-            Proves: "La versione corretta non conserva il cliente nel servizio: lo chiede ogni volta all'utente del circuito, cioè della scheda del browser. Ogni scheda ha il suo.",
+            Expected: "Lumen Optics, pressing \"Refresh\", still sees only its own invoices: the second window does not change what the first one sees.",
+            Proves: "The secure version does not keep the customer in the service: it asks the circuit's user every time, that is the browser tab's. Each tab has its own.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch11.BlazorServer/Secure/MyInvoicesService.cs",
-                Line: "sulla riga `AuthenticationState state = await authentication.GetAuthenticationStateAsync();`, nella regione `fatture-corrette`",
+                Line: "on the `AuthenticationState state = await authentication.GetAuthenticationStateAsync();` line, in the `invoices-secure` region",
                 Watch:
                 [
-                    "`state.User` è sempre l'utente di questa scheda: in Lumen Optics resta Lumen Optics, anche dopo che un altro cliente ha aperto la pagina altrove.",
+                    "`state.User` is always the user of this tab: in Lumen Optics it stays Lumen Optics, even after another customer has opened the page elsewhere.",
                 ])));
 
     public override async Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
@@ -56,25 +56,25 @@ public sealed class SharedSingletonCase : Ch11Case
 
         await using var lumen = await OpenCircuitAsync(context, LabUsers[0]);
         var mine = await OpenPageAsync(variant, lumen.ServiceProvider);
-        run.Log($"Browser 1: entra Lumen Optics e apre \"Le mie fatture\". Vede {Describe(mine)}.");
+        run.Log($"Browser 1: Lumen Optics signs in and opens \"My invoices\". It sees {Describe(mine)}.");
 
         await using var greenfield = await OpenCircuitAsync(context, LabUsers[1]);
         var theirs = await OpenPageAsync(variant, greenfield.ServiceProvider);
-        run.Log($"Browser 2: entra Greenfield Studio e apre la stessa pagina. Vede {Describe(theirs)}.");
+        run.Log($"Browser 2: Greenfield Studio signs in and opens the same page. It sees {Describe(theirs)}.");
 
         var refreshed = await RefreshAsync(variant, lumen.ServiceProvider);
-        run.Log($"Browser 1: Lumen Optics preme \"Aggiorna\". Vede {Describe(refreshed)}.");
+        run.Log($"Browser 1: Lumen Optics presses \"Refresh\". It sees {Describe(refreshed)}.");
 
         var lumenId = (await CurrentUserAsync(lumen.ServiceProvider)).GetCustomerId();
         var foreign = refreshed.Where(i => i.CustomerId != lumenId).ToList();
         if (foreign.Count > 0)
-            run.Succeeded($"Lumen Optics vede {Describe(foreign)}: il servizio è uno solo per tutta l'applicazione " +
-                          "e ricorda l'ultimo cliente che ha aperto la pagina.");
+            run.Succeeded($"Lumen Optics sees {Describe(foreign)}: the service is one for the whole application " +
+                          "and remembers the last customer who opened the page.");
         else
-            run.Blocked("Ognuno vede solo le sue fatture: ogni browser ha il suo servizio e il cliente si legge dall'utente collegato.");
+            run.Blocked("Everyone sees only their own invoices: each browser has its own service and the customer is read from the signed-in user.");
     }
 
-    // Quello che fa la pagina quando si apre: la versione vulnerabile imposta il cliente nel servizio.
+    // What the page does when it opens: the vulnerable version sets the customer in the service.
     private static async Task<IReadOnlyList<Invoice>> OpenPageAsync(CodeVariant variant, IServiceProvider circuit)
     {
         if (variant == CodeVariant.Vulnerable)
@@ -89,6 +89,6 @@ public sealed class SharedSingletonCase : Ch11Case
 
     private static string Describe(IReadOnlyList<Invoice> invoices) =>
         invoices.Count == 0
-            ? "nessuna fattura"
-            : string.Join(", ", invoices.Select(i => $"la fattura {i.DisplayNumber} di {i.CustomerName}"));
+            ? "no invoices"
+            : string.Join(", ", invoices.Select(i => $"invoice {i.DisplayNumber} of {i.CustomerName}"));
 }

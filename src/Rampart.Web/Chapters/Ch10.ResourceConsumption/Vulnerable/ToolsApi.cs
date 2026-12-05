@@ -3,20 +3,20 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Rampart.Web.Chapters.Ch10.Vulnerable;
 
-// VERSIONE VULNERABILE. Gli indirizzi veri usati dai tre casi del capitolo 10, nella versione
-// senza difese. La riga pericolosa di ciascun caso sta nelle classi di aiuto (UnboundedImage,
-// SlowRegex, UnboundedExport); qui ci sono solo gli indirizzi e la misura dell'effetto, che
-// torna alla pagina nell'indirizzo perché il lettore la veda.
+// VULNERABLE VERSION. The real addresses used by the three chapter 10 cases, in the version
+// with no defenses. The dangerous line of each case lives in the helper classes (UnboundedImage,
+// SlowRegex, UnboundedExport); here there are only the addresses and the measured effect, which
+// goes back to the page in the address so the reader can see it.
 public static class ToolsApi
 {
-    // 10.1 Immagine con dimensioni enormi: il modulo «Controlla un'immagine» della pagina /documents.
+    // 10.1 Image with huge dimensions: the "Check an image" form of the /documents page.
     public static void MapCheckImage(RouteGroupBuilder group)
     {
         group.MapPost("/documents/check-image", async (IFormFile file) =>
         {
             (int width, int height) = await Ch10Header.ReadPngSizeAsync(file);
             var sw = Stopwatch.StartNew();
-            long bytes = UnboundedImage.AllocateBitmap(width, height);   // alloca senza controllare
+            long bytes = UnboundedImage.AllocateBitmap(width, height);   // allocates without checking
             sw.Stop();
             return Ch10Header.BackTo("/documents", new()
             {
@@ -29,13 +29,13 @@ public static class ToolsApi
         });
     }
 
-    // 10.2 Espressione regolare lenta (ReDoS): il modulo «Controlla un testo» della pagina /documents.
+    // 10.2 Slow regular expression (ReDoS): the "Check a text" form of the /documents page.
     public static void MapValidate(RouteGroupBuilder group)
     {
         group.MapPost("/notes/validate", ([FromForm] string? text) =>
         {
             var sw = Stopwatch.StartNew();
-            bool matches = SlowRegex.IsMatch(text ?? "");   // nessun limite di tempo
+            bool matches = SlowRegex.IsMatch(text ?? "");   // no time limit
             sw.Stop();
             return Ch10Header.BackTo("/documents", new()
             {
@@ -46,13 +46,13 @@ public static class ToolsApi
         });
     }
 
-    // 10.3 Esportazione senza limiti: il modulo «Esporta in ZIP» della pagina /orders, GET /orders/export?count=N
+    // 10.3 Export with no limits: the "Export to ZIP" form of the /orders page, GET /orders/export?count=N
     public static void MapExport(RouteGroupBuilder group)
     {
         group.MapGet("/orders/export", async (int count, CancellationToken ct) =>
         {
             var sw = Stopwatch.StartNew();
-            long size = await UnboundedExport.ExportAllInMemory(Ch10Header.Entries(count), ct);   // tutto in memoria
+            long size = await UnboundedExport.ExportAllInMemory(Ch10Header.Entries(count), ct);   // all in memory
             sw.Stop();
             return Ch10Header.BackTo("/orders", new()
             {

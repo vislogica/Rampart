@@ -1,9 +1,9 @@
 namespace Rampart.Web.Chapters.Ch10.Secure;
 
-// VERSIONE CORRETTA (caso 10.1).
-// Prima di accettare un'immagine, si controllano le sue dimensioni dichiarate leggendo solo
-// l'intestazione del file, senza caricarla né decodificarla in memoria. Un'immagine che dichiara
-// milioni di pixel verrebbe rifiutata qui, prima di consumare memoria.
+// SECURE VERSION (case 10.1).
+// Before accepting an image, its declared dimensions are checked by reading only the
+// file header, without loading or decoding it in memory. An image that declares
+// millions of pixels would be rejected here, before consuming memory.
 public static class ImageSizeGuard
 {
     public const int MaxWidth = 4000;
@@ -13,17 +13,17 @@ public static class ImageSizeGuard
     public enum Result { Ok, TooManyBytes, NotAnImage, TooManyPixels }
 
     #region book: image-limit-secure
-    // Controlla un'immagine PNG senza decodificarla: legge larghezza e altezza dai 24 byte
-    // iniziali (la firma PNG più il blocco IHDR) e le confronta con il limite.
+    // Checks a PNG image without decoding it: reads width and height from the first 24
+    // bytes (the PNG signature plus the IHDR chunk) and compares them with the limit.
     public static Result Check(Stream header, long declaredBytes)
     {
-        // STEP 1: un file troppo grande si rifiuta subito.
+        // STEP 1: a file that is too large is rejected at once.
         if (declaredBytes > MaxBytes)
         {
             return Result.TooManyBytes;
         }
 
-        // STEP 2: si leggono solo i primi 24 byte del file, non l'immagine intera.
+        // STEP 2: only the first 24 bytes of the file are read, not the whole image.
         byte[] buffer = new byte[24];
         int bytesRead = header.Read(buffer, 0, 24);
         if (bytesRead < 24)
@@ -35,11 +35,11 @@ public static class ImageSizeGuard
             return Result.NotAnImage;
         }
 
-        // STEP 3: larghezza e altezza stanno nei byte 16-23 dell'intestazione.
+        // STEP 3: width and height sit in bytes 16-23 of the header.
         long width = ReadBigEndian(buffer, 16);
         long height = ReadBigEndian(buffer, 20);
 
-        // STEP 4: dimensioni assurde o oltre il limite: si rifiuta, prima di allocare memoria.
+        // STEP 4: absurd dimensions or over the limit: reject, before allocating memory.
         bool sizeIsValid = width > 0 && height > 0 && width <= MaxWidth && height <= MaxHeight;
         if (!sizeIsValid)
         {
@@ -51,7 +51,7 @@ public static class ImageSizeGuard
 
     private static bool IsPng(byte[] header)
     {
-        // Un file PNG comincia sempre con i byte 89 50 4E 47 (la sigla "PNG").
+        // A PNG file always starts with the bytes 89 50 4E 47 (the letters "PNG").
         bool isPng = header[0] == 0x89
                   && header[1] == 0x50
                   && header[2] == 0x4E
@@ -61,7 +61,7 @@ public static class ImageSizeGuard
 
     private static long ReadBigEndian(byte[] buffer, int start)
     {
-        // Quattro byte in fila formano un numero; il primo è il più significativo (big-endian).
+        // Four bytes in a row make a number; the first is the most significant (big-endian).
         long byte0 = buffer[start];
         long byte1 = buffer[start + 1];
         long byte2 = buffer[start + 2];

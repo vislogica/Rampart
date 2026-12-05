@@ -1,8 +1,8 @@
-@* Le righe degli ordini in bozza con il selettore della quantità (caso 11.2).
-   I cursori sono gestiti da wwwroot/lab/ch11.js, non da Blazor. *@
+@* The lines of the draft orders with the quantity slider (case 11.2).
+   The sliders are handled by wwwroot/lab/ch11.js, not by Blazor. *@
 <MudSimpleTable Dense="true" Outlined="true" Elevation="0">
     <thead>
-        <tr><th>Riga</th><th>Ordine</th><th>Prodotto</th><th>Quantità nel database</th><th>Nuova quantità (1-99)</th></tr>
+        <tr><th>Line</th><th>Order</th><th>Product</th><th>Quantity in the database</th><th>New quantity (1-99)</th></tr>
     </thead>
     <tbody>
         @foreach (var line in Lines)
@@ -15,7 +15,7 @@
                 <td>
                     <div class="d-flex align-center gap-3">
                         <input type="range" class="ch11-quantity" min="1" max="99" value="@line.Quantity" data-line="@line.Id" />
-                        @* Il numero scelto e l'esito dell'invio li aggiorna ch11.js. *@
+                        @* The chosen number and the outcome of the request are updated by ch11.js. *@
                         <b class="ch11-quantity-value" data-line="@line.Id" style="min-width:2ch">@line.Quantity</b>
                         <span class="ch11-quantity-status mud-text-secondary" data-line="@line.Id"></span>
                     </div>
@@ -24,7 +24,7 @@
         }
     </tbody>
 </MudSimpleTable>
-<MudButton Variant="Variant.Outlined" Size="Size.Small" Class="mt-3" OnClick="OnReload">Rileggi dal database</MudButton>
+<MudButton Variant="Variant.Outlined" Size="Size.Small" Class="mt-3" OnClick="OnReload">Reload from the database</MudButton>
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<DraftLine> Lines { get; set; } = [];

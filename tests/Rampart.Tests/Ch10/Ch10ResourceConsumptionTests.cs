@@ -86,7 +86,7 @@ public class Ch10ResourceConsumptionTests
 
         var result = await ExportAsync(mark, StreamingZipExport.MaxEntries + 1);
 
-        Assert.Contains("troppo grande", result["error"].ToString());
+        Assert.Contains("too large", result["error"].ToString());
     }
 
     // La validazione corretta, a parte gli indirizzi, usa la difesa giusta in ogni caso.
@@ -121,7 +121,7 @@ public class Ch10ResourceConsumptionTests
         content.Add(new StringContent(await PageTokenAsync(client, "/documents")), "__RequestVerificationToken");
         var fileContent = new ByteArrayContent(image);
         fileContent.Headers.ContentType = new MediaTypeHeaderValue("image/png");
-        content.Add(fileContent, "file", "immagine-enorme.png");
+        content.Add(fileContent, "file", "huge-image.png");
         using var response = await client.PostAsync("/documents/check-image", content);
         return BackToPage(response, "/documents");
     }

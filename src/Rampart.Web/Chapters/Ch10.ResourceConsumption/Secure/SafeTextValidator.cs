@@ -2,49 +2,49 @@ using System.Text.RegularExpressions;
 
 namespace Rampart.Web.Chapters.Ch10.Secure;
 
-// VERSIONE CORRETTA (caso 10.2).
-// Validare un testo con un'espressione regolare può diventare lentissimo su certi input
-// preparati apposta (il problema è noto come ReDoS). Qui l'espressione è la stessa della versione
-// vulnerabile, ^(a+)+$, ma protetta da due difese: un limite di lunghezza del testo e un tempo
-// massimo per il confronto, oltre il quale si rinuncia invece di bloccarsi.
-// (Ancora meglio è riscrivere l'espressione come ^a+$: vedi il capitolo 10 del libro.)
+// SECURE VERSION (case 10.2).
+// Validating a text with a regular expression can become extremely slow on certain specially
+// crafted inputs (the problem is known as ReDoS). Here the expression is the same as the vulnerable
+// version, ^(a+)+$, but protected by two defenses: a limit on the text length and a time
+// limit for the match, beyond which it gives up instead of hanging.
+// (Better still is to rewrite the expression as ^a+$: see chapter 10 of the book.)
 public static class SafeTextValidator
 {
     public const int MaxLength = 100;
 
-    // Come è finita la validazione: dice anche quale difesa ha deciso.
+    // How the validation ended: it also says which defense decided.
     public enum Outcome
     {
-        Valid,      // il testo corrisponde
-        Empty,      // testo vuoto
-        TooLong,    // rifiutato dal limite di lunghezza, senza usare l'espressione regolare
-        NotValid,   // l'espressione regolare è stata valutata: il testo non corrisponde
-        TimedOut,   // il confronto è stato interrotto dal tempo massimo: testo rifiutato
+        Valid,      // the text matches
+        Empty,      // empty text
+        TooLong,    // rejected by the length limit, without using the regular expression
+        NotValid,   // the regular expression was evaluated: the text does not match
+        TimedOut,   // the match was interrupted by the time limit: text rejected
     }
 
     #region book: validation-secure
-    // La stessa espressione della versione vulnerabile, ma con un tempo massimo di 100 millisecondi:
-    // se il confronto dura di più, .NET lo interrompe e lancia RegexMatchTimeoutException.
+    // The same expression as the vulnerable version, but with a 100-millisecond timeout:
+    // if the match takes longer, .NET interrupts it and throws RegexMatchTimeoutException.
     private static readonly Regex Pattern =
         new("^(a+)+$", RegexOptions.None, TimeSpan.FromMilliseconds(100));
 
     public static Outcome Check(string? input)
     {
-        // STEP 1: un testo vuoto non è valido.
+        // STEP 1: an empty text is not valid.
         if (string.IsNullOrEmpty(input))
         {
             return Outcome.Empty;
         }
 
-        // STEP 2: limite di lunghezza. Un testo oltre i 100 caratteri si rifiuta subito,
-        // senza nemmeno usare l'espressione regolare.
+        // STEP 2: length limit. A text over 100 characters is rejected at once,
+        // without even using the regular expression.
         bool isTooLong = input.Length > MaxLength;
         if (isTooLong)
         {
             return Outcome.TooLong;
         }
 
-        // STEP 3: il testo passa al confronto, che però ha un tempo massimo.
+        // STEP 3: the text goes to the match, which however has a time limit.
         try
         {
             bool matches = Pattern.IsMatch(input);
@@ -56,8 +56,8 @@ public static class SafeTextValidator
         }
         catch (RegexMatchTimeoutException)
         {
-            // STEP 4: dopo 100 ms .NET ha interrotto il confronto. Il testo si rifiuta: chi l'ha
-            // costruito apposta non riesce a tenere occupato il server.
+            // STEP 4: after 100 ms .NET interrupted the match. The text is rejected: whoever
+            // crafted it on purpose cannot keep the server busy.
             return Outcome.TimedOut;
         }
     }

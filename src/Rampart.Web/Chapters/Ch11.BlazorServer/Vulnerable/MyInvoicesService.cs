@@ -5,12 +5,12 @@ using Rampart.Web.Domain;
 
 namespace Rampart.Web.Chapters.Ch11.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
-// Portale clienti: la pagina "Le mie fatture" chiede le fatture a un servizio, che ricorda
-// il cliente collegato per non doverlo ricevere ogni volta.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
+// Customer portal: the "My invoices" page asks a service for the invoices, and the service remembers
+// the signed-in customer so it does not have to receive it every time.
 
 #region book: invoices-vulnerable
-// Il cliente collegato, ricordato dal servizio. La pagina lo imposta quando si apre.
+// The signed-in customer, remembered by the service. The page sets it when it opens.
 public sealed class PortalUserContext
 {
     public int? CustomerId { get; private set; }
@@ -18,8 +18,8 @@ public sealed class PortalUserContext
 
     public void SetUser(ClaimsPrincipal user)
     {
-        // Si ricorda il cliente di chi ha aperto la pagina. Ma l'istanza è una sola per tutti:
-        // il prossimo utente che apre la pagina sovrascrive questi valori.
+        // The customer of whoever opened the page is remembered. But the instance is one for everyone:
+        // the next user who opens the page overwrites these values.
         CustomerId = user.GetCustomerId();
         CustomerName = user.GetDisplayName();
     }
@@ -29,15 +29,15 @@ public sealed class MyInvoicesService(PortalUserContext current, RampartQueries 
 {
     public async Task<IReadOnlyList<Invoice>> GetAsync()
     {
-        // STEP 1: il cliente si legge dal contesto condiviso: è l'ultimo cliente che ha aperto
-        // la pagina, non per forza chi sta chiedendo adesso le fatture.
+        // STEP 1: the customer is read from the shared context: it is the last customer who opened
+        // the page, not necessarily who is asking for the invoices now.
         int? customerId = current.CustomerId;
         if (customerId is null)
         {
             return new List<Invoice>();
         }
 
-        // STEP 2: si leggono le fatture di quel cliente.
+        // STEP 2: read that customer's invoices.
         IReadOnlyList<Invoice> invoices = await queries.GetInvoicesForCustomerAsync(customerId.Value);
         return invoices;
     }
@@ -45,7 +45,7 @@ public sealed class MyInvoicesService(PortalUserContext current, RampartQueries 
 
 public static class MyInvoicesRegistration
 {
-    // Singleton: una sola istanza per tutta l'applicazione, condivisa da tutti gli utenti.
+    // Singleton: a single instance for the whole application, shared by every user.
     public static IServiceCollection AddVulnerableMyInvoices(this IServiceCollection services)
     {
         services.AddSingleton<PortalUserContext>();

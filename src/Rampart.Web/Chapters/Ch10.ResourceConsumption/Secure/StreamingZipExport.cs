@@ -2,11 +2,11 @@ using System.IO.Compression;
 
 namespace Rampart.Web.Chapters.Ch10.Secure;
 
-// VERSIONE CORRETTA (caso 10.3).
-// Un'esportazione che costruisce l'intero archivio ZIP in memoria consuma tanta memoria quanti
-// sono i dati esportati: con un export grande, pochi utenti insieme esauriscono il server. La
-// versione corretta scrive l'archivio direttamente sul flusso di uscita, un elemento alla volta,
-// e pone un limite al numero di elementi.
+// SECURE VERSION (case 10.3).
+// An export that builds the whole ZIP archive in memory uses as much memory as the
+// exported data: with a large export, a few users together exhaust the server. The
+// secure version writes the archive directly to the output stream, one item at a time,
+// and puts a limit on the number of items.
 public static class StreamingZipExport
 {
     public const int MaxEntries = 10_000;
@@ -14,27 +14,27 @@ public static class StreamingZipExport
     public sealed record ExportEntry(string Name, string Content);
 
     #region book: export-secure
-    // Scrive lo ZIP direttamente su 'output' mentre legge gli elementi: in memoria sta sempre
-    // un solo elemento alla volta, non l'intero archivio.
+    // Writes the ZIP directly to 'output' while reading the items: memory always holds
+    // only one item at a time, not the whole archive.
     public static async Task WriteAsync(Stream output, IAsyncEnumerable<ExportEntry> entries, CancellationToken ct)
     {
-        // STEP 1: l'archivio ZIP scrive direttamente sul flusso di uscita, non in memoria.
+        // STEP 1: the ZIP archive writes directly to the output stream, not to memory.
         using ZipArchive archive = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
         int count = 0;
 
-        // STEP 2: si leggono gli elementi uno alla volta, man mano che arrivano.
+        // STEP 2: read the items one at a time, as they arrive.
         await foreach (ExportEntry item in entries.WithCancellation(ct))
         {
-            // STEP 3: oltre il numero massimo di elementi ci si ferma.
+            // STEP 3: stop beyond the maximum number of items.
             count = count + 1;
             bool tooManyEntries = count > MaxEntries;
             if (tooManyEntries)
             {
-                throw new InvalidOperationException($"Esportazione troppo grande: oltre {MaxEntries} elementi.");
+                throw new InvalidOperationException($"Export too large: over {MaxEntries} items.");
             }
 
-            // STEP 4: si scrive l'elemento nello ZIP; va subito sul flusso di uscita e la memoria
-            // si libera prima di passare al successivo.
+            // STEP 4: write the item into the ZIP; it goes straight to the output stream and the memory
+            // is freed before moving to the next one.
             ZipArchiveEntry entry = archive.CreateEntry(item.Name, CompressionLevel.Optimal);
             await using Stream entryStream = entry.Open();
             await using StreamWriter writer = new StreamWriter(entryStream);

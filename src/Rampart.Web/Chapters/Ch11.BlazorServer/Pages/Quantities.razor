@@ -5,13 +5,13 @@
 @inject DbConnectionFactory Factory
 @inject IJSRuntime JS
 
-@* "I miei ordini in bozza" del portale clienti, con il selettore della quantità. È qui che si prova
-   il caso 11.2: quale oggetto riceve le modifiche del cursore (quello che si fida o quello che
-   controlla) lo decide il cookie della prova; fuori da una prova è sempre quello corretto. *@
-<PageTitle>I miei ordini in bozza · Rampart</PageTitle>
-<MudText Typo="Typo.h5" Class="mb-1">I miei ordini in bozza</MudText>
+@* "My draft orders" of the customer portal, with the quantity slider. This is where case 11.2
+   is tried: which object receives the slider changes (the one that trusts or the one that
+   checks) is decided by the trial cookie; outside a trial it is always the secure one. *@
+<PageTitle>My draft orders · Rampart</PageTitle>
+<MudText Typo="Typo.h5" Class="mb-1">My draft orders</MudText>
 <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mb-4">
-    Sposta il cursore per cambiare la quantità di una riga.</MudText>
+    Move the slider to change the quantity of a line.</MudText>
 
 <QuantityTable Lines="_lines" OnReload="LoadAsync" />
 
@@ -36,8 +36,8 @@
     {
         if (!firstRender || _customerId is not int id) return;
 
-        // La pagina passa al JavaScript l'oggetto che cambia le quantità. Da qui in poi la console
-        // del browser può chiamarne i metodi [JSInvokable]: è proprio quello che il caso 11.2 mostra.
+        // The page hands JavaScript the object that changes the quantities. From here on the browser
+        // console can call its [JSInvokable] methods: that is exactly what case 11.2 shows.
         _page = DotNetObjectReference.Create(this);
         if (_variant == CodeVariant.Vulnerable)
         {
@@ -47,14 +47,14 @@
         }
         else
         {
-            // Il cliente si fissa qui, sul server, leggendolo dall'utente collegato: il browser non lo cambia.
+            // The customer is fixed here, on the server, reading it from the signed-in user: the browser cannot change it.
             var editor = DotNetObjectReference.Create(new Secure.QuantityEditor(Factory, id));
             _editor = editor;
             await JS.InvokeVoidAsync("rampartCh11.register", editor, _page);
         }
     }
 
-    // Dopo ogni modifica dal cursore, la tabella si rilegge: si vede subito la quantità nel database.
+    // After every change from the slider, the table is read again: you see the quantity in the database at once.
     [JSInvokable]
     public async Task Reload()
     {

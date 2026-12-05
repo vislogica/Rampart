@@ -3,20 +3,20 @@ using Rampart.Web.Chapters.Ch10.Secure;
 
 namespace Rampart.Web.Chapters.Ch10.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
 public static class UnboundedExport
 {
     #region book: export-vulnerable
-    // L'archivio ZIP si costruisce tutto in memoria, senza limiti al numero di elementi: un'esportazione
-    // grande (o molte insieme) occupa tanta memoria quanti sono i dati esportati.
+    // The ZIP archive is built entirely in memory, with no limit on the number of items: a large
+    // export (or many together) uses as much memory as the exported data.
     public static async Task<long> ExportAllInMemory(IAsyncEnumerable<StreamingZipExport.ExportEntry> entries, CancellationToken ct)
     {
-        // STEP 1: l'intero archivio si costruisce dentro un MemoryStream, cioè tutto in RAM.
+        // STEP 1: the whole archive is built inside a MemoryStream, that is all in RAM.
         using MemoryStream memory = new MemoryStream();
 
         using (ZipArchive archive = new ZipArchive(memory, ZipArchiveMode.Create, leaveOpen: true))
         {
-            // STEP 2: si aggiungono tutti gli elementi, senza un numero massimo.
+            // STEP 2: add every item, with no maximum number.
             await foreach (StreamingZipExport.ExportEntry item in entries.WithCancellation(ct))
             {
                 ZipArchiveEntry entry = archive.CreateEntry(item.Name, CompressionLevel.Optimal);
@@ -26,7 +26,7 @@ public static class UnboundedExport
             }
         }
 
-        // STEP 3: la memoria occupata è grande quanto l'intero archivio.
+        // STEP 3: the memory used is as large as the whole archive.
         long sizeInMemory = memory.Length;
         return sizeInMemory;
     }

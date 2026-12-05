@@ -1,19 +1,19 @@
 namespace Rampart.Web.Chapters.Ch10.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
 public static class UnboundedImage
 {
     #region book: image-vulnerable
-    // Nessun controllo sulle dimensioni dichiarate: si prepara in memoria la bitmap della misura
-    // indicata nel file. Un file di pochi byte che dichiara dimensioni enormi fa allocare al server
-    // una quantità di memoria spropositata (è la "bomba di decompressione").
+    // No check on the declared dimensions: a bitmap of the size stated in the file is prepared
+    // in memory. A file of a few bytes that declares huge dimensions makes the server allocate
+    // an outrageous amount of memory (it is the "decompression bomb").
     public static long AllocateBitmap(int declaredWidth, int declaredHeight)
     {
-        // STEP 1: memoria necessaria: 4 byte per ogni pixel dichiarato nel file.
+        // STEP 1: memory needed: 4 bytes for every pixel declared in the file.
         long pixelCount = (long)declaredWidth * declaredHeight;
         long bytes = pixelCount * 4;
 
-        // STEP 2: si alloca tutta quella memoria, senza chiedersi se le dimensioni hanno senso.
+        // STEP 2: allocate all that memory, without asking whether the dimensions make sense.
         byte[] bitmap = new byte[bytes];
         return bitmap.LongLength;
     }

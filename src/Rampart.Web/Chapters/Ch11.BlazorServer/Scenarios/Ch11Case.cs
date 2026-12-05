@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 
 namespace Rampart.Web.Chapters.Ch11.Scenarios;
 
-// Base comune dei casi del capitolo 11.
+// Common base of the chapter 11 cases.
 public abstract class Ch11Case : LabCaseBase
 {
     public override int Chapter => 11;
@@ -13,13 +13,13 @@ public abstract class Ch11Case : LabCaseBase
     public override string Iso27001 => "8.27, 8.28";
     public override string TestClass => "tests/Rampart.Tests/Ch11/Ch11BlazorServerTests.cs";
 
-    // Un circuito di Blazor Server è, per i servizi, uno scope di dependency injection con il suo
-    // utente collegato. Il Laboratorio ne apre uno per ogni utente, come farebbero due browser.
+    // To the services, a Blazor Server circuit is a dependency injection scope with its own
+    // signed-in user. The Lab opens one per user, as two browsers would.
     protected static async Task<AsyncServiceScope> OpenCircuitAsync(LabContext context, string username)
     {
         var scope = context.Services.GetRequiredService<IServiceScopeFactory>().CreateAsyncScope();
         var user = await scope.ServiceProvider.GetRequiredService<UserStore>().FindByUsernameAsync(username)
-                   ?? throw new InvalidOperationException($"Utente {username} non trovato.");
+                   ?? throw new InvalidOperationException($"User {username} not found.");
         var principal = RampartClaims.CreatePrincipal(user, CookieAuthenticationDefaults.AuthenticationScheme);
         var authentication = (IHostEnvironmentAuthenticationStateProvider)
             scope.ServiceProvider.GetRequiredService<AuthenticationStateProvider>();

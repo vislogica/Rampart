@@ -6,27 +6,27 @@ using Microsoft.AspNetCore.Components.Authorization;
 
 namespace Rampart.Web.Chapters.Ch11.Secure;
 
-// VERSIONE CORRETTA.
+// SECURE VERSION.
 
 #region book: invoices-secure
-// Nessun dato dell'utente conservato nel servizio: il cliente si chiede ogni volta
-// all'AuthenticationStateProvider, che in Blazor Server appartiene al circuito dell'utente.
+// No user data kept in the service: the customer is asked every time from the
+// AuthenticationStateProvider, which in Blazor Server belongs to the user's circuit.
 public sealed class MyInvoicesService(AuthenticationStateProvider authentication, RampartQueries queries)
 {
     public async Task<IReadOnlyList<Invoice>> GetAsync()
     {
-        // STEP 1: si chiede chi è l'utente di QUESTO circuito, cioè di questa scheda del browser.
+        // STEP 1: ask who the user of THIS circuit is, that is of this browser tab.
         AuthenticationState state = await authentication.GetAuthenticationStateAsync();
         ClaimsPrincipal user = state.User;
 
-        // STEP 2: dall'utente si ricava il suo cliente.
+        // STEP 2: derive the customer from the user.
         int? customerId = user.GetCustomerId();
         if (customerId is null)
         {
             return new List<Invoice>();
         }
 
-        // STEP 3: si leggono le fatture di quel cliente.
+        // STEP 3: read that customer's invoices.
         IReadOnlyList<Invoice> invoices = await queries.GetInvoicesForCustomerAsync(customerId.Value);
         return invoices;
     }
@@ -34,7 +34,7 @@ public sealed class MyInvoicesService(AuthenticationStateProvider authentication
 
 public static class MyInvoicesRegistration
 {
-    // Scoped: in Blazor Server un'istanza per ogni circuito, cioè per ogni scheda del browser.
+    // Scoped: in Blazor Server one instance per circuit, that is per browser tab.
     public static IServiceCollection AddSecureMyInvoices(this IServiceCollection services)
     {
         services.AddScoped<MyInvoicesService>();

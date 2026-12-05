@@ -2,24 +2,24 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch10.Scenarios;
 
-// Caso 10.1: un file piccolo dichiara dimensioni enormi e fa allocare al server tanta memoria.
-// Si prova dalla pagina «Documenti»: si carica un'intestazione PNG di 24 byte che dichiara 5000 × 5000 pixel.
+// Case 10.1: a small file declares huge dimensions and makes the server allocate a lot of memory.
+// It is tried from the "Documents" page: you upload a 24-byte PNG header that declares 5000 × 5000 pixels.
 public sealed class HugeImageCase : Ch10Case
 {
     public override string Slug => "huge-image";
-    public override string Title => "Immagine con dimensioni enormi";
+    public override string Title => "Image with huge dimensions";
     public override string Summary =>
-        "Carichi nella pagina «Documenti» un file immagine di 24 byte che dichiara 5000 × 5000 pixel: nella versione vulnerabile il server alloca decine di MB da pochi byte di input.";
-    public override string BookReference => "capitolo 10, caso 10.1";
+        "On the \"Documents\" page you upload a 24-byte image file that declares 5000 × 5000 pixels: in the vulnerable version the server allocates tens of MB from a few bytes of input.";
+    public override string BookReference => "chapter 10, case 10.1";
     public override CodeLocation VulnerableCode => new("Ch10.ResourceConsumption/Vulnerable/UnboundedImage.cs", "image-vulnerable");
     public override CodeLocation SecureCode => new("Ch10.ResourceConsumption/Secure/ImageSizeGuard.cs", "image-limit-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Mark Bishop (Operatore), nella pagina «Documenti».",
-        "Scarica il file di prova: scrivi `/lab/file/huge-image.png` nella barra degli indirizzi, dopo il nome del sito, e premi Invio. Il browser salva `immagine-enorme.png`: 24 byte in tutto.",
-        "Torna a «Documenti». Nel riquadro «Controlla un'immagine» scegli il file appena scaricato e premi «Controlla l'immagine».",
-        "Leggi il messaggio: quanti byte pesa il file, quanti pixel dichiara e quanta memoria ha preparato il server.",
+        "After signing in you are in the business app as Mark Bishop (Operator), on the \"Documents\" page.",
+        "Download the test file: type `/lab/file/huge-image.png` in the address bar, after the site name, and press Enter. The browser saves `huge-image.png`: 24 bytes in all.",
+        "Go back to \"Documents\". In the \"Check an image\" box choose the file you just downloaded and press \"Check the image\".",
+        "Read the message: how many bytes the file weighs, how many pixels it declares and how much memory the server set aside.",
     ];
 
     public override ManualTrial Trial => new(
@@ -27,30 +27,30 @@ public sealed class HugeImageCase : Ch10Case
         StartPath: "/documents",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Il messaggio arancione dice «Anteprima pronta»: il file pesa 24 byte ma dichiara 5000 × 5000 pixel, e il server ha preparato circa 95 MB di memoria.",
-            Proves: "Il server si fida delle dimensioni dichiarate nel file e alloca la memoria corrispondente. Poche immagini del genere insieme esauriscono la memoria.",
+            Expected: "The orange message says \"Preview ready\": the file is 24 bytes but declares 5000 × 5000 pixels, and the server set aside about 95 MB of memory.",
+            Proves: "The server trusts the dimensions declared in the file and allocates the matching memory. A few such images together exhaust the memory.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch10.ResourceConsumption/Vulnerable/UnboundedImage.cs",
-                Line: "sulla riga `byte[] bitmap = new byte[bytes];`, nella regione `immagine-vulnerabile`",
+                Line: "on the `byte[] bitmap = new byte[bytes];` line, in the `image-vulnerable` region",
                 Watch:
                 [
-                    "`bytes` vale circa 100 milioni (5000 × 5000 × 4): è la memoria che si sta per allocare da 24 byte di input.",
+                    "`bytes` is about 100 million (5000 × 5000 × 4): it is the memory about to be allocated from 24 bytes of input.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Il messaggio rosso dice «Immagine rifiutata»: dichiara 5000 × 5000 pixel, oltre il limite, e il server non ha preparato memoria.",
-            Proves: "La versione corretta legge le dimensioni dichiarate dall'intestazione e le confronta con un limite, senza mai caricare l'immagine.",
+            Expected: "The red message says \"Image rejected\": it declares 5000 × 5000 pixels, over the limit, and the server set aside no memory.",
+            Proves: "The secure version reads the declared dimensions from the header and compares them with a limit, without ever loading the image.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch10.ResourceConsumption/Secure/ImageSizeGuard.cs",
-                Line: "sulla riga `bool sizeIsValid = ...`, nella regione `limite-immagine-corretto`",
+                Line: "on the `bool sizeIsValid = ...` line, in the `image-limit-secure` region",
                 Watch:
                 [
-                    "`width` e `height` valgono 5000, oltre il limite di 4000: `sizeIsValid` è false e si rifiuta prima di allocare.",
+                    "`width` and `height` are 5000, over the 4000 limit: `sizeIsValid` is false and it is rejected before allocating.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

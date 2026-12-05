@@ -5,21 +5,21 @@
 @inject Rampart.Web.Chapters.Ch11.Vulnerable.MyInvoicesService VulnerableInvoices
 @inject Rampart.Web.Chapters.Ch11.Secure.MyInvoicesService SecureInvoices
 
-@* "Le mie fatture" del portale clienti. È qui che si prova il caso 11.1 del Laboratorio: quale
-   servizio prepara le fatture (il singleton condiviso o quello del circuito) lo decide il cookie
-   della prova; fuori da una prova è sempre quello corretto. *@
-<PageTitle>Le mie fatture · Rampart</PageTitle>
-<MudText Typo="Typo.h5" Class="mb-1">Le mie fatture</MudText>
+@* "My invoices" of the customer portal. This is where Lab case 11.1 is tried: which
+   service prepares the invoices (the shared singleton or the circuit's own) is decided by the trial
+   cookie; outside a trial it is always the secure one. *@
+<PageTitle>My invoices · Rampart</PageTitle>
+<MudText Typo="Typo.h5" Class="mb-1">My invoices</MudText>
 
 @if (_variant == CodeVariant.Vulnerable)
 {
     <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mb-3">
-        Utente collegato: <b>@_user</b>. Il servizio crede che il cliente sia: <b>@Current.CustomerName</b>.
+        Signed-in user: <b>@_user</b>. The service believes the customer is: <b>@Current.CustomerName</b>.
     </MudAlert>
 }
 
 <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mb-3" OnClick="LoadAsync"
-           StartIcon="@Icons.Material.Filled.Refresh">Aggiorna</MudButton>
+           StartIcon="@Icons.Material.Filled.Refresh">Refresh</MudButton>
 <InvoiceGrid Items="_invoices" />
 
 @code {
@@ -35,12 +35,12 @@
         var user = (await AuthState).User;
         _user = user.GetDisplayName();
 
-        // Il Laboratorio decide quale versione del servizio usare (caso 11.1): fuori da una prova
-        // è sempre quella corretta.
+        // The Lab decides which version of the service to use (case 11.1): outside a trial
+        // it is always the secure one.
         _variant = Trial.VariantFor(11, "shared-singleton");
         if (_variant == CodeVariant.Vulnerable)
         {
-            Current.SetUser(user);   // il servizio singleton ricorda il cliente... per tutti
+            Current.SetUser(user);   // the singleton service remembers the customer... for everyone
         }
         await LoadAsync();
     }
