@@ -4,19 +4,19 @@ using Rampart.Web.Data;
 
 namespace Rampart.Web.Chapters.Ch07;
 
-// Cambio dell'IBAN aziendale: è un'operazione legittima, riservata agli amministratori.
-// Nel caso 7.2 la usa chi ha rubato un account amministratore.
+// Changing the company bank account: a legitimate operation, reserved for administrators.
+// In case 7.2 it is used by whoever stole an administrator account.
 public sealed class CompanySettingsService(DbConnectionFactory db, ILogger<CompanySettingsService> logger)
 {
     public async Task ChangePaymentAccountAsync(string bankAccount, string changedBy)
     {
-        // STEP 1: si apre la connessione e si scrive il nuovo IBAN.
+        // STEP 1: open the connection and write the new bank account.
         await using DbConnection connection = await db.OpenAsync();
         string sql = "UPDATE CompanySettings SET PaymentAccount = @bankAccount WHERE Id = 1;";
         object parameters = new { bankAccount };
         await connection.ExecuteAsync(sql, parameters);
 
-        // STEP 2: un cambio di coordinate bancarie va sempre registrato (capitolo 14).
-        logger.LogWarning("IBAN aziendale cambiato da {User}.", changedBy);
+        // STEP 2: a change of bank details must always be logged (chapter 14).
+        logger.LogWarning("Company bank account changed by {User}.", changedBy);
     }
 }

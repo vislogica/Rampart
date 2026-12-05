@@ -24,7 +24,7 @@ public class Ch18DeserializationTests
         var location = await ImportAsync(anna, "/lab/file/customer.xml", "/customers", "/import/xml", "application/xml");
 
         Assert.Contains("imported=1", location);
-        Assert.Equal(1L, await ScalarAsync(factory, "SELECT COUNT(*) FROM Customer WHERE Name LIKE '%SEGRETO-FINTO%';"));
+        Assert.Equal(1L, await ScalarAsync(factory, "SELECT COUNT(*) FROM Customer WHERE Name LIKE '%FAKE-SECRET%';"));
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public class Ch18DeserializationTests
         var location = await ImportAsync(anna, "/lab/file/customer.xml", "/customers", "/import/xml", "application/xml");
 
         Assert.Contains("import-error=", location);
-        Assert.Equal(0L, await ScalarAsync(factory, "SELECT COUNT(*) FROM Customer WHERE Name LIKE '%SEGRETO-FINTO%';"));
+        Assert.Equal(0L, await ScalarAsync(factory, "SELECT COUNT(*) FROM Customer WHERE Name LIKE '%FAKE-SECRET%';"));
     }
 
     // 18.2 — la versione vulnerabile costruisce la classe scelta dal file.

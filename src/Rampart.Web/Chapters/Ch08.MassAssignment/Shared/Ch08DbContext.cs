@@ -3,9 +3,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Rampart.Web.Chapters.Ch08;
 
-// Il capitolo 8 usa EF Core invece di Dapper: il mass assignment nasce soprattutto quando
-// un'entità del database viene riempita direttamente con i dati della richiesta.
-// Le tabelle sono le stesse del resto dell'applicazione.
+// Chapter 8 uses EF Core instead of Dapper: mass assignment shows up mostly when
+// a database entity is filled directly with the request data.
+// The tables are the same as in the rest of the application.
 public sealed class Ch08DbContext(DbContextOptions<Ch08DbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();

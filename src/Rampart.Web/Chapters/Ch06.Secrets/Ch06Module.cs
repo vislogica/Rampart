@@ -2,10 +2,10 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch06;
 
-// Capitolo 6 — Segreti e chiavi di Data Protection.
-//   /lab/ch06/vulnerable/...  versione vulnerabile (caso 6.1)
-//   /lab/ch06/secure/...      versione corretta (caso 6.1)
-// Il caso 6.2 non ha endpoint: lavora direttamente sulle chiavi di Data Protection.
+// Chapter 6 — Secrets and Data Protection keys.
+//   /lab/ch06/vulnerable/...  vulnerable version (case 6.1)
+//   /lab/ch06/secure/...      secure version (case 6.1)
+// Case 6.2 has no endpoint: it works directly on the Data Protection keys.
 public sealed class Ch06Module : ILabChapterModule
 {
     public int Chapter => 6;

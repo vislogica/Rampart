@@ -77,7 +77,7 @@
     "builder.SetApplicationName(\"Rampart\");"
   ],
   "Ch06.Secrets/Vulnerable/SecretApi.cs#secret-in-code-vulnerable": [
-    "public const string SigningKey = \"k3y-firma-token-rampart-2026\";"
+    "public const string SigningKey = \"k3y-signing-token-rampart-2026\";"
   ],
   "Ch07.BusinessLogic/Secure/InvoiceService.cs#document-secure": [
     "i.IssuedCustomerName AS CustomerName",

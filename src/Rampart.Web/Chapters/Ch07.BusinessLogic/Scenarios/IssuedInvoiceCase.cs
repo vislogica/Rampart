@@ -2,25 +2,25 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch07.Scenarios;
 
-// Caso 7.1: una fattura già emessa viene modificata dalla pagina di modifica, aperta scrivendo l'indirizzo a mano.
+// Case 7.1: an invoice already issued is changed from the edit page, opened by typing the address by hand.
 public sealed class IssuedInvoiceCase : Ch07Case
 {
     public override string Slug => "issued-invoice";
-    public override string Title => "Fattura emessa modificabile";
+    public override string Title => "Issued invoice still editable";
     public override string Summary =>
-        "Entri come l'operatore Mark Bishop. L'interfaccia propone la modifica solo per le fatture in bozza, ma scrivendo a mano l'indirizzo della pagina di modifica cambi una fattura già emessa.";
-    public override string BookReference => "capitolo 7, caso 7.1";
+        "You sign in as the operator Mark Bishop. The interface offers editing only for draft invoices, but by typing the address of the edit page by hand you change an invoice already issued.";
+    public override string BookReference => "chapter 7, case 7.1";
     public override CodeLocation VulnerableCode => new("Ch07.BusinessLogic/Vulnerable/InvoiceService.cs", "invoice-edit-vulnerable");
     public override CodeLocation SecureCode => new("Ch07.BusinessLogic/Secure/InvoiceService.cs", "invoice-edit-secure");
 
-    // I passi sono gli stessi nelle due versioni: cambia solo se il server accetta o rifiuta la modifica.
+    // The steps are the same in both versions: only whether the server accepts or rejects the change differs.
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Mark Bishop (Operatore), nella pagina «Fatture». Annota il totale della fattura 2026/015 di Lumen Optics: è già emessa.",
-        "Guarda l'ultima colonna: il collegamento «Modifica» c'è solo sulla fattura in bozza di Sunrise Bakery. Le fatture emesse non si modificano, e l'interfaccia non te lo propone.",
-        "Clicca «Modifica» sulla bozza e guarda la barra degli indirizzi: l'indirizzo finisce con `/invoices/3/edit`. Il 3 è il numero interno della fattura.",
-        "Nella barra degli indirizzi cambia il 3 in 2 (la fattura 2026/015, già emessa) e premi Invio: si apre la stessa pagina di modifica, per una fattura emessa.",
-        "Nella riga delle penne scrivi 1,85 come prezzo e premi «Salva la riga».",
+        "After signing in you are in the business app as Mark Bishop (Operator), on the \"Invoices\" page. Note the total of Lumen Optics invoice 2026/015: it is already issued.",
+        "Look at the last column: the \"Edit\" link is there only on the Sunrise Bakery draft invoice. Issued invoices are not edited, and the interface does not offer it.",
+        "Click \"Edit\" on the draft and look at the address bar: the address ends with `/invoices/3/edit`. The 3 is the invoice's internal number.",
+        "In the address bar change the 3 to 2 (invoice 2026/015, already issued) and press Enter: the same edit page opens, for an issued invoice.",
+        "In the pens line type 1.85 as the price and press \"Save line\".",
     ];
 
     public override ManualTrial Trial => new(
@@ -28,31 +28,31 @@ public sealed class IssuedInvoiceCase : Ch07Case
         StartPath: "/invoices",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Compare il messaggio verde «Riga salvata» e il totale della fattura 2026/015 scende da $91.80 a $58.50: una fattura già consegnata al cliente è cambiata.",
-            Proves: "Il server accetta la modifica di una fattura già emessa, perché non controlla lo stato del documento. Il documento consegnato al cliente non corrisponde più ai dati.",
+            Expected: "The green message \"Line saved: the invoice total has been recalculated.\" appears and the total of invoice 2026/015 drops from $91.80 to $58.50: an invoice already delivered to the customer has changed.",
+            Proves: "The server accepts the change to an invoice already issued, because it does not check the document's status. The document delivered to the customer no longer matches the data.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch07.BusinessLogic/Vulnerable/InvoiceService.cs",
-                Line: "sulla riga che aggiorna la riga della fattura, nella regione `fattura-modifica-vulnerabile`",
+                Line: "on the line that updates the invoice line, in the `invoice-edit-vulnerable` region",
                 Watch:
                 [
-                    "Il metodo scrive la nuova quantità e il nuovo prezzo senza prima controllare lo stato della fattura: una fattura «Emessa» viene modificata come se fosse ancora una bozza.",
+                    "The method writes the new quantity and the new price without first checking the invoice status: an \"Issued\" invoice is changed as if it were still a draft.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Compare il messaggio rosso «La fattura è già emessa: non si modifica, si corregge con una nota di credito.» e il totale resta $91.80.",
-            Proves: "La versione corretta controlla che la fattura sia ancora una bozza prima di modificarla: una fattura emessa è congelata.",
+            Expected: "The red message \"The invoice is already issued: it is not edited, it is corrected with a credit note.\" appears and the total stays $91.80.",
+            Proves: "The secure version checks that the invoice is still a draft before changing it: an issued invoice is frozen.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch07.BusinessLogic/Secure/InvoiceService.cs",
-                Line: "sulla riga che controlla lo stato della fattura, nella regione `fattura-modifica-corretta`",
+                Line: "on the line that checks the invoice status, in the `invoice-edit-secure` region",
                 Watch:
                 [
-                    "Il metodo legge lo stato della fattura e, se non è una bozza, solleva una `BusinessRuleException`: la modifica viene rifiutata prima di toccare i dati.",
+                    "The method reads the invoice status and, if it is not a draft, throws a `BusinessRuleException`: the change is rejected before touching the data.",
                 ])));
 
-    // La prova si fa a mano nelle pagine vere: non c'è la prova automatica.
+    // The trial is done by hand on the real pages: there is no automatic trial.
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

@@ -8,7 +8,7 @@ using Product = Rampart.Web.Chapters.Ch08.Entities.Product;
 
 namespace Rampart.Web.Chapters.Ch08.Secure;
 
-// VERSIONE CORRETTA.
+// SECURE VERSION.
 public static class OrderLineApi
 {
     public const int MaxQuantity = 1000;
@@ -16,21 +16,21 @@ public static class OrderLineApi
     public static void Map(RouteGroupBuilder group)
     {
         #region book: order-line-secure
-        // [FromForm] riempie solo i due campi di AddOrderLineRequest: descrizione e prezzo, se
-        // il modulo li manda, non hanno dove finire.
+        // [FromForm] fills only the two fields of AddOrderLineRequest: description and price, if
+        // the form sends them, have nowhere to go.
         group.MapPost("/orders/{orderId:int}/lines", async (int orderId, [FromForm] AddOrderLineRequest request,
             ClaimsPrincipal principal, Ch08DbContext db) =>
         {
-            // STEP 1: la quantità deve essere tra 1 e il massimo che si vende davvero.
+            // STEP 1: the quantity must be between 1 and the maximum that is really sold.
             int quantity = request.Quantity;
             bool quantityIsValid = quantity >= 1 && quantity <= MaxQuantity;
             if (!quantityIsValid)
             {
-                string error = Uri.EscapeDataString($"La quantità deve essere tra 1 e {MaxQuantity}.");
+                string error = Uri.EscapeDataString($"The quantity must be between 1 and {MaxQuantity}.");
                 return Results.LocalRedirect($"/portal/orders/{orderId}?error={error}");
             }
 
-            // STEP 2: l'ordine deve essere del cliente collegato ed essere ancora in bozza.
+            // STEP 2: the order must belong to the signed-in customer and still be a draft.
             int? customerId = principal.GetCustomerId();
             bool isOwnDraft = await db.Orders.AnyAsync(o =>
                 o.Id == orderId && o.CustomerId == customerId && o.Status == OrderStatus.Draft);
@@ -39,14 +39,14 @@ public static class OrderLineApi
                 return Results.LocalRedirect($"/portal/orders/{orderId}?error=Ordine%20non%20modificabile.");
             }
 
-            // STEP 3: si legge il prodotto dal listino.
+            // STEP 3: read the product from the price list.
             Product? product = await db.Products.FindAsync(request.ProductId);
             if (product is null)
             {
                 return Results.LocalRedirect($"/portal/orders/{orderId}?error=Prodotto%20non%20trovato.");
             }
 
-            // STEP 4: la riga la costruisce il server: descrizione e prezzo vengono dal listino.
+            // STEP 4: the server builds the line: description and price come from the price list.
             OrderLine line = new OrderLine
             {
                 OrderId = orderId,
@@ -56,7 +56,7 @@ public static class OrderLineApi
                 UnitPrice = product.UnitPrice,
             };
 
-            // STEP 5: si salva la riga e si torna all'ordine, con l'esito.
+            // STEP 5: save the line and go back to the order, with the outcome.
             db.OrderLines.Add(line);
             await db.SaveChangesAsync();
             IResult response = Results.LocalRedirect($"/portal/orders/{orderId}?result=saved");

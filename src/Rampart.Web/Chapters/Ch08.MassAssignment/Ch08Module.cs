@@ -6,13 +6,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Rampart.Web.Chapters.Ch08;
 
-// Capitolo 8 — Mass assignment e overposting.
-// Gli indirizzi sono quelli veri dell'applicazione, registrati una volta per versione:
-//   /account/profile                     → Vulnerable.ProfileApi   o Secure.ProfileApi
-//   /portal/api/orders/{orderId}/lines   → Vulnerable.OrderLineApi o Secure.OrderLineApi
-// Risponde la versione scelta dal cookie della prova; fuori da una prova, la corretta.
-// Il profilo (8.1) il lettore lo rimanda dalla console del browser; la riga d'ordine (8.2) arriva
-// dal modulo «Conferma» della pagina /portal/cart.
+// Chapter 8 — Mass assignment and overposting.
+// The addresses are the application's real ones, registered once per version:
+//   /account/profile                     → Vulnerable.ProfileApi   or Secure.ProfileApi
+//   /portal/api/orders/{orderId}/lines   → Vulnerable.OrderLineApi or Secure.OrderLineApi
+// The version chosen by the trial cookie answers; outside a trial, the secure one.
+// The reader sends the profile (8.1) again from the browser console; the order line (8.2) comes
+// from the "Confirm" form of the /portal/cart page.
 public sealed class Ch08Module : ILabChapterModule
 {
     public int Chapter => 8;
@@ -28,13 +28,13 @@ public sealed class Ch08Module : ILabChapterModule
 
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
-        // 8.1 Il profilo è di ogni utente collegato.
+        // 8.1 The profile belongs to every signed-in user.
         Vulnerable.ProfileApi.Map(app.MapTrialVariant(Chapter, "role-escalation", CodeVariant.Vulnerable)
             .MapGroup("/account").RequireAuthorization());
         Secure.ProfileApi.Map(app.MapTrialVariant(Chapter, "role-escalation", CodeVariant.Secure)
             .MapGroup("/account").RequireAuthorization());
 
-        // 8.2 Le righe d'ordine sono del portale clienti.
+        // 8.2 Order lines belong to the customer portal.
         Vulnerable.OrderLineApi.Map(app.MapTrialVariant(Chapter, "client-price", CodeVariant.Vulnerable)
             .MapGroup("/portal/api").RequireAuthorization(Policies.Customer));
         Secure.OrderLineApi.Map(app.MapTrialVariant(Chapter, "client-price", CodeVariant.Secure)

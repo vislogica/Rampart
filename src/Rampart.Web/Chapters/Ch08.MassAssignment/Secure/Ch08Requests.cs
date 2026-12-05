@@ -2,20 +2,20 @@ using System.Text.Json.Serialization;
 
 namespace Rampart.Web.Chapters.Ch08.Secure;
 
-// Le classi delle richieste e delle risposte (DTO, Data Transfer Object): contengono solo i
-// campi che il client può vedere o mandare, non tutte le colonne della tabella.
+// The request and response classes (DTOs, Data Transfer Objects): they contain only the
+// fields the client may see or send, not all the columns of the table.
 
 #region book: profile-dto
-// Quello che la pagina del profilo mostra.
+// What the profile page shows.
 public sealed record ProfileResponse(string DisplayName, string Email);
 
-// Quello che l'utente può cambiare. Un campo in più nel JSON fa rifiutare la richiesta (400).
+// What the user may change. An extra field in the JSON gets the request rejected (400).
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record UpdateProfileRequest(string DisplayName, string Email);
 #endregion
 
 #region book: order-line-dto
-// Il cliente sceglie solo il prodotto e la quantità. Il prezzo non c'è: se il modulo lo
-// manda lo stesso, viene ignorato.
+// The customer chooses only the product and the quantity. The price is not there: if the form
+// sends it anyway, it is ignored.
 public sealed record AddOrderLineRequest(int ProductId, int Quantity);
 #endregion

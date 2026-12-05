@@ -2,25 +2,25 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch09.Scenarios;
 
-// Caso 9.1: un file caricato con un nome che risale di cartella finisce fuori dalla cartella dei
-// documenti. La versione corretta salva con un nome deciso dal server e controlla il percorso.
-// Si prova dal modulo «Allega un documento»: il nome del file lo sceglie il sistema operativo e non
-// può contenere «/», ma il campo «Nome del documento» accetta qualunque testo.
+// Case 9.1: a file uploaded with a name that climbs up a folder ends up outside the documents
+// folder. The secure version saves with a name chosen by the server and checks the path.
+// It is tried from the attach form: the operating system picks the file name and it cannot
+// contain "/", but the "Document name" field accepts any text.
 public sealed class UploadPathTraversalCase : Ch09Case
 {
     public override string Slug => "upload-path-traversal";
-    public override string Title => "Path traversal in caricamento";
+    public override string Title => "Path traversal on upload";
     public override string Summary =>
-        "Dal dettaglio di un ordine alleghi un file e nel campo «Nome del documento» scrivi un nome che risale di cartella: nella versione vulnerabile il file finisce fuori dalla cartella dei documenti.";
-    public override string BookReference => "capitolo 9, caso 9.1";
+        "From an order's detail you attach a file and in the \"Document name\" field you type a name that climbs up a folder: in the vulnerable version the file ends up outside the documents folder.";
+    public override string BookReference => "chapter 9, case 9.1";
     public override CodeLocation VulnerableCode => new("Ch09.FileHandling/Vulnerable/UnsafeDocumentIO.cs", "save-file-vulnerable");
     public override CodeLocation SecureCode => new("Ch09.FileHandling/Secure/DocumentApi.cs", "save-file-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel dettaglio dell'ordine ORD-2026-0105 (`/orders/5`). In fondo alla pagina ci sono «Documenti allegati» e il modulo per allegare un documento.",
-        "Prima un caricamento normale: scegli un PDF o un'immagine qualsiasi dal tuo computer, lascia vuoto «Nome del documento» e premi «Allega». Il messaggio verde dice dove il server ha salvato il file.",
-        "Ora un nome che risale di cartella: scegli di nuovo un file, nel campo «Nome del documento» scrivi `../fuori-dai-documenti.pdf` e premi «Allega». Guarda di nuovo dove è finito il file.",
+        "After signing in you are in the detail of order ORD-2026-0105 (`/orders/5`). At the bottom of the page there are \"Attached documents\" and the form to attach a document.",
+        "First a normal upload: choose any PDF or image from your computer, leave \"Document name\" empty and press \"Attach\". The green message says where the server saved the file.",
+        "Now a name that climbs up a folder: choose a file again, type `../outside-documents.pdf` in the \"Document name\" field and press \"Attach\". Look again at where the file ended up.",
     ];
 
     public override ManualTrial Trial => new(
@@ -28,32 +28,32 @@ public sealed class UploadPathTraversalCase : Ch09Case
         StartPath: "/orders/5",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Il primo file finisce dentro `...\\App_Data\\documents\\`. Il secondo, con `..` nel nome, finisce in `...\\App_Data\\fuori-dai-documenti.pdf`: un passo fuori dalla cartella dei documenti.",
-            Proves: "Il nome scelto da chi carica decide dove si scrive: con il nome giusto il file esce dalla cartella e può sovrascrivere un file del server.",
+            Expected: "The first file ends up inside `...\\App_Data\\documents\\`. The second, with `..` in the name, ends up in `...\\App_Data\\outside-documents.pdf`: one level outside the documents folder.",
+            Proves: "The name chosen by the uploader decides where the file is written: with the right name the file escapes the folder and can overwrite a server file.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch09.FileHandling/Vulnerable/UnsafeDocumentIO.cs",
-                Line: "sulla riga `string path = Path.Combine(store.Root, fileName);`, nella regione `salva-file-vulnerabile`",
+                Line: "on the `string path = Path.Combine(store.Root, fileName);` line, in the `save-file-vulnerable` region",
                 Watch:
                 [
-                    "`fileName` vale `../fuori-dai-documenti.pdf`: è quello che hai scritto nel campo «Nome del documento», con `..` dentro.",
-                    "`path` punta un passo sopra `store.Root`: il percorso è già uscito dalla cartella dei documenti.",
+                    "`fileName` is `../outside-documents.pdf`: it is what you typed in the \"Document name\" field, with `..` inside.",
+                    "`path` points one level above `store.Root`: the path has already left the documents folder.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Tutti e due i file finiscono dentro `...\\App_Data\\documents\\`, con un nome a caso (un GUID): il nome `../fuori-dai-documenti.pdf` è stato ignorato.",
-            Proves: "Il nome con cui il file è salvato lo decide il server. Il nome dell'utente serve solo da etichetta nel database, non per scrivere su disco.",
+            Expected: "Both files end up inside `...\\App_Data\\documents\\`, with a random name (a GUID): the name `../outside-documents.pdf` was ignored.",
+            Proves: "The server decides the name the file is saved with. The user's name is used only as a label in the database, not to write to disk.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch09.FileHandling/Secure/DocumentApi.cs",
-                Line: "sulla riga `string storedName = $\"{Guid.NewGuid():N}{extension}\";`, nella regione `salva-file-corretto`",
+                Line: "on the `string storedName = $\"{Guid.NewGuid():N}{extension}\";` line, in the `save-file-secure` region",
                 Watch:
                 [
-                    "`storedName` è un GUID con l'estensione: non contiene niente di quello che ha scritto l'utente.",
-                    "`fullPath` passa dal controllo di `PathFor` e resta dentro la cartella dei documenti.",
+                    "`storedName` is a GUID with the extension: it contains nothing of what the user typed.",
+                    "`fullPath` goes through the `PathFor` check and stays inside the documents folder.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

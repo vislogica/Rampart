@@ -5,18 +5,18 @@ using Rampart.Web.Domain;
 
 namespace Rampart.Web.Chapters.Ch07.Secure;
 
-// VERSIONE CORRETTA.
+// SECURE VERSION.
 public sealed class InvoiceService(DbConnectionFactory db) : IInvoiceService
 {
     #region book: invoice-edit-secure
     public async Task UpdateLineAsync(int invoiceId, int lineId, UpdateInvoiceLineRequest request)
     {
-        // STEP 1: si apre la connessione e si inizia una transazione.
+        // STEP 1: open the connection and begin a transaction.
         await using DbConnection connection = await db.OpenAsync();
         await using DbTransaction transaction = await connection.BeginTransactionAsync();
 
-        // STEP 2: si aggiorna la riga solo se la fattura è ancora una bozza. La condizione sullo
-        // stato è dentro la stessa istruzione: controllo e modifica avvengono insieme.
+        // STEP 2: update the line only if the invoice is still a draft. The condition on the
+        // status is inside the same statement: check and change happen together.
         string sql =
             """
             UPDATE InvoiceLine
@@ -28,8 +28,8 @@ public sealed class InvoiceService(DbConnectionFactory db) : IInvoiceService
         object parameters = new { request.Quantity, request.UnitPrice, lineId, invoiceId, draft = draftStatus };
         int updatedRows = await connection.ExecuteAsync(sql, parameters, transaction);
 
-        // STEP 3: zero righe aggiornate: la riga non esiste, oppure la fattura non è più una bozza.
-        // Si guarda quale dei due casi è, per dare l'errore giusto.
+        // STEP 3: zero lines updated: the line does not exist, or the invoice is no longer a draft.
+        // We look at which of the two it is, to give the right error.
         if (updatedRows == 0)
         {
             string countSql = "SELECT COUNT(*) FROM InvoiceLine WHERE Id = @lineId AND InvoiceId = @invoiceId;";
@@ -41,10 +41,10 @@ public sealed class InvoiceService(DbConnectionFactory db) : IInvoiceService
             {
                 throw new KeyNotFoundException();
             }
-            throw new BusinessRuleException("La fattura è già emessa: non si modifica, si corregge con una nota di credito.");
+            throw new BusinessRuleException("The invoice is already issued: it is not edited, it is corrected with a credit note.");
         }
 
-        // STEP 4: si ricalcola il totale della fattura e si conferma la transazione.
+        // STEP 4: recalculate the invoice total and commit the transaction.
         object totalParameters = new { invoiceId };
         await connection.ExecuteAsync(InvoiceSql.RecalculateTotal, totalParameters, transaction);
         await transaction.CommitAsync();
@@ -54,11 +54,11 @@ public sealed class InvoiceService(DbConnectionFactory db) : IInvoiceService
     #region book: document-secure
     public async Task<InvoiceDocument?> GetDocumentAsync(int invoiceId)
     {
-        // STEP 1: si apre la connessione al database.
+        // STEP 1: open the database connection.
         await using DbConnection connection = await db.OpenAsync();
 
-        // STEP 2: il documento usa i dati copiati nella fattura al momento dell'emissione:
-        // se domani cambiano l'anagrafica o l'IBAN aziendale, la fattura emessa resta com'era.
+        // STEP 2: the document uses the data copied into the invoice at issue time:
+        // if tomorrow the customer details or the company bank account change, the issued invoice stays as it was.
         string sql =
             """
             SELECT i.Year || '/' || printf('%03d', i.Number) AS Number, i.IssueDate,

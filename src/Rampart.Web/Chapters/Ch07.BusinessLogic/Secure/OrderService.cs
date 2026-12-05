@@ -5,7 +5,7 @@ using Rampart.Web.Domain;
 
 namespace Rampart.Web.Chapters.Ch07.Secure;
 
-// VERSIONE CORRETTA.
+// SECURE VERSION.
 public sealed class OrderService(DbConnectionFactory db) : IOrderService
 {
     public const int MaxQuantity = 1000;
@@ -13,10 +13,10 @@ public sealed class OrderService(DbConnectionFactory db) : IOrderService
     #region book: order-status-secure
     public async Task ChangeStatusAsync(int orderId, OrderStatus newStatus)
     {
-        // STEP 1: si apre la connessione al database.
+        // STEP 1: open the database connection.
         await using DbConnection connection = await db.OpenAsync();
 
-        // STEP 2: si legge lo stato attuale dell'ordine.
+        // STEP 2: read the current status of the order.
         string readSql = "SELECT Status FROM SalesOrder WHERE Id = @orderId;";
         object readParameters = new { orderId };
         OrderStatus? currentStatus = await connection.QuerySingleOrDefaultAsync<OrderStatus?>(readSql, readParameters);
@@ -25,27 +25,27 @@ public sealed class OrderService(DbConnectionFactory db) : IOrderService
             throw new KeyNotFoundException();
         }
 
-        // STEP 3: il passaggio richiesto deve essere tra quelli ammessi dalla macchina a stati.
+        // STEP 3: the requested change must be among those allowed by the state machine.
         bool moveIsAllowed = OrderWorkflow.CanMove(currentStatus.Value, newStatus);
         if (!moveIsAllowed)
         {
             string fromText = Components.Labels.Order(currentStatus.Value).Text;
             string toText = Components.Labels.Order(newStatus).Text;
-            throw new BusinessRuleException($"Passaggio non ammesso: da \"{fromText}\" a \"{toText}\".");
+            throw new BusinessRuleException($"Change not allowed: from \"{fromText}\" to \"{toText}\".");
         }
 
-        // STEP 4: si scrive il nuovo stato. "AND Status = @current": se un collega ha cambiato
-        // stato nel frattempo, non si aggiorna nulla.
+        // STEP 4: write the new status. "AND Status = @current": if a colleague changed the
+        // status in the meantime, nothing is updated.
         string updateSql = "UPDATE SalesOrder SET Status = @status WHERE Id = @orderId AND Status = @current;";
         int newStatusValue = (int)newStatus;
         int currentStatusValue = (int)currentStatus.Value;
         object updateParameters = new { orderId, status = newStatusValue, current = currentStatusValue };
         int updatedRows = await connection.ExecuteAsync(updateSql, updateParameters);
 
-        // STEP 5: nessuna riga aggiornata: lo stato è cambiato tra la lettura e la scrittura.
+        // STEP 5: no row updated: the status changed between the read and the write.
         if (updatedRows == 0)
         {
-            throw new BusinessRuleException("Lo stato dell'ordine è cambiato nel frattempo: ricarica la pagina.");
+            throw new BusinessRuleException("The order status changed in the meantime: reload the page.");
         }
     }
     #endregion
@@ -53,16 +53,16 @@ public sealed class OrderService(DbConnectionFactory db) : IOrderService
     #region book: order-line-secure
     public async Task AddLineAsync(int orderId, int customerId, AddOrderLineRequest request)
     {
-        // STEP 1: la quantità deve avere senso per il lavoro: almeno 1, e non più di quanto
-        // si vende davvero.
+        // STEP 1: the quantity must make business sense: at least 1, and no more than
+        // what is really sold.
         int quantity = request.Quantity;
         bool quantityIsValid = quantity >= 1 && quantity <= MaxQuantity;
         if (!quantityIsValid)
         {
-            throw new BusinessRuleException($"La quantità deve essere tra 1 e {MaxQuantity}.", StatusCodes.Status400BadRequest);
+            throw new BusinessRuleException($"The quantity must be between 1 and {MaxQuantity}.", StatusCodes.Status400BadRequest);
         }
 
-        // STEP 2: si apre la connessione e si legge il prodotto dal listino.
+        // STEP 2: open the connection and read the product from the price list.
         await using DbConnection connection = await db.OpenAsync();
         string productSql = "SELECT * FROM Product WHERE Id = @ProductId;";
         Product? product = await connection.QuerySingleOrDefaultAsync<Product>(productSql, request);
@@ -71,10 +71,10 @@ public sealed class OrderService(DbConnectionFactory db) : IOrderService
             throw new KeyNotFoundException();
         }
 
-        // STEP 3: il prezzo si prende dal listino, mai dalla richiesta.
+        // STEP 3: the price is taken from the price list, never from the request.
         decimal unitPrice = product.UnitPrice;
 
-        // STEP 4: si aggiunge la riga, solo se l'ordine è del cliente ed è ancora in bozza.
+        // STEP 4: add the line, only if the order belongs to the customer and is still a draft.
         string insertSql =
             """
             INSERT INTO OrderLine (OrderId, ProductId, Description, Quantity, UnitPrice)
@@ -90,7 +90,7 @@ public sealed class OrderService(DbConnectionFactory db) : IOrderService
         };
         int insertedRows = await connection.ExecuteAsync(insertSql, parameters);
 
-        // STEP 5: nessuna riga inserita: l'ordine non esiste, non è del cliente o non è in bozza.
+        // STEP 5: no line inserted: the order does not exist, does not belong to the customer or is not a draft.
         if (insertedRows == 0)
         {
             throw new KeyNotFoundException();

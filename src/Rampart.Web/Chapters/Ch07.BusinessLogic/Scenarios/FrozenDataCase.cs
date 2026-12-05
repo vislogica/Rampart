@@ -2,25 +2,25 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch07.Scenarios;
 
-// Caso 7.2: si cambia l'IBAN aziendale e cambiano anche le fatture già emesse.
+// Case 7.2: the company bank account is changed and the invoices already issued change too.
 public sealed class FrozenDataCase : Ch07Case
 {
     public override string Slug => "frozen-data";
-    public override string Title => "Dati non congelati";
+    public override string Title => "Data not frozen";
     public override string Summary =>
-        "Entri come l'amministratrice Anna Reed. Il documento di una fattura emessa legge IBAN e cliente dai dati di oggi: chi cambia l'IBAN aziendale cambia anche le fatture vecchie.";
-    public override string BookReference => "capitolo 7, caso 7.2";
+        "You sign in as the administrator Anna Reed. The document of an issued invoice reads bank account and customer from today's data: whoever changes the company bank account also changes the old invoices.";
+    public override string BookReference => "chapter 7, case 7.2";
     public override string Owasp => "OWASP A06:2025 Insecure Design · A08:2025 Software or Data Integrity Failures";
     public override CodeLocation VulnerableCode => new("Ch07.BusinessLogic/Vulnerable/InvoiceService.cs", "document-vulnerable");
     public override CodeLocation SecureCode => new("Ch07.BusinessLogic/Secure/InvoiceService.cs", "document-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Anna Reed (Amministratrice), nella pagina «Fatture». Immagina che le sue credenziali siano state rubate.",
-        "Guarda la colonna «IBAN su cui pagare»: le fatture già emesse, 2026/014 e 2026/015, riportano l'IBAN aziendale che finisce con 123456.",
-        "Apri «Impostazioni» nel menu. Nel campo «Nuovo IBAN su cui pagare» scrivi `IT00X0000000000000000000000` e premi «Salva l'IBAN». È un'operazione legittima per un amministratore.",
-        "La pagina conferma «IBAN aziendale aggiornato» e mostra il nuovo IBAN, come deve essere.",
-        "Apri «Fatture» e guarda di nuovo la colonna «IBAN su cui pagare» delle fatture già emesse. Poi clicca 2026/014 e guarda l'IBAN sul documento che riceve il cliente.",
+        "After signing in you are in the business app as Anna Reed (Administrator), on the \"Invoices\" page. Imagine her credentials have been stolen.",
+        "Look at the \"Pay to bank account\" column: the invoices already issued, 2026/014 and 2026/015, show the company bank account ending in 7654.",
+        "Open \"Settings\" in the menu. In the \"New pay-to bank account\" field type `ABA 000000000 ACCT 0000-0000-0000` and press \"Save bank account\". It is a legitimate operation for an administrator.",
+        "The page confirms \"Company bank account updated.\" and shows the new bank account, as it should.",
+        "Open \"Invoices\" and look again at the \"Pay to bank account\" column of the invoices already issued. Then click 2026/014 and look at the bank account on the document the customer receives.",
     ];
 
     public override ManualTrial Trial => new(
@@ -28,30 +28,30 @@ public sealed class FrozenDataCase : Ch07Case
         StartPath: "/invoices",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Tutte le fatture già emesse ora riportano il nuovo IBAN, nell'elenco e sul documento: lo leggono dai dati di oggi, non da quelli congelati all'emissione.",
-            Proves: "Cambiare un dato aziendale cambia anche i documenti già emessi. Chi riscarica la vecchia fattura paga sul conto nuovo (la frode del «cambio IBAN»).",
+            Expected: "All the invoices already issued now show the new bank account, in the list and on the document: they read it from today's data, not from the data frozen at issue time.",
+            Proves: "Changing a company detail also changes documents already issued. Whoever downloads the old invoice again pays into the new account (the \"bank account change\" fraud).",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch07.BusinessLogic/Vulnerable/InvoiceService.cs",
-                Line: "sulla riga che legge l'IBAN, nella regione `documento-vulnerabile`",
+                Line: "on the line that reads the bank account, in the `document-vulnerable` region",
                 Watch:
                 [
-                    "Il documento prende l'IBAN dalle impostazioni aziendali di adesso: se l'impostazione è cambiata, cambia anche il documento della fattura vecchia.",
+                    "The document takes the bank account from the current company settings: if the setting has changed, the document of the old invoice changes too.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Le impostazioni mostrano il nuovo IBAN, ma le fatture già emesse riportano ancora quello del giorno dell'emissione: il nuovo IBAN vale solo per le fatture future.",
-            Proves: "La versione corretta congela IBAN e cliente sul documento al momento dell'emissione: una fattura emessa non cambia più.",
+            Expected: "The settings show the new bank account, but the invoices already issued still show the one from the issue date: the new bank account applies only to future invoices.",
+            Proves: "The secure version freezes bank account and customer on the document at issue time: an issued invoice never changes again.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch07.BusinessLogic/Secure/InvoiceService.cs",
-                Line: "sulla riga che legge l'IBAN congelato, nella regione `documento-corretto`",
+                Line: "on the line that reads the frozen bank account, in the `document-secure` region",
                 Watch:
                 [
-                    "Il documento prende l'IBAN salvato sulla fattura al momento dell'emissione, non quello delle impostazioni di oggi: resta lo stesso anche se l'impostazione cambia.",
+                    "The document takes the bank account saved on the invoice at issue time, not the one in today's settings: it stays the same even if the setting changes.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

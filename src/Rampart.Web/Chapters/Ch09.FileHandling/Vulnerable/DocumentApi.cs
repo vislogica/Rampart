@@ -5,25 +5,25 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Rampart.Web.Chapters.Ch09.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
-// Caricamento e scaricamento dei documenti allegati agli ordini, scritti nel modo sbagliato:
-// il nome del file che arriva dall'utente decide dove si scrive e cosa si legge. Un nome che
-// risale di cartella (con ..) porta il file, o la lettura, fuori dalla cartella dei documenti.
-// La riga pericolosa sta in UnsafeDocumentIO; qui ci sono solo gli indirizzi dell'applicazione.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
+// Upload and download of the documents attached to orders, written the wrong way:
+// the file name that comes from the user decides where to write and what to read. A name that
+// climbs up a folder (with ..) takes the file, or the read, outside the documents folder.
+// The dangerous line lives in UnsafeDocumentIO; here there are only the application addresses.
 public static class DocumentApi
 {
-    // Caricamento: POST /orders/{orderId}/documents
+    // Upload: POST /orders/{orderId}/documents
     public static void MapUpload(RouteGroupBuilder group)
     {
-        // Il modulo «Allega un documento» della pagina dell'ordine manda il file e, se compilato,
-        // il campo «Nome del documento».
+        // The attach form of the order page sends the file and, if filled in,
+        // the "Document name" field.
         group.MapPost("/orders/{orderId:int}/documents", async (int orderId, IFormFile file, [FromForm] string? name,
             DocumentStore store, DbConnectionFactory factory) =>
         {
-            // Il nome del documento: quello scritto nel modulo o, se vuoto, quello del file.
+            // The document name: the one written in the form or, if empty, the file's.
             string chosenName = string.IsNullOrWhiteSpace(name) ? file.FileName : name;
 
-            // Il file si legge in memoria e si salva con il NOME SCELTO DA CHI CARICA.
+            // The file is read into memory and saved with the NAME CHOSEN BY THE UPLOADER.
             byte[] content;
             await using (var buffer = new MemoryStream())
             {
@@ -31,10 +31,10 @@ public static class DocumentApi
                 content = buffer.ToArray();
             }
 
-            // Qui avviene l'errore: il nome dell'utente decide il percorso (vedi UnsafeDocumentIO).
+            // Here is the mistake: the user's name decides the path (see UnsafeDocumentIO).
             string writtenPath = UnsafeDocumentIO.SaveByName(store, chosenName, content);
 
-            // Si registra il documento nel database tenendo il nome scelto dall'utente.
+            // The document is recorded in the database, keeping the name chosen by the user.
             string uploadedAt = DateTime.UtcNow.ToString("o");
             await using DbConnection connection = await factory.OpenAsync();
             string sql =
@@ -52,18 +52,18 @@ public static class DocumentApi
                 now = uploadedAt,
             });
 
-            // Si torna all'ordine. Per il Laboratorio la pagina mostra DOVE è finito il file: con un
-            // nome normale resta nella cartella dei documenti, con un nome che risale di cartella finisce fuori.
+            // Go back to the order. For the Lab the page shows WHERE the file ended up: with a
+            // normal name it stays in the documents folder, with a name that climbs up a folder it ends up outside.
             return Results.LocalRedirect($"/orders/{orderId}?uploaded={Uri.EscapeDataString(writtenPath)}");
         });
     }
 
-    // Scaricamento: GET /orders/{orderId}/documents/content?name=...
+    // Download: GET /orders/{orderId}/documents/content?name=...
     public static void MapDownload(RouteGroupBuilder group)
     {
         group.MapGet("/orders/{orderId:int}/documents/content", (int orderId, string name, DocumentStore store) =>
         {
-            // Il nome chiesto dall'utente decide quale file si legge (vedi UnsafeDocumentIO).
+            // The name asked for by the user decides which file is read (see UnsafeDocumentIO).
             byte[] content;
             try
             {
@@ -74,13 +74,13 @@ public static class DocumentApi
                 return Results.NotFound();
             }
 
-            // Il contenuto torna così com'è. Un nome che risale di cartella fa leggere un file
-            // che sta fuori dalla cartella dei documenti (per esempio la configurazione del server).
+            // The content goes back as is. A name that climbs up a folder makes it read a file
+            // that lives outside the documents folder (for example the server configuration).
             return Results.File(content, ContentTypeFor(name));
         });
     }
 
-    // Un tipo plausibile dall'estensione, così il browser mostra il testo invece di scaricarlo.
+    // A plausible type from the extension, so the browser shows the text instead of downloading it.
     private static string ContentTypeFor(string name) => Path.GetExtension(name).ToLowerInvariant() switch
     {
         ".txt" => "text/plain; charset=utf-8",

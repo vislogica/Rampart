@@ -2,8 +2,8 @@ using Rampart.Web.Domain;
 
 namespace Rampart.Web.Chapters.Ch08.Entities;
 
-// Le entità di EF Core del capitolo 8: una classe per tabella, con proprietà che si
-// leggono e si scrivono. Sono le classi che EF Core salva nel database.
+// The chapter 8 EF Core entities: one class per table, with properties that can be
+// read and written. They are the classes EF Core saves to the database.
 
 #region book: user-entity
 public sealed class User
@@ -13,8 +13,8 @@ public sealed class User
     public string DisplayName { get; set; } = "";
     public string Email { get; set; } = "";
     public string PasswordHash { get; set; } = "";
-    public UserRole Role { get; set; }          // Admin, Operator o Customer
-    public int? CustomerId { get; set; }        // il cliente a cui appartiene l'utente del portale
+    public UserRole Role { get; set; }          // Admin, Operator or Customer
+    public int? CustomerId { get; set; }        // the customer the portal user belongs to
     public bool IsActive { get; set; }
 }
 #endregion
@@ -31,7 +31,7 @@ public sealed class OrderLine
 }
 #endregion
 
-// Di ordini e prodotti servono solo poche colonne.
+// Of orders and products only a few columns are needed.
 public sealed class Order
 {
     public int Id { get; set; }

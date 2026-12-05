@@ -2,8 +2,8 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch05;
 
-// Capitolo 5 — Componenti vulnerabili e supply chain.
-// Capitolo di processo: un solo caso, con la sola "versione corretta" (le abitudini di controllo).
+// Chapter 5 — Vulnerable components and the supply chain.
+// Process chapter: a single case, with only the "secure version" (the checking habits).
 public sealed class Ch05Module : ILabChapterModule
 {
     public int Chapter => 5;

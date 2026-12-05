@@ -2,26 +2,26 @@ using Microsoft.AspNetCore.DataProtection;
 
 namespace Rampart.Web.Chapters.Ch06.Secrets;
 
-// VERSIONE CORRETTA (caso 6.2).
-// Le chiavi di Data Protection firmano e cifrano i cookie di sessione e i token antiforgery.
-// Vanno salvate in un luogo stabile e protetto: così sopravvivono ai riavvii e, con più server,
-// sono le stesse per tutti.
+// SECURE VERSION (case 6.2).
+// The Data Protection keys sign and encrypt the session cookies and the antiforgery tokens.
+// They must be stored in a stable, protected place: that way they survive restarts and, with several servers,
+// they are the same for all of them.
 public static class DataProtectionConfig
 {
     #region book: persistent-keys
-    // Senza questa configurazione le chiavi stanno solo in memoria: a ogni riavvio cambiano, e tutti
-    // i cookie di sessione e i token antiforgery già emessi smettono di valere. Qui invece le chiavi
-    // si salvano su disco (in produzione: un volume protetto o un gestore di chiavi del cloud).
+    // Without this configuration the keys live only in memory: they change on every restart, and all
+    // the session cookies and antiforgery tokens already issued stop being valid. Here instead the keys
+    // are saved on disk (in production: a protected volume or a cloud key manager).
     public static void Configure(IServiceCollection services, string keyFolder)
     {
-        // STEP 1: si attiva Data Protection, che firma e cifra i cookie di sessione.
+        // STEP 1: turn on Data Protection, which signs and encrypts the session cookies.
         IDataProtectionBuilder builder = services.AddDataProtection();
 
-        // STEP 2: le chiavi si salvano in una cartella stabile: sopravvivono ai riavvii.
+        // STEP 2: the keys are saved in a stable folder: they survive restarts.
         DirectoryInfo folder = new DirectoryInfo(keyFolder);
         builder.PersistKeysToFileSystem(folder);
 
-        // STEP 3: stesso nome su tutti i server: così condividono le stesse chiavi.
+        // STEP 3: same name on every server: that way they share the same keys.
         builder.SetApplicationName("Rampart");
     }
     #endregion

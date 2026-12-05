@@ -4,21 +4,21 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch06.Scenarios;
 
-// Caso 6.1: la chiave di firma è nel codice sorgente, quindi un attaccante che lo legge può
-// firmare token validi da sé.
+// Case 6.1: the signing key is in the source code, so an attacker who reads it can
+// sign valid tokens on their own.
 public sealed class SecretInCodeCase : Ch06Case
 {
     public override string Slug => "secret-in-code";
     public override IReadOnlyList<string> LabUsers => ["anna"];
-    public override string Title => "Segreto nel codice";
+    public override string Title => "Secret in the code";
     public override string Summary =>
-        "La chiave di firma è scritta nel codice: chi legge il repository la conosce e firma token validi. La versione corretta la legge dalla configurazione.";
-    public override string BookReference => "capitolo 6, caso 6.1";
+        "The signing key is written in the code: anyone who reads the repository knows it and signs valid tokens. The secure version reads it from configuration.";
+    public override string BookReference => "chapter 6, case 6.1";
     public override CodeLocation VulnerableCode => new("Ch06.Secrets/Vulnerable/SecretApi.cs", "secret-in-code-vulnerable");
     public override CodeLocation SecureCode => new("Ch06.Secrets/Secure/SecretApi.cs", "secret-from-configuration");
 
-    // Capitolo "di processo": non c'è un attacco da lanciare nell'applicazione. Si cercano i segreti
-    // scritti nel codice con un comando e si imparano le abitudini per tenerli fuori (vedi i passi).
+    // "Process" chapter: there is no attack to launch in the application. You search for secrets
+    // written in the code with a command and learn the habits to keep them out (see the steps).
     public override bool IsProcess => true;
 
     public override string? ProcessCommand =>
@@ -26,37 +26,37 @@ public sealed class SecretInCodeCase : Ch06Case
 
     public override IReadOnlyList<string> ProcessSteps =>
     [
-        "Apri un terminale nella cartella del progetto Rampart.",
-        "Cerca i segreti scritti nel codice con il comando qui sopra: elenca le righe dove compaiono parole come password, secret, token, chiave.",
-        "Tra i risultati trovi la chiave di firma nel codice: src/Rampart.Web/Chapters/Ch06.Secrets/Vulnerable/SecretApi.cs, SigningKey = \"k3y-firma-token-rampart-2026\". Chi legge il repository la conosce e può firmare da sé token falsi.",
-        "Confronta con la versione corretta, Secure/SecretApi.cs: nel codice c'è solo il nome dell'impostazione (Rampart:SigningKey), il valore vive fuori dal codice.",
-        "Tieni un segreto fuori dal codice, in sviluppo, con gli user-secrets: nel progetto Rampart.Web esegui dotnet user-secrets init e poi dotnet user-secrets set \"Rampart:SigningKey\" \"una-chiave-a-caso\". Il valore finisce in un file fuori dalla cartella del progetto, non in Git.",
-        "Ricorda la cronologia: un segreto già finito in Git resta nel passato anche se lo cancelli. Va considerato compromesso e ruotato (sostituito con uno nuovo), non solo rimosso.",
+        "Open a terminal in the Rampart project folder.",
+        "Search for secrets written in the code with the command above: it lists the lines where words like password, secret, token, key appear.",
+        "Among the results you find the signing key in the code: src/Rampart.Web/Chapters/Ch06.Secrets/Vulnerable/SecretApi.cs, SigningKey = \"k3y-signing-token-rampart-2026\". Anyone who reads the repository knows it and can sign fake tokens on their own.",
+        "Compare with the secure version, Secure/SecretApi.cs: the code holds only the setting's name (Rampart:SigningKey), the value lives outside the code.",
+        "Keep a secret out of the code, in development, with user-secrets: in the Rampart.Web project run dotnet user-secrets init and then dotnet user-secrets set \"Rampart:SigningKey\" \"some-random-key\". The value ends up in a file outside the project folder, not in Git.",
+        "Remember the history: a secret that already ended up in Git stays in the past even if you delete it. It must be considered compromised and rotated (replaced with a new one), not just removed.",
     ];
 
-    // La chiave che l'attaccante legge nel codice sorgente (è la costante della versione vulnerabile).
-    private const string KeyReadFromSource = "k3y-firma-token-rampart-2026";
+    // The key the attacker reads in the source code (it is the constant of the vulnerable version).
+    private const string KeyReadFromSource = "k3y-signing-token-rampart-2026";
 
     public override async Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
         await context.ResetDataAsync(run, ct);
 
-        // L'attaccante costruisce un token che lo dichiara amministratore, firmandolo con la chiave
-        // trovata nel codice sorgente.
-        const string payload = "user=lumen;ruolo=admin";
+        // The attacker builds a token that declares them an administrator, signing it with the key
+        // found in the source code.
+        const string payload = "user=lumen;role=admin";
         var signature = Ch06Shared.Sign(payload, KeyReadFromSource);
-        run.Log($"L'attaccante legge la chiave di firma nel codice sorgente e firma un token: \"{payload}\".");
+        run.Log($"The attacker reads the signing key in the source code and signs a token: \"{payload}\".");
 
         var client = await context.Clients.CreateAsync(LabUsers[0], ct);
         using var response = await client.PostAsJsonAsync($"{Api(variant)}/verify-token",
             new { Payload = payload, Signature = signature }, ct);
-        run.Log($"Risposta del server al token firmato dall'attaccante: {(int)response.StatusCode} {response.ReasonPhrase}.");
+        run.Log($"Server response to the token signed by the attacker: {(int)response.StatusCode} {response.ReasonPhrase}.");
 
         if (response.StatusCode == HttpStatusCode.OK)
-            run.Succeeded("Il server ha accettato il token forgiato: la chiave era nel codice, quindi l'attaccante " +
-                          "ha potuto firmarlo da sé. Chiunque legga il repository può farlo.");
+            run.Succeeded("The server accepted the forged token: the key was in the code, so the attacker " +
+                          "could sign it on their own. Anyone who reads the repository can do it.");
         else
-            run.Blocked("Il token forgiato è stato rifiutato: la chiave vera sta nella configurazione, non nel codice, " +
-                        "e l'attaccante non la conosce.");
+            run.Blocked("The forged token was rejected: the real key lives in configuration, not in the code, " +
+                        "and the attacker does not know it.");
     }
 }

@@ -1,12 +1,12 @@
 namespace Rampart.Web.Chapters.Ch05.Vulnerable;
 
-// Segnaposto. Il capitolo 5 non ha un attacco eseguibile nel Laboratorio: il rischio — usare un
-// pacchetto con una vulnerabilità nota — si mostra con un comando, non con due versioni del codice.
-// L'interruttore "Vulnerabile" resta disabilitato; il testo del libro spiega il caso.
+// Placeholder. Chapter 5 has no attack that can run in the Lab: the risk is using a
+// package with a known vulnerability, and it is shown with a command, not with two versions of the code.
+// The "Vulnerable" switch stays disabled; the book text explains the case.
 public static class NotIncludedYet
 {
     #region book: vulnerable-components-to-integrate
-    // La "versione vulnerabile" di questo capitolo è semplicemente un pacchetto non aggiornato con
-    // una vulnerabilità nota. Si scopre con: dotnet list package --vulnerable --include-transitive.
+    // The "vulnerable version" of this chapter is simply an outdated package with
+    // a known vulnerability. You find it with: dotnet list package --vulnerable --include-transitive.
     #endregion
 }

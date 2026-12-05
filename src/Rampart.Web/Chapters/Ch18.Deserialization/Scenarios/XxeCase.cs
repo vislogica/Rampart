@@ -19,7 +19,7 @@ public sealed class XxeCase : Ch18Case
     [
         "Dopo l'accesso sei nel gestionale come Anna Reed, nella pagina «Clienti». In fondo c'è il riquadro «Importa un cliente da XML».",
         "Scarica il file di prova: nella barra degli indirizzi, dopo il nome del sito, scrivi `/lab/file/customer.xml` e premi Invio. Il browser salva `cliente.xml`.",
-        "Aprilo con il Blocco note. Il nome del cliente non c'è: al suo posto c'è `&segreto;`, un'entità definita in cima al file che punta a un file del server (`chiavi-di-servizio-finte.txt`, un file riservato finto del Laboratorio).",
+        "Aprilo con il Blocco note. Il nome del cliente non c'è: al suo posto c'è `&segreto;`, un'entità definita in cima al file che punta a un file del server (`fake-service-keys.txt`, un file riservato finto del Laboratorio).",
         "Torna a «Clienti», scegli `cliente.xml` nel riquadro dell'importazione e premi «Importa».",
     ];
 
@@ -28,7 +28,7 @@ public sealed class XxeCase : Ch18Case
         StartPath: "/customers",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Compare «Cliente importato» e nell'elenco c'è un cliente che ha come ragione sociale il contenuto del file riservato del server: «SEGRETO-FINTO... ServiceApiKey=... DbPassword=...».",
+            Expected: "Compare «Cliente importato» e nell'elenco c'è un cliente che ha come ragione sociale il contenuto del file riservato del server: «FAKE-SECRET... ServiceApiKey=... DbPassword=...».",
             Proves: "La lettura permissiva elabora la DTD e apre il file indicato dall'XML: chi prepara il file decide quale file del server leggere.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch18.Deserialization/Vulnerable/UnsafeXmlImport.cs",

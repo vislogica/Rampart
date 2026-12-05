@@ -2,24 +2,24 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch08.Scenarios;
 
-// Caso 8.2: un cliente del portale aggiunge una riga all'ordine scegliendo lui il prezzo.
+// Case 8.2: a portal customer adds a line to the order, choosing the price themselves.
 public sealed class ClientPriceCase : Ch08Case
 {
     public override string Slug => "client-price";
-    public override string Title => "Prezzo deciso dal cliente";
+    public override string Title => "Price chosen by the customer";
     public override string Summary =>
-        "Entri nel portale come il cliente Lumen Optics. Aggiungi al tuo ordine 50 toner dal catalogo, e nella pagina di conferma cambi il prezzo scritto nell'indirizzo: 1 centesimo l'uno.";
-    public override string BookReference => "capitolo 8, caso 8.2";
+        "You sign in to the portal as the customer Lumen Optics. You add 50 toners from the catalog to your order, and on the confirmation page you change the price written in the address: 1 cent each.";
+    public override string BookReference => "chapter 8, case 8.2";
     public override CodeLocation VulnerableCode => new("Ch08.MassAssignment/Vulnerable/OrderLineApi.cs", "order-line-vulnerable");
     public override CodeLocation SecureCode => new("Ch08.MassAssignment/Secure/OrderLineApi.cs", "order-line-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel portale come Lumen Optics (cliente), nel tuo ordine ORD-2026-0105, in bozza. Annota righe e totale.",
-        "Apri «Catalogo» nel menu. Nella riga del toner ($64.00) scrivi 50 nella quantità e premi «Aggiungi all'ordine».",
-        "Si apre la pagina di conferma. Guarda la barra degli indirizzi: dentro ci sono l'ordine, il prodotto, la descrizione, la quantità e anche `price=64.00`.",
-        "Nella barra degli indirizzi cambia `price=64.00` in `price=0.01` e premi Invio: la conferma ora dice $0.01 l'uno.",
-        "Premi «Conferma»: torni all'ordine. Guarda la nuova riga e il totale.",
+        "After signing in you are in the portal as Lumen Optics (customer), in your order ORD-2026-0105, a draft. Note the lines and the total.",
+        "Open \"Catalog\" in the menu. In the toner row ($64.00) type 50 in the quantity and press \"Add to order\".",
+        "The confirmation page opens. Look at the address bar: it contains the order, the product, the description, the quantity and also `price=64.00`.",
+        "In the address bar change `price=64.00` to `price=0.01` and press Enter: the confirmation now says $0.01 each.",
+        "Press \"Confirm\": you go back to the order. Look at the new line and the total.",
     ];
 
     public override ManualTrial Trial => new(
@@ -27,31 +27,31 @@ public sealed class ClientPriceCase : Ch08Case
         StartPath: "/portal/orders/5",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Compare «Articolo aggiunto all'ordine» e nell'ordine c'è una riga di 50 toner a $0.01 l'uno: il totale sale di 50 centesimi invece di $3,200.00.",
-            Proves: "Il server salva la riga così come l'ha mandata il modulo, prezzo compreso. Il listino non viene mai letto.",
+            Expected: "\"Item added to the order.\" appears and the order has a line of 50 toners at $0.01 each: the total goes up by 50 cents instead of $3,200.00.",
+            Proves: "The server saves the line exactly as the form sent it, price included. The price list is never read.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch08.MassAssignment/Vulnerable/OrderLineApi.cs",
-                Line: "sulla riga `db.OrderLines.Add(line);`, nella regione `riga-ordine-vulnerabile`",
+                Line: "on the `db.OrderLines.Add(line);` line, in the `order-line-vulnerable` region",
                 Watch:
                 [
-                    "`line.UnitPrice` vale 0,01: è il prezzo arrivato dal modulo, cioè dall'indirizzo che hai cambiato, non quello del listino.",
+                    "`line.UnitPrice` is 0.01: it is the price that came from the form, that is from the address you changed, not the list price.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Compare «Articolo aggiunto all'ordine», ma la riga dei 50 toner costa $64.00 l'uno: il totale sale di $3,200.00. Il prezzo scritto nell'indirizzo è stato ignorato.",
-            Proves: "Nella versione corretta il cliente sceglie solo prodotto e quantità; descrizione e prezzo li prende il server dal listino.",
+            Expected: "\"Item added to the order.\" appears, but the line of 50 toners costs $64.00 each: the total goes up by $3,200.00. The price written in the address was ignored.",
+            Proves: "In the secure version the customer chooses only product and quantity; the server takes description and price from the price list.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch08.MassAssignment/Secure/OrderLineApi.cs",
-                Line: "sulla riga che costruisce la nuova `OrderLine`, nella regione `riga-ordine-corretta`",
+                Line: "on the line that builds the new `OrderLine`, in the `order-line-secure` region",
                 Watch:
                 [
-                    "`request` ha solo `ProductId` e `Quantity`: il prezzo 0,01 del modulo non ha dove finire.",
-                    "`product.UnitPrice` vale 64,00, il prezzo di listino: è quello che va nella riga.",
+                    "`request` has only `ProductId` and `Quantity`: the form's 0.01 price has nowhere to go.",
+                    "`product.UnitPrice` is 64.00, the list price: that is what goes into the line.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

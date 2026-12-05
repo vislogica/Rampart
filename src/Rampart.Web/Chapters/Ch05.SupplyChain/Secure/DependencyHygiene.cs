@@ -1,20 +1,20 @@
 namespace Rampart.Web.Chapters.Ch05.Secure;
 
-// VERSIONE CORRETTA (processo). Il capitolo 5 non è un attacco da eseguire, ma un'abitudine:
-// controllare i pacchetti usati e tenerli aggiornati. Qui sono raccolti i comandi e le impostazioni.
+// SECURE VERSION (process). Chapter 5 is not an attack to run, but a habit:
+// check the packages you use and keep them up to date. The commands and settings are collected here.
 public static class DependencyHygiene
 {
     #region book: dependency-check
-    // Elenca i pacchetti con vulnerabilità note, diretti e trascinati da altri (transitivi).
-    // Da eseguire a ogni build e nella pipeline di integrazione continua (CI):
+    // Lists packages with known vulnerabilities, direct and pulled in by others (transitive).
+    // To run on every build and in the continuous integration (CI) pipeline:
     public const string CheckVulnerable = "dotnet list package --vulnerable --include-transitive";
 
-    // Elenca i pacchetti per cui esiste una versione più recente:
+    // Lists packages for which a newer version exists:
     public const string CheckOutdated = "dotnet list package --outdated";
 
-    // Nel file di progetto (.csproj), per fissare le versioni e accorgersi di ogni cambiamento:
+    // In the project file (.csproj), to pin versions and notice every change:
     //   <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    // e, nella CI, il ripristino in "modalità bloccata", che fallisce se il lock non combacia:
+    // and, in CI, restore in "locked mode", which fails if the lock file does not match:
     //   dotnet restore --locked-mode
     public const string LockFileSetting = "<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>";
     #endregion

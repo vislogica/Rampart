@@ -6,10 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Rampart.Web.Chapters.Ch07;
 
-// Capitolo 7 — Logica di business e progettazione insicura.
-// Registra le due versioni dei servizi e le azioni dei moduli delle pagine vere che li usano:
-// la modifica di una fattura, l'IBAN nelle impostazioni, i pulsanti di stato dell'ordine e
-// l'aggiunta di un articolo dal portale clienti.
+// Chapter 7 — Business logic and insecure design.
+// Registers the two versions of the services and the form actions of the real pages that use them:
+// editing an invoice, the bank account in the settings, the order status buttons and
+// adding an item from the customer portal.
 public sealed class Ch07Module : ILabChapterModule
 {
     public int Chapter => 7;
@@ -52,12 +52,12 @@ public sealed class Ch07Module : ILabChapterModule
 
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
-        // Le azioni dei moduli. Dentro, il Laboratorio sceglie quale versione del codice risponde
-        // (vulnerabile o corretta) leggendo il cookie della prova: fuori da una prova è sempre quella
-        // corretta. Dopo l'azione si torna alla pagina, con l'esito o il messaggio d'errore nell'indirizzo.
-        // [FromForm] fa scattare la verifica automatica del token antiforgery.
+        // The form actions. Inside, the Lab chooses which version of the code answers
+        // (vulnerable or secure) by reading the trial cookie: outside a trial it is always the
+        // secure one. After the action we go back to the page, with the outcome or the error message in the address.
+        // [FromForm] triggers the automatic check of the antiforgery token.
 
-        // 7.1 Fattura emessa modificabile: il modulo della pagina /invoices/{numero}/edit.
+        // 7.1 Issued invoice still editable: the form of the /invoices/{number}/edit page.
         app.MapPost("/invoices/{invoiceId:int}/lines/{lineId:int}",
                 (int invoiceId, int lineId, [FromForm] InvoiceLineForm form, HttpContext http, IServiceProvider sp) =>
                     RunAndReturnAsync($"/invoices/{invoiceId}/edit", () =>
@@ -65,23 +65,23 @@ public sealed class Ch07Module : ILabChapterModule
                             .UpdateLineAsync(invoiceId, lineId, new UpdateInvoiceLineRequest(form.Quantity, form.UnitPrice))))
             .RequireAuthorization(Policies.Staff);
 
-        // 7.2 Operazione legittima riservata agli amministratori (cambio IBAN aziendale), uguale per le
-        // due versioni: il modulo della pagina /settings. La differenza sta nel documento della fattura.
+        // 7.2 Legitimate operation reserved for administrators (changing the company bank account), the same in
+        // both versions: the form of the /settings page. The difference is in the invoice document.
         app.MapPost("/settings/bank-account",
                 (HttpContext http, [FromForm] BankAccountForm form, CompanySettingsService settings) =>
                     RunAndReturnAsync("/settings", () =>
                         settings.ChangePaymentAccountAsync((form.BankAccount ?? "").Trim(), http.User.Identity!.Name!)))
             .RequireAuthorization(p => p.RequireRole("Admin"));
 
-        // 7.3 Passaggio di stato: i pulsanti «Approva», «Spedisci» e «Annulla» della pagina /orders/{numero}.
+        // 7.3 Status change: the "Approve", "Ship" and "Cancel order" buttons of the /orders/{number} page.
         app.MapPost("/orders/{orderId:int}/status",
                 (int orderId, [FromForm] OrderStatusForm form, HttpContext http, IServiceProvider sp) =>
                     RunAndReturnAsync($"/orders/{orderId}", () =>
                         Service<IOrderService>(http, sp, "skipped-state").ChangeStatusAsync(orderId, form.Status)))
             .RequireAuthorization(Policies.Staff);
 
-        // 7.4 Quantità negativa: il modulo «Aggiungi un articolo» della pagina /portal/orders/{numero}.
-        // Il cliente si legge dall'utente collegato, mai dalla richiesta.
+        // 7.4 Negative quantity: the "Add to order" form of the /portal/orders/{number} page.
+        // The customer is read from the signed-in user, never from the request.
         app.MapPost("/portal/orders/{orderId:int}/lines",
                 (int orderId, [FromForm] OrderLineForm form, HttpContext http, IServiceProvider sp) =>
                 {
@@ -94,7 +94,7 @@ public sealed class Ch07Module : ILabChapterModule
             .RequireAuthorization(Policies.Customer);
     }
 
-    // Sceglie la versione del codice (vulnerabile o corretta) in base al cookie della prova in corso.
+    // Chooses the version of the code (vulnerable or secure) based on the cookie of the trial in progress.
     private static T Service<T>(HttpContext http, IServiceProvider sp, string caseSlug) where T : notnull
     {
         var trial = new LabTrialState(ActiveTrial.Parse(http.Request.Cookies[ActiveTrial.CookieName]));
@@ -102,8 +102,8 @@ public sealed class Ch07Module : ILabChapterModule
         return sp.GetRequiredKeyedService<T>(variant);
     }
 
-    // Esegue l'azione e torna alla pagina: "?result=saved" se è andata, "?error=..." con il
-    // messaggio leggibile se una regola del lavoro l'ha rifiutata.
+    // Runs the action and goes back to the page: "?result=saved" if it worked, "?error=..." with the
+    // readable message if a business rule rejected it.
     private static async Task<IResult> RunAndReturnAsync(string page, Func<Task> action)
     {
         try

@@ -2,21 +2,21 @@ using Microsoft.AspNetCore.DataProtection;
 
 namespace Rampart.Web.Chapters.Ch06.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
 public static class KeyRingConfig
 {
     #region book: ephemeral-keys-vulnerable
-    // Manca una posizione stabile dove salvare le chiavi di Data Protection. Senza
-    // PersistKeysToFileSystem (o un deposito condiviso), ogni avvio dell'applicazione (e ogni
-    // server, se sono più d'uno) genera chiavi proprie. I cookie e i token firmati con le chiavi
-    // vecchie smettono di valere, e gli utenti vengono buttati fuori.
+    // There is no stable place to save the Data Protection keys. Without
+    // PersistKeysToFileSystem (or a shared store), every application startup (and every
+    // server, if there is more than one) generates its own keys. Cookies and tokens signed with the old
+    // keys stop being valid, and users are signed out.
     public static void Configure(IServiceCollection services)
     {
-        // STEP 1: si attiva Data Protection, che firma e cifra i cookie di sessione.
+        // STEP 1: turn on Data Protection, which signs and encrypts the session cookies.
         IDataProtectionBuilder builder = services.AddDataProtection();
 
-        // STEP 2: si dà il nome all'applicazione. Ma non si dice dove salvare le chiavi:
-        // restano solo in memoria e al prossimo riavvio se ne generano di nuove.
+        // STEP 2: the application is given a name. But it is not told where to save the keys:
+        // they stay only in memory and on the next restart new ones are generated.
         builder.SetApplicationName("Rampart");
     }
     #endregion

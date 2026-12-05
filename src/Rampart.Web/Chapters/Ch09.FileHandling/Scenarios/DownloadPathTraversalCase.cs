@@ -2,25 +2,25 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch09.Scenarios;
 
-// Caso 9.2: chiedere un documento con un nome che risale di cartella fa leggere al server un file
-// fuori dalla cartella dei documenti. La versione corretta cerca il documento per nome tra quelli
-// dell'ordine e legge dal nome salvato dal server.
-// Si prova dalla barra degli indirizzi: i ".." dopo il "?" restano, nel percorso prima li toglierebbe.
+// Case 9.2: asking for a document with a name that climbs up a folder makes the server read a file
+// outside the documents folder. The secure version looks the document up by name among the order's
+// documents and reads from the name saved by the server.
+// It is tried from the address bar: the ".." after the "?" stay, in the path the browser would remove them.
 public sealed class DownloadPathTraversalCase : Ch09Case
 {
     public override string Slug => "download-path-traversal";
-    public override string Title => "Path traversal in scaricamento";
+    public override string Title => "Path traversal on download";
     public override string Summary =>
-        "Dal dettaglio di un ordine apri un documento e cambi il nome nell'indirizzo con uno che risale di cartella: nella versione vulnerabile scarichi un file riservato fuori posto.";
-    public override string BookReference => "capitolo 9, caso 9.2";
+        "From an order's detail you open a document and change the name in the address to one that climbs up a folder: in the vulnerable version you download a confidential file out of place.";
+    public override string BookReference => "chapter 9, case 9.2";
     public override CodeLocation VulnerableCode => new("Ch09.FileHandling/Vulnerable/UnsafeDocumentIO.cs", "download-file-vulnerable");
     public override CodeLocation SecureCode => new("Ch09.FileHandling/Secure/DocumentApi.cs", "download-file-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel dettaglio dell'ordine ORD-2026-0105 (`/orders/5`). In «Documenti allegati» apri «fattura-esempio.pdf»: nella barra degli indirizzi compare `/orders/5/documents/content?name=fattura-esempio.pdf`.",
-        "Cambia la parte dopo `name=` con un nome che risale di cartella fino al file riservato finto che il Laboratorio ha messo accanto alla cartella dei documenti. Indirizzo completo: `/orders/5/documents/content?name=../chiavi-di-servizio-finte.txt`. Premi Invio.",
-        "Guarda cosa risponde il browser. Nota: i `..` dopo il `?` restano così come sono; se li mettessi prima del `?`, nel percorso, il browser li toglierebbe prima di inviare.",
+        "After signing in you are in the detail of order ORD-2026-0105 (`/orders/5`). In \"Attached documents\" open \"sample-invoice.png\": the address bar shows `/orders/5/documents/content?name=sample-invoice.png`.",
+        "Replace the part after `name=` with a name that climbs up to the fake confidential file the Lab put next to the documents folder. Full address: `/orders/5/documents/content?name=../fake-service-keys.txt`. Press Enter.",
+        "Look at what the browser answers. Note: the `..` after the `?` stay as they are; if you put them before the `?`, in the path, the browser would remove them before sending.",
     ];
 
     public override ManualTrial Trial => new(
@@ -28,32 +28,32 @@ public sealed class DownloadPathTraversalCase : Ch09Case
         StartPath: "/orders/5",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Il browser mostra il contenuto del file riservato finto (ServiceApiKey, DbPassword), che sta fuori dalla cartella dei documenti. Allo stesso modo si leggerebbe il file di configurazione del server con le password vere.",
-            Proves: "Il nome chiesto dall'utente decide quale file si apre: con uno o più `..` si legge un file fuori dalla cartella dei documenti.",
+            Expected: "The browser shows the content of the fake confidential file (ServiceApiKey, DbPassword), which lives outside the documents folder. In the same way you could read the server's configuration file with the real passwords.",
+            Proves: "The name asked for by the user decides which file is opened: with one or more `..` a file outside the documents folder is read.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch09.FileHandling/Vulnerable/UnsafeDocumentIO.cs",
-                Line: "sulla riga `string path = Path.Combine(store.Root, fileName);`, nella regione `scarica-file-vulnerabile`",
+                Line: "on the `string path = Path.Combine(store.Root, fileName);` line, in the `download-file-vulnerable` region",
                 Watch:
                 [
-                    "`fileName` vale `../chiavi-di-servizio-finte.txt`: arriva dall'indirizzo, con `..` dentro.",
-                    "`path` punta un passo sopra `store.Root`: si sta per leggere un file fuori dalla cartella dei documenti.",
+                    "`fileName` is `../fake-service-keys.txt`: it comes from the address, with `..` inside.",
+                    "`path` points one level above `store.Root`: a file outside the documents folder is about to be read.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Il browser mostra «Documento non trovato»: quel nome non è tra i documenti dell'ordine, quindi il server non legge niente dal disco.",
-            Proves: "Si cerca il documento per nome tra quelli dell'ordine e si legge dal nome salvato dal server (un GUID): quello che scrive l'utente non arriva mai a leggere un file.",
+            Expected: "The browser shows \"Document not found.\": that name is not among the order's documents, so the server reads nothing from disk.",
+            Proves: "The document is looked up by name among the order's documents and read from the name saved by the server (a GUID): what the user types never gets to read a file.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch09.FileHandling/Secure/DocumentApi.cs",
-                Line: "sulla riga `if (document is null)`, nella regione `scarica-file-corretto`",
+                Line: "on the `if (document is null)` line, in the `download-file-secure` region",
                 Watch:
                 [
-                    "`document` è `null`: nessun documento dell'ordine si chiama `../chiavi-di-servizio-finte.txt`.",
-                    "Si esce con «Documento non trovato» prima di toccare il disco. Il nome dell'utente non arriva mai a `File`.",
+                    "`document` is `null`: no document of the order is called `../fake-service-keys.txt`.",
+                    "It exits with \"Document not found.\" before touching the disk. The user's name never reaches `File`.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

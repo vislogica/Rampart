@@ -1,29 +1,29 @@
 namespace Rampart.Web.Chapters.Ch06.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
 public static class SecretApi
 {
     #region book: secret-in-code-vulnerable
-    // La chiave con cui si firmano i token è scritta direttamente nel codice. Chiunque legga il
-    // sorgente (il repository Git, anche solo interno) la conosce, e può firmare token validi da sé.
-    public const string SigningKey = "k3y-firma-token-rampart-2026";
+    // The key used to sign the tokens is written directly in the code. Anyone who reads the
+    // source (the Git repository, even an internal one) knows it, and can sign valid tokens on their own.
+    public const string SigningKey = "k3y-signing-token-rampart-2026";
 
     public static void Map(RouteGroupBuilder group)
     {
-        // Accetta un token se la sua firma combacia con quella calcolata con la chiave.
+        // Accepts a token if its signature matches the one computed with the key.
         group.MapPost("/verify-token", (SignedToken token) =>
         {
-            // STEP 1: si calcola la firma che il token dovrebbe avere, con la chiave scritta nel codice.
+            // STEP 1: compute the signature the token should have, with the key written in the code.
             string expectedSignature = Ch06Shared.Sign(token.Payload, SigningKey);
 
-            // STEP 2: si confronta con la firma arrivata nel token.
+            // STEP 2: compare it with the signature that arrived in the token.
             bool signatureIsValid = expectedSignature == token.Signature;
             if (!signatureIsValid)
             {
                 return Results.Unauthorized();
             }
 
-            // STEP 3: firma giusta: il token è accettato.
+            // STEP 3: right signature: the token is accepted.
             IResult response = Results.Ok(new { accepted = true });
             return response;
         });

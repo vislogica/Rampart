@@ -14,7 +14,7 @@ namespace Rampart.Tests.Ch09;
 // quale versione del codice usare), entra come Mark Bishop (staff) e chiama l'indirizzo vero.
 public class Ch09FileHandlingTests
 {
-    private const string EvilUploadName = "../fuori-dai-documenti.pdf";
+    private const string EvilUploadName = "../outside-documents.pdf";
     private const string SecretName = "../" + Ch09Module.SecretFileName;
 
     // 9.1 — nella versione vulnerabile il file caricato esce dalla cartella dei documenti.
@@ -42,7 +42,7 @@ public class Ch09FileHandlingTests
         var path = await UploadAndReadPathAsync(mark, EvilUploadName);
 
         Assert.StartsWith(root, path);
-        Assert.DoesNotContain("fuori-dai-documenti", Path.GetFileName(path));
+        Assert.DoesNotContain("outside-documents", Path.GetFileName(path));
     }
 
     // 9.2 — nella versione vulnerabile il nome con ".." fa leggere il file riservato fuori posto.
@@ -55,7 +55,7 @@ public class Ch09FileHandlingTests
         using var response = await mark.GetAsync(DownloadUrl(SecretName));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("SEGRETO-FINTO", await response.Content.ReadAsStringAsync());
+        Assert.Contains("FAKE-SECRET", await response.Content.ReadAsStringAsync());
     }
 
     // 9.2 — nella versione corretta quel nome non è tra i documenti dell'ordine: niente da leggere.

@@ -5,16 +5,16 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Rampart.Web.Chapters.Ch09.Secure;
 
-// VERSIONE CORRETTA.
-// Caricamento e scaricamento dei documenti allegati agli ordini, scritti nel modo sicuro:
-// il nome del file che arriva dall'utente non decide mai dove si scrive o cosa si legge.
+// SECURE VERSION.
+// Upload and download of the documents attached to orders, written the safe way:
+// the file name that comes from the user never decides where to write or what to read.
 public static class DocumentApi
 {
-    // Le estensioni che si accettano: un elenco dei permessi (allow list), non dei divieti.
+    // The accepted extensions: a list of what is allowed (allow list), not of what is forbidden.
     private static readonly HashSet<string> AllowedExtensions =
         new(StringComparer.OrdinalIgnoreCase) { ".pdf", ".png", ".jpg", ".jpeg" };
 
-    // I tipi dichiarati che si accettano, abbinati all'estensione.
+    // The accepted declared types, paired with the extension.
     private static readonly Dictionary<string, string> AllowedTypes =
         new(StringComparer.OrdinalIgnoreCase)
         {
@@ -26,57 +26,57 @@ public static class DocumentApi
 
     private const long MaxSize = 5 * 1024 * 1024;   // 5 MB
 
-    // Un documento salvato, come si legge dal database.
+    // A saved document, as read from the database.
     private sealed record StoredDocumentRow(string StoredName, string OriginalName, string ContentType);
 
-    // Un caricamento rifiutato: si torna all'ordine con il motivo.
+    // A rejected upload: go back to the order with the reason.
     private static IResult Refused(int orderId, string reason) =>
         Results.LocalRedirect($"/orders/{orderId}?error={Uri.EscapeDataString(reason)}");
 
-    // Caricamento: POST /orders/{orderId}/documents
+    // Upload: POST /orders/{orderId}/documents
     public static void MapUpload(RouteGroupBuilder group)
     {
         #region book: save-file-secure
-        // Il file ricevuto si salva con un nome deciso dal server, non dall'utente.
+        // The received file is saved with a name chosen by the server, not by the user.
         group.MapPost("/orders/{orderId:int}/documents", async (int orderId, IFormFile file, [FromForm] string? name,
             DocumentStore store, DbConnectionFactory factory) =>
         {
-            // STEP 1: il file non deve essere vuoto né troppo grande.
+            // STEP 1: the file must be neither empty nor too large.
             bool sizeIsValid = file.Length > 0 && file.Length <= MaxSize;
             if (!sizeIsValid)
             {
-                return Refused(orderId, $"Il file deve essere tra 1 byte e {MaxSize / (1024 * 1024)} MB.");
+                return Refused(orderId, $"The file must be between 1 byte and {MaxSize / (1024 * 1024)} MB.");
             }
 
-            // STEP 2: dal nome originale si tiene solo l'estensione, e solo se è tra quelle
-            // ammesse e corrisponde al tipo dichiarato.
+            // STEP 2: from the original name keep only the extension, and only if it is among the
+            // allowed ones and matches the declared type.
             string extension = Path.GetExtension(file.FileName);
             bool extensionIsAllowed = AllowedExtensions.Contains(extension);
             if (!extensionIsAllowed)
             {
-                return Refused(orderId, "Tipo di file non ammesso. Sono accettati PDF, PNG e JPG.");
+                return Refused(orderId, "File type not allowed. PDF, PNG and JPG are accepted.");
             }
             string expectedType = AllowedTypes[extension];
             bool typeMatches = string.Equals(expectedType, file.ContentType, StringComparison.OrdinalIgnoreCase);
             if (!typeMatches)
             {
-                return Refused(orderId, "Tipo di file non ammesso. Sono accettati PDF, PNG e JPG.");
+                return Refused(orderId, "File type not allowed. PDF, PNG and JPG are accepted.");
             }
 
-            // STEP 3: il nome con cui il file è salvato su disco è un GUID: non contiene niente
-            // che venga dall'utente, quindi non può puntare fuori dalla cartella dei documenti.
+            // STEP 3: the name the file is saved with on disk is a GUID: it contains nothing
+            // that comes from the user, so it cannot point outside the documents folder.
             string storedName = $"{Guid.NewGuid():N}{extension}";
             string fullPath = store.PathFor(storedName);
 
-            // STEP 4: si scrive il file su disco.
+            // STEP 4: write the file to disk.
             await using (FileStream stream = File.Create(fullPath))
             {
                 await file.CopyToAsync(stream);
             }
 
-            // STEP 5: nel database si tiene il nome scelto dall'utente (solo per mostrarlo) e il nome su disco.
+            // STEP 5: the database keeps the name chosen by the user (only to show it) and the name on disk.
             string chosenName = string.IsNullOrWhiteSpace(name) ? file.FileName : name;
-            string originalName = Path.GetFileName(chosenName);      // mai usato per leggere o scrivere
+            string originalName = Path.GetFileName(chosenName);      // never used to read or write
             string uploadedAt = DateTime.UtcNow.ToString("o");
             await using DbConnection connection = await factory.OpenAsync();
             string sql =
@@ -96,23 +96,23 @@ public static class DocumentApi
             };
             long id = await connection.ExecuteScalarAsync<long>(sql, parameters);
 
-            // STEP 6: si torna all'ordine; per il Laboratorio la pagina mostra dove è stato salvato.
+            // STEP 6: go back to the order; for the Lab the page shows where it was saved.
             IResult response = Results.LocalRedirect($"/orders/{orderId}?uploaded={Uri.EscapeDataString(fullPath)}");
             return response;
         });
         #endregion
     }
 
-    // Scaricamento: GET /orders/{orderId}/documents/content?name=...
+    // Download: GET /orders/{orderId}/documents/content?name=...
     public static void MapDownload(RouteGroupBuilder group)
     {
         #region book: download-file-secure
-        // Si cerca il documento tra quelli dell'ordine per il nome mostrato, poi si legge dal nome
-        // salvato (un GUID). Quello che l'utente scrive non arriva mai a File.ReadAllBytes.
+        // The document is looked up among the order's documents by the shown name, then read from the saved
+        // name (a GUID). What the user types never reaches File.ReadAllBytes.
         group.MapGet("/orders/{orderId:int}/documents/content", async (int orderId, string name,
             DocumentStore store, DbConnectionFactory factory) =>
         {
-            // STEP 1: si cerca nel database un documento DI QUESTO ORDINE con quel nome mostrato.
+            // STEP 1: look in the database for a document OF THIS ORDER with that shown name.
             await using DbConnection connection = await factory.OpenAsync();
             string sql =
                 """
@@ -122,21 +122,21 @@ public static class DocumentApi
             StoredDocumentRow? document =
                 await connection.QuerySingleOrDefaultAsync<StoredDocumentRow>(sql, new { orderId, name });
 
-            // STEP 2: se non è tra i documenti dell'ordine, non si legge niente dal disco.
+            // STEP 2: if it is not among the order's documents, nothing is read from disk.
             if (document is null)
             {
-                return Results.Text("Documento non trovato.", "text/plain; charset=utf-8", null, StatusCodes.Status404NotFound);
+                return Results.Text("Document not found.", "text/plain; charset=utf-8", null, StatusCodes.Status404NotFound);
             }
 
-            // STEP 3: il percorso si ricava dal nome salvato (il GUID), passando dal controllo di PathFor.
+            // STEP 3: the path is derived from the saved name (the GUID), going through the PathFor check.
             string fullPath = store.PathFor(document.StoredName);
             if (!File.Exists(fullPath))
             {
-                return Results.Text("Documento non trovato.", "text/plain; charset=utf-8", null, StatusCodes.Status404NotFound);
+                return Results.Text("Document not found.", "text/plain; charset=utf-8", null, StatusCodes.Status404NotFound);
             }
 
-            // STEP 4: si restituisce il file, mostrato dentro la pagina (non come allegato da scaricare),
-            // così nella barra degli indirizzi resta visibile il nome chiesto.
+            // STEP 4: return the file, shown inside the page (not as an attachment to download),
+            // so the requested name stays visible in the address bar.
             IResult response = Results.File(fullPath, document.ContentType);
             return response;
         });

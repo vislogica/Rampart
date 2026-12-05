@@ -2,16 +2,16 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch05.Scenarios;
 
-// Caso 5.1: componenti con vulnerabilità note. Per sua natura non è un attacco da eseguire nel
-// Laboratorio, ma un controllo da fare con un comando: qui si mostra la versione corretta (il processo).
+// Case 5.1: components with known vulnerabilities. By its nature it is not an attack to run in the
+// Lab, but a check to do with a command: here the secure version (the process) is shown.
 public sealed class VulnerableComponentsCase : LabCaseBase
 {
     public override int Chapter => 5;
     public override string Slug => "vulnerable-components";
-    public override string Title => "Componenti con vulnerabilità note";
+    public override string Title => "Components with known vulnerabilities";
     public override string Summary =>
-        "Il rischio non è un difetto del tuo codice, ma un pacchetto che usi con una vulnerabilità nota. Si scopre con un comando e si evita tenendo tutto aggiornato.";
-    public override string BookReference => "capitolo 5";
+        "The risk is not a flaw in your code, but a package you use that has a known vulnerability. You find it with a command and you avoid it by keeping everything up to date.";
+    public override string BookReference => "chapter 5";
     public override string Owasp => "OWASP A03:2025 Software Supply Chain Failures";
     public override string Iso27001 => "8.8, 5.21";
     public override string TestClass => "—";
@@ -22,27 +22,27 @@ public sealed class VulnerableComponentsCase : LabCaseBase
 
     public override bool IsProcess => true;
 
-    // Il comando di controllo, preso dall'unica fonte vera: la costante della versione corretta.
+    // The check command, taken from the only true source: the constant of the secure version.
     public override string? ProcessCommand => Secure.DependencyHygiene.CheckVulnerable;
 
-    // I passi della prova, gli stessi del libro (capitolo 5).
+    // The trial steps, the same as in the book (chapter 5).
     public override IReadOnlyList<string> ProcessSteps =>
     [
-        "Apri un terminale nella cartella samples/Ch05.SupplyChain del progetto (in Visual Studio: tasto destro sul progetto VulnerableSample, poi «Apri nel terminale»). Non serve avviare il progetto.",
-        "Esegui il controllo: dotnet list package --vulnerable --include-transitive. Compare System.Text.Encodings.Web 4.7.1, con gravità Critical e il collegamento all'avviso.",
-        "Vedi qual è la versione aggiornata: dotnet list package --outdated. La colonna «Più recenti» indica l'ultima disponibile.",
-        "Correggi: apri VulnerableSample.csproj e cambia Version=\"4.7.1\" con la versione più recente.",
-        "Rilancia il primo comando: ora dice che il progetto non contiene pacchetti vulnerabili.",
-        "Rimetti la versione 4.7.1 se vuoi ripetere la prova da capo.",
+        "Open a terminal in the project's samples/Ch05.SupplyChain folder (in Visual Studio: right-click the VulnerableSample project, then \"Open in Terminal\"). You do not need to run the project.",
+        "Run the check: dotnet list package --vulnerable --include-transitive. System.Text.Encodings.Web 4.7.1 appears, with Critical severity and the link to the advisory.",
+        "See which version is current: dotnet list package --outdated. The \"Latest\" column shows the newest available.",
+        "Fix it: open VulnerableSample.csproj and change Version=\"4.7.1\" to the latest version.",
+        "Run the first command again: now it says the project has no vulnerable packages.",
+        "Put version 4.7.1 back if you want to repeat the trial from the start.",
     ];
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Log("Questo capitolo non ha un attacco da eseguire: la vulnerabilità sta in un pacchetto, non nel codice di Rampart.");
-        run.Log("Il controllo si fa dalla riga di comando, nella cartella del progetto:");
+        run.Log("This chapter has no attack to run: the vulnerability lives in a package, not in the Rampart code.");
+        run.Log("The check is done from the command line, in the project folder:");
         run.Log("dotnet list package --vulnerable --include-transitive");
-        run.Blocked("Il rischio dei componenti si gestisce con un controllo periodico e gli aggiornamenti. " +
-                    "Vedi il capitolo 5 del libro; il codice a fianco raccoglie i comandi e le impostazioni utili.");
+        run.Blocked("The risk of components is handled with a periodic check and updates. " +
+                    "See chapter 5 of the book; the code alongside collects the useful commands and settings.");
         return Task.CompletedTask;
     }
 }

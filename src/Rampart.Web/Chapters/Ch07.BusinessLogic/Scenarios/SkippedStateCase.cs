@@ -2,24 +2,24 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch07.Scenarios;
 
-// Caso 7.3: un ordine annullato passa a "spedito" da una pagina rimasta aperta, saltando le regole del ciclo di vita.
+// Case 7.3: a cancelled order moves to "shipped" from a page left open, skipping the lifecycle rules.
 public sealed class SkippedStateCase : Ch07Case
 {
     public override string Slug => "skipped-state";
-    public override string Title => "Salto di stato";
+    public override string Title => "Skipped state";
     public override string Summary =>
-        "Entri come l'operatore Mark Bishop. L'interfaccia propone solo i passaggi di stato ammessi, ma una pagina rimasta aperta propone quelli di prima: con due schede spedisci un ordine già annullato.";
-    public override string BookReference => "capitolo 7, caso 7.3";
+        "You sign in as the operator Mark Bishop. The interface offers only the allowed status changes, but a page left open offers the old ones: with two tabs you ship an order already cancelled.";
+    public override string BookReference => "chapter 7, case 7.3";
     public override CodeLocation VulnerableCode => new("Ch07.BusinessLogic/Vulnerable/OrderService.cs", "order-status-vulnerable");
     public override CodeLocation SecureCode => new("Ch07.BusinessLogic/Secure/OrderService.cs", "order-status-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Mark Bishop (Operatore). Apri «Ordini» e poi l'ordine ORD-2026-0106 di Northside Hardware: è in bozza.",
-        "Premi «Approva». L'ordine diventa «Approvato» e i pulsanti diventano «Spedisci» e «Annulla l'ordine».",
-        "Apri lo stesso ordine in una seconda scheda: tasto destro sulla scheda del browser › «Duplica». Immagina che sia la scrivania di un collega.",
-        "Nella seconda scheda premi «Annulla l'ordine»: l'ordine è «Annullato» e i pulsanti spariscono, perché un ordine annullato non va più avanti.",
-        "Torna alla prima scheda senza ricaricarla: mostra ancora «Approvato» con il pulsante «Spedisci». Premilo.",
+        "After signing in you are in the business app as Mark Bishop (Operator). Open \"Orders\" and then Northside Hardware's order ORD-2026-0106: it is a draft.",
+        "Press \"Approve\". The order becomes \"Approved\" and the buttons become \"Ship\" and \"Cancel order\".",
+        "Open the same order in a second tab: right-click the browser tab, then \"Duplicate\". Imagine it is a colleague's desk.",
+        "In the second tab press \"Cancel order\": the order is \"Cancelled\" and the buttons disappear, because a cancelled order goes no further.",
+        "Go back to the first tab without reloading it: it still shows \"Approved\" with the \"Ship\" button. Press it.",
     ];
 
     public override ManualTrial Trial => new(
@@ -27,30 +27,30 @@ public sealed class SkippedStateCase : Ch07Case
         StartPath: "/orders",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Compare il messaggio verde «Stato dell'ordine aggiornato» e ORD-2026-0106 risulta «Spedito»: un ordine annullato è partito lo stesso.",
-            Proves: "Il server scrive lo stato che riceve, senza controllare se il passaggio è ammesso partendo dallo stato di adesso: si fida dei pulsanti che la pagina mostrava.",
+            Expected: "The green message \"Order status updated.\" appears and ORD-2026-0106 shows as \"Shipped\": a cancelled order went out anyway.",
+            Proves: "The server writes the status it receives, without checking whether the change is allowed from the current status: it trusts the buttons the page was showing.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch07.BusinessLogic/Vulnerable/OrderService.cs",
-                Line: "sulla riga che scrive il nuovo stato, nella regione `stato-ordine-vulnerabile`",
+                Line: "on the line that writes the new status, in the `order-status-vulnerable` region",
                 Watch:
                 [
-                    "Il metodo salva direttamente lo stato arrivato nella richiesta, senza confrontarlo con lo stato attuale: da «Annullato» si passa a «Spedito».",
+                    "The method saves the status that arrived in the request directly, without comparing it with the current status: it goes from \"Cancelled\" to \"Shipped\".",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Compare il messaggio rosso «Passaggio non ammesso: da \"Annullato\" a \"Spedito\".» e l'ordine resta «Annullato».",
-            Proves: "La versione corretta rilegge lo stato di adesso dal database e controlla che il passaggio sia tra quelli consentiti: non si fida della pagina.",
+            Expected: "The red message \"Change not allowed: from \"Cancelled\" to \"Shipped\".\" appears and the order stays \"Cancelled\".",
+            Proves: "The secure version reads the current status again from the database and checks that the change is among the allowed ones: it does not trust the page.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch07.BusinessLogic/Secure/OrderService.cs",
-                Line: "sulla riga che controlla il passaggio di stato, nella regione `stato-ordine-corretto`",
+                Line: "on the line that checks the status change, in the `order-status-secure` region",
                 Watch:
                 [
-                    "Il metodo legge lo stato attuale («Annullato») e verifica che il nuovo stato lo possa seguire: da «Annullato» non si va da nessuna parte, quindi solleva una `BusinessRuleException`.",
+                    "The method reads the current status (\"Cancelled\") and checks that the new status may follow it: from \"Cancelled\" you go nowhere, so it throws a `BusinessRuleException`.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

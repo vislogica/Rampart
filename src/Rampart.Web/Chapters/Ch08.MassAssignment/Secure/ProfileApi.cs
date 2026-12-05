@@ -5,21 +5,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Rampart.Web.Chapters.Ch08.Secure;
 
-// VERSIONE CORRETTA.
+// SECURE VERSION.
 public static class ProfileApi
 {
     public static void Map(RouteGroupBuilder group)
     {
         #region book: profile-secure
-        // Lettura: si restituiscono solo i campi che la pagina mostra.
+        // Read: return only the fields the page shows.
         group.MapGet("/profile", async (ClaimsPrincipal principal, Ch08DbContext db) =>
         {
-            // STEP 1: si prepara la lettura dell'utente collegato.
+            // STEP 1: prepare the read of the signed-in user.
             int? userId = principal.GetUserId();
             IQueryable<User> currentUserQuery = db.Users.Where(u => u.Id == userId);
 
-            // STEP 2: si prendono solo nome ed e-mail, dentro un ProfileResponse.
-            // Password, ruolo e stato non escono mai dal server.
+            // STEP 2: take only name and email, inside a ProfileResponse.
+            // Password, role and status never leave the server.
             IQueryable<ProfileResponse> profileQuery = currentUserQuery.Select(u => new ProfileResponse(u.DisplayName, u.Email));
             ProfileResponse? profile = await profileQuery.SingleOrDefaultAsync();
             if (profile is null)
@@ -27,34 +27,34 @@ public static class ProfileApi
                 return Results.NotFound();
             }
 
-            // STEP 3: si restituisce il profilo ridotto.
+            // STEP 3: return the reduced profile.
             IResult response = Results.Ok(profile);
             return response;
         });
 
-        // Modifica: la richiesta ha solo i campi ammessi e si copiano uno per uno.
+        // Update: the request has only the allowed fields and they are copied one by one.
         group.MapPut("/profile", async (UpdateProfileRequest request, ClaimsPrincipal principal, Ch08DbContext db) =>
         {
-            // STEP 1: nome ed e-mail sono obbligatori.
+            // STEP 1: name and email are required.
             bool displayNameMissing = string.IsNullOrWhiteSpace(request.DisplayName);
             bool emailMissing = string.IsNullOrWhiteSpace(request.Email);
             if (displayNameMissing || emailMissing)
             {
-                return Results.Problem(detail: "Nome ed e-mail sono obbligatori.", statusCode: StatusCodes.Status400BadRequest);
+                return Results.Problem(detail: "Name and email are required.", statusCode: StatusCodes.Status400BadRequest);
             }
 
-            // STEP 2: si legge dal database l'utente collegato.
+            // STEP 2: read the signed-in user from the database.
             int? userId = principal.GetUserId();
             User user = await db.Users.SingleAsync(u => u.Id == userId);
 
-            // STEP 3: si copiano solo i campi ammessi, uno per uno. Ruolo, password e stato
-            // non si toccano: nella richiesta non ci sono nemmeno.
+            // STEP 3: copy only the allowed fields, one by one. Role, password and status
+            // are not touched: they are not even in the request.
             string newDisplayName = request.DisplayName.Trim();
             string newEmail = request.Email.Trim();
             user.DisplayName = newDisplayName;
             user.Email = newEmail;
 
-            // STEP 4: EF Core aggiorna solo le colonne cambiate.
+            // STEP 4: EF Core updates only the changed columns.
             await db.SaveChangesAsync();
             IResult response = Results.NoContent();
             return response;
