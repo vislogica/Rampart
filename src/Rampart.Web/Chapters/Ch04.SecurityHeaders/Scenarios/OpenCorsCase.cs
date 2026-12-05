@@ -2,23 +2,23 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch04.Scenarios;
 
-// Caso 4.2: il server permette a qualunque sito di leggere i dati dell'utente collegato (CORS aperto).
+// Case 4.2: the server lets any site read the signed-in user's data (open CORS).
 public sealed class OpenCorsCase : Ch04Case
 {
     public override string Slug => "open-cors";
-    public override string Title => "CORS troppo aperto";
+    public override string Title => "CORS too open";
     public override string Summary =>
-        "Entri come Lumen Optics. Un sito esterno prova a leggere, dal tuo browser, il riepilogo del tuo portale: con il CORS aperto ci riesce.";
-    public override string BookReference => "capitolo 4, caso 4.2";
+        "You sign in as Lumen Optics. An outside site tries to read your portal summary from your browser: with open CORS it succeeds.";
+    public override string BookReference => "chapter 4, case 4.2";
     public override CodeLocation VulnerableCode => new("Ch04.SecurityHeaders/Vulnerable/CorsHeaders.cs", "cors-vulnerable");
     public override CodeLocation SecureCode => new("Ch04.SecurityHeaders/Secure/CorsHeaders.cs", "cors-secure");
 
-    // I passi sono gli stessi nelle due versioni: cambia solo se la pagina mostra i dati o l'errore.
+    // The steps are the same in both versions: only whether the page shows the data or the error changes.
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel portale di Lumen Optics. Lascia aperta questa finestra: sei collegato, e il tuo browser ha il cookie di sessione di Rampart.",
-        "In una nuova scheda del browser vai all'indirizzo del sito del truffatore: `https://localhost:5002/conto`. È un altro sito (porta 5002), non Rampart.",
-        "La pagina del truffatore prova subito a leggere il riepilogo del tuo portale (fido e fatture), usando il cookie che hai nel browser. Guarda cosa compare nel riquadro grigio.",
+        "After signing in you are in the Lumen Optics portal. Leave this window open: you are signed in, and your browser holds the Rampart session cookie.",
+        "In a new browser tab go to the address of the attacker's site: `https://localhost:5002/bank`. It is another site (port 5002), not Rampart.",
+        "The attacker's page immediately tries to read your portal summary (credit limit and invoices), using the cookie in your browser. Look at what appears in the gray box.",
     ];
 
     public override ManualTrial Trial => new(
@@ -26,33 +26,33 @@ public sealed class OpenCorsCase : Ch04Case
         StartPath: "/portal",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Nel riquadro compaiono i tuoi dati: nome, partita IVA, fido e l'elenco delle fatture. Il sito del truffatore li ha letti dal tuo browser.",
-            Proves: "Il server dà il permesso a qualunque sito e lascia inviare i cookie. Il JavaScript del truffatore legge i dati riservati di Lumen Optics come se fosse il portale stesso.",
+            Expected: "Your data appears in the box: name, tax ID, credit limit and the list of invoices. The attacker's site read it from your browser.",
+            Proves: "The server gives permission to any site and lets cookies be sent. The attacker's JavaScript reads Lumen Optics' confidential data as if it were the portal itself.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch04.SecurityHeaders/Vulnerable/CorsHeaders.cs",
-                Line: "sulla riga del STEP 2, `http.Response.Headers.AccessControlAllowOrigin = origin;`",
+                Line: "on the STEP 2 line, `http.Response.Headers.AccessControlAllowOrigin = origin;`",
                 Watch:
                 [
-                    "`origin` è `https://localhost:5002`, il sito del truffatore: il codice gli restituisce quello stesso indirizzo come permesso.",
-                    "Negli strumenti per sviluppatori (F12), scheda Rete, la risposta di `/portal/api/status` porta `Access-Control-Allow-Origin: https://localhost:5002`.",
+                    "`origin` is `https://localhost:5002`, the attacker's site: the code gives that same address back as the permission.",
+                    "In the developer tools (F12), Network tab, the response of `/portal/api/status` carries `Access-Control-Allow-Origin: https://localhost:5002`.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Nel riquadro compare un messaggio di errore: il browser ha bloccato la lettura. Il sito del truffatore non vede nessun dato.",
-            Proves: "Il server dà il permesso solo al sito ammesso (www.paperco.example). A ogni altro sito non risponde con il permesso, e il browser non lascia leggere i dati.",
+            Expected: "An error message appears in the box: the browser blocked the read. The attacker's site sees no data.",
+            Proves: "The server gives permission only to the allowed site (www.paperco.example). To any other site it does not answer with the permission, and the browser does not let it read the data.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch04.SecurityHeaders/Secure/CorsHeaders.cs",
-                Line: "sulla riga del STEP 2, `bool originIsAllowed = origin == AllowedOrigin;`",
+                Line: "on the STEP 2 line, `bool originIsAllowed = origin == AllowedOrigin;`",
                 Watch:
                 [
-                    "`origin` è `https://localhost:5002` e `AllowedOrigin` è `https://www.paperco.example`: `originIsAllowed` vale false, quindi non si aggiunge nessun permesso.",
-                    "Nella scheda Console del sito del truffatore compare l'errore CORS del browser.",
+                    "`origin` is `https://localhost:5002` and `AllowedOrigin` is `https://www.paperco.example`: `originIsAllowed` is false, so no permission is added.",
+                    "In the Console tab of the attacker's site the browser's CORS error appears.",
                 ])));
 
-    // La prova si fa a mano nelle pagine vere: non c'è la prova automatica.
+    // The trial is done by hand on the real pages: there is no automatic trial.
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

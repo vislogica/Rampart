@@ -2,11 +2,11 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch01;
 
-// Capitolo 1 — Controllo degli accessi.
-// I due casi si provano a mano dentro l'applicazione, nelle pagine vere:
-//   caso 1.1  /portal/orders/{numero}  (Components/Pages/PortalOrder.razor)
-//   caso 1.2  /customers               (Components/Pages/Customers.razor)
-// Le pagine chiamano la versione vulnerabile o quella corretta secondo la prova in corso.
+// Chapter 1 — Access control.
+// Both cases are tried by hand inside the application, on the real pages:
+//   case 1.1  /portal/orders/{number}  (Components/Pages/PortalOrder.razor)
+//   case 1.2  /customers               (Components/Pages/Customers.razor)
+// The pages call the vulnerable or the secure version depending on the trial in progress.
 public sealed class Ch01Module : ILabChapterModule
 {
     public int Chapter => 1;
@@ -22,7 +22,7 @@ public sealed class Ch01Module : ILabChapterModule
         services.AddSingleton<Secure.CustomerListReader>();
     }
 
-    // Nessun indirizzo dedicato: il capitolo usa le pagine dell'applicazione.
+    // No dedicated address: the chapter uses the application pages.
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
     }

@@ -2,8 +2,8 @@ using Rampart.Web.Domain;
 
 namespace Rampart.Web.Chapters.Ch03;
 
-// L'esito di un tentativo di accesso (caso 3.1): l'utente se la password è giusta,
-// altrimenti nessun utente, con l'indicazione se il nome è bloccato per troppi errori.
+// The outcome of a sign-in attempt (case 3.1): the user if the password is right,
+// otherwise no user, with a flag saying whether the name is locked after too many failures.
 public sealed record LoginResult(AppUser? User, bool TooManyAttempts)
 {
     public static readonly LoginResult WrongPassword = new(null, false);

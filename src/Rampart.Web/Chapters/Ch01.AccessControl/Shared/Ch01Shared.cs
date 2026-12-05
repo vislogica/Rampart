@@ -5,9 +5,9 @@ using Rampart.Web.Domain;
 
 namespace Rampart.Web.Chapters.Ch01;
 
-// Dati e letture comuni ai due casi del capitolo 1.
+// Data and reads shared by the two chapter 1 cases.
 
-// Il dettaglio di un ordine, come lo mostra la pagina del portale /portal/orders/{numero}.
+// The detail of an order, as the portal page /portal/orders/{number} shows it.
 public sealed class OrderDetail
 {
     public int Id { get; init; }
@@ -27,10 +27,10 @@ public sealed class OrderDetailLine
     public decimal UnitPrice { get; init; }
 }
 
-// Una riga dell'elenco clienti dello staff: contiene dati riservati (partita IVA, IBAN, fido).
+// A row of the staff customer list: it holds confidential data (tax ID, bank account, credit limit).
 public sealed record CustomerRow(string Name, string TaxId, string Email, string Address, string BankAccount, decimal CreditLimit);
 
-// Il risultato della lettura dell'elenco clienti: l'elenco, oppure "accesso negato".
+// The result of reading the customer list: the list, or "access denied".
 public sealed record CustomerListResult(bool AccessDenied, IReadOnlyList<CustomerRow> Customers);
 
 public static class Ch01Shared
@@ -42,17 +42,17 @@ public static class Ch01Shared
           FROM SalesOrder o JOIN Customer c ON c.Id = o.CustomerId
         """;
 
-    // Un ordine letto solo per numero, senza controllo sul cliente (usato dalla versione vulnerabile).
+    // An order read by number only, with no check on the customer (used by the vulnerable version).
     public static async Task<OrderDetail?> OrderByIdAsync(DbConnectionFactory factory, int orderId)
     {
         // STEP 1: si apre la connessione al database.
         await using DbConnection connection = await factory.OpenAsync();
 
-        // STEP 2: la query filtra solo per numero d'ordine.
+        // STEP 2: the query filters by order number only.
         string sql = OrderSql + " WHERE o.Id = @orderId;";
         object parameters = new { orderId };
 
-        // STEP 3: si legge l'ordine (null se non esiste) e, se c'è, le sue righe.
+        // STEP 3: read the order (null if it does not exist) and, if found, its lines.
         OrderDetail? order = await connection.QuerySingleOrDefaultAsync<OrderDetail>(sql, parameters);
         if (order is not null)
         {
@@ -61,17 +61,17 @@ public static class Ch01Shared
         return order;
     }
 
-    // Un ordine letto per numero e cliente: se non è del cliente, non torna nulla (versione corretta).
+    // An order read by number and customer: if it is not the customer's, nothing comes back (secure version).
     public static async Task<OrderDetail?> OrderForCustomerAsync(DbConnectionFactory factory, int orderId, int customerId)
     {
         // STEP 1: si apre la connessione al database.
         await using DbConnection connection = await factory.OpenAsync();
 
-        // STEP 2: la query filtra per numero d'ordine E per cliente.
+        // STEP 2: the query filters by order number AND by customer.
         string sql = OrderSql + " WHERE o.Id = @orderId AND o.CustomerId = @customerId;";
         object parameters = new { orderId, customerId };
 
-        // STEP 3: si legge l'ordine (null se non esiste o se è di un altro cliente) e, se c'è, le sue righe.
+        // STEP 3: read the order (null if it does not exist or belongs to another customer) and, if found, its lines.
         OrderDetail? order = await connection.QuerySingleOrDefaultAsync<OrderDetail>(sql, parameters);
         if (order is not null)
         {
@@ -80,22 +80,22 @@ public static class Ch01Shared
         return order;
     }
 
-    // L'elenco di tutti i clienti con i dati riservati: lo vede solo lo staff.
+    // The list of all customers with their confidential data: only staff see it.
     public static async Task<IReadOnlyList<CustomerRow>> AllCustomersAsync(DbConnectionFactory factory)
     {
         // STEP 1: si apre la connessione al database.
         await using DbConnection connection = await factory.OpenAsync();
 
-        // STEP 2: si leggono tutti i clienti, in ordine di nome.
+        // STEP 2: read all the customers, ordered by name.
         string sql = "SELECT Name, TaxId, Email, Address, BankAccount, CreditLimit FROM Customer ORDER BY Name;";
         IEnumerable<CustomerRow> rows = await connection.QueryAsync<CustomerRow>(sql);
 
-        // STEP 3: si trasforma il risultato in una lista.
+        // STEP 3: turn the result into a list.
         List<CustomerRow> customers = rows.ToList();
         return customers;
     }
 
-    // Le righe di un ordine, nell'ordine in cui sono state inserite.
+    // The lines of an order, in the order they were entered.
     private static async Task<IReadOnlyList<OrderDetailLine>> LinesAsync(DbConnection connection, int orderId)
     {
         string sql = "SELECT Description, Quantity, UnitPrice FROM OrderLine WHERE OrderId = @orderId ORDER BY Id;";

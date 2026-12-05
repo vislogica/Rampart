@@ -1,21 +1,21 @@
 namespace Rampart.Web.Chapters.Ch04.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
-// Si chiama appena prima di mandare ogni risposta (vedi Infrastructure/FrameProtection.cs).
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
+// Called just before each response is sent (see Infrastructure/FrameProtection.cs).
 public static class FrameHeaders
 {
     #region book: clickjacking-vulnerable
-    // Caso 4.1. ASP.NET Core protegge da solo le pagine Blazor e quelle con un modulo: aggiunge due
-    // header che vietano di mostrarle dentro un altro sito. Qui qualcuno li ha tolti, per poter
-    // mostrare Rampart dentro il portale di un partner: ora qualunque sito può incorniciare le pagine.
+    // Case 4.1. ASP.NET Core protects Blazor pages and pages with a form on its own: it adds two
+    // headers that forbid showing them inside another site. Here someone removed them, to be able
+    // to show Rampart inside a partner's portal: now any site can frame the pages.
     public static void Apply(HttpResponse response)
     {
-        // STEP 1: si toglie l'header vecchio, X-Frame-Options: SAMEORIGIN, che ASP.NET Core
-        // aggiunge alle pagine con un modulo.
+        // STEP 1: remove the old header, X-Frame-Options: SAMEORIGIN, which ASP.NET Core
+        // adds to pages with a form.
         response.Headers.Remove("X-Frame-Options");
 
-        // STEP 2: si toglie l'header moderno, Content-Security-Policy: frame-ancestors 'self',
-        // che Blazor aggiunge a ogni pagina.
+        // STEP 2: remove the modern header, Content-Security-Policy: frame-ancestors 'self',
+        // which Blazor adds to every page.
         response.Headers.Remove("Content-Security-Policy");
     }
     #endregion

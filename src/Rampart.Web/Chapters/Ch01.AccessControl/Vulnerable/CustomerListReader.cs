@@ -3,18 +3,18 @@ using Rampart.Web.Data;
 
 namespace Rampart.Web.Chapters.Ch01.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
-// Legge l'elenco mostrato dalla pagina dello staff /customers.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
+// Reads the list shown by the staff page /customers.
 public sealed class CustomerListReader(DbConnectionFactory factory)
 {
     #region book: function-level-vulnerable
-    // Caso 1.2. L'elenco dei clienti con IBAN e fido è riservato allo staff. Il menu non mostra la
-    // voce "Clienti" ai clienti del portale, ma qui il ruolo non si controlla: chi scrive
-    // /customers nella barra degli indirizzi entra.
+    // Case 1.2. The customer list with bank account and credit limit is reserved for staff. The menu does not
+    // show the "Customers" item to portal customers, but here the role is not checked: anyone who types
+    // /customers in the address bar gets in.
     public async Task<CustomerListResult> ReadAsync(ClaimsPrincipal user)
     {
-        // STEP 1: si legge l'elenco completo dei clienti.
-        // Nessun controllo su chi lo chiede: user non viene mai usato.
+        // STEP 1: read the full customer list.
+        // No check on who is asking: user is never used.
         IReadOnlyList<CustomerRow> customers = await Ch01Shared.AllCustomersAsync(factory);
 
         // STEP 2: si restituisce l'elenco, a chiunque sia collegato.

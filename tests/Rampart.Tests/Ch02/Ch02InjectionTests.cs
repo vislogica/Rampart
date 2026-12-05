@@ -59,7 +59,7 @@ public class Ch02InjectionTests
         using var factory = new RampartFactory();
         var html = await WriteNoteThenOpenAsMarioAsync(factory, CodeVariant.Vulnerable);
 
-        Assert.Contains("<div class=\"nota\">" + Script + "</div>", html);
+        Assert.Contains("<div class=\"note\">" + Script + "</div>", html);
     }
 
     [Fact]

@@ -4,12 +4,12 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch03;
 
-// Capitolo 3 — Autenticazione e sessioni.
-// I due casi si provano a mano dentro l'applicazione, nelle pagine vere:
-//   caso 3.1  la pagina di accesso /login  (il modulo arriva a /auth/login, Auth/AuthEndpoints.cs)
-//   caso 3.2  ogni pagina, dopo che l'amministratore ha disattivato l'utente in /users
-//             (il cookie si ricontrolla in Auth/SessionCheck.cs)
-// Il codice chiama la versione vulnerabile o quella corretta secondo la prova in corso.
+// Chapter 3 — Authentication and sessions.
+// Both cases are tried by hand inside the application, on the real pages:
+//   case 3.1  the sign-in page /login  (the form posts to /auth/login, Auth/AuthEndpoints.cs)
+//   case 3.2  every page, after the administrator has deactivated the user in /users
+//             (the cookie is checked again in Auth/SessionCheck.cs)
+// The code calls the vulnerable or the secure version depending on the trial in progress.
 public sealed class Ch03Module : ILabChapterModule
 {
     public int Chapter => 3;
@@ -28,13 +28,13 @@ public sealed class Ch03Module : ILabChapterModule
         services.AddSingleton<Secure.SessionValidator>();
     }
 
-    // Nessun indirizzo dedicato: il capitolo usa le pagine dell'applicazione.
+    // No dedicated address: the chapter uses the application pages.
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
     }
 
-    // A ogni prova si cancellano gli errori degli utenti dimostrativi: un nome bloccato nella
-    // prova del caso 3.1 non deve restare bloccato nella prova successiva.
+    // On every trial the failures of the demo users are cleared: a name locked in the
+    // case 3.1 trial must not stay locked in the next trial.
     private sealed class LoginThrottleReset(LoginThrottle throttle) : ILabStateReset
     {
         public Task ResetAsync()
@@ -45,8 +45,8 @@ public sealed class Ch03Module : ILabChapterModule
         }
     }
 
-    // A ogni prova si riattivano gli utenti dimostrativi: dopo la versione vulnerabile del caso 3.2
-    // Lumen Optics è disattivata, e senza questo non potrebbe entrare nella prova successiva.
+    // On every trial the demo users are reactivated: after the vulnerable version of case 3.2
+    // Lumen Optics is deactivated, and without this it could not sign in to the next trial.
     private sealed class DemoUsersReactivation(UserStore users) : ILabStateReset
     {
         public async Task ResetAsync()

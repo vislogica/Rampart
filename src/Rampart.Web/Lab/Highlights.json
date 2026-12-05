@@ -22,7 +22,7 @@
     "object parameters = new { customerId, pattern };"
   ],
   "Ch02.Injection/Vulnerable/OrderNoteRenderer.cs#xss-vulnerable": [
-    "string html = $\"<div class=\\\"nota\\\">{noteText}</div>\";",
+    "string html = $\"<div class=\\\"note\\\">{noteText}</div>\";",
     "MarkupString markup = new MarkupString(html);"
   ],
   "Ch02.Injection/Vulnerable/OrderSearchReader.cs#sql-injection-vulnerable": [

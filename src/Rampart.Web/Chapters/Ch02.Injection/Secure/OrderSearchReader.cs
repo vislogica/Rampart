@@ -7,35 +7,35 @@ using Rampart.Web.Domain;
 
 namespace Rampart.Web.Chapters.Ch02.Secure;
 
-// VERSIONE CORRETTA.
-// Cerca gli ordini per numero nella pagina del portale /portal?search=...
+// SECURE VERSION.
+// Searches orders by number on the portal page /portal?search=...
 public sealed class OrderSearchReader(DbConnectionFactory factory)
 {
     #region book: sql-injection-secure
-    // Caso 2.1. Il termine è un parametro (@pattern): il database lo tratta sempre come dato da
-    // cercare, mai come comando. Il testo della query non cambia con quello che scrive il cliente.
+    // Case 2.1. The term is a parameter (@pattern): the database always treats it as data to
+    // search for, never as a command. The query text does not change with what the customer types.
     public async Task<IReadOnlyList<Order>> SearchAsync(string term, ClaimsPrincipal user)
     {
-        // STEP 1: si legge il cliente dall'utente collegato, come nel capitolo 1.
+        // STEP 1: read the customer from the signed-in user, as in chapter 1.
         int? customerId = user.GetCustomerId();
         if (customerId is null)
         {
             return [];
         }
 
-        // STEP 2: il testo della query è fisso. Al posto del termine c'è il segnaposto @pattern.
+        // STEP 2: the query text is fixed. In place of the term there is the @pattern placeholder.
         string sql = Ch02Shared.OrderSelect +
                      " WHERE o.CustomerId = @customerId AND o.Number LIKE @pattern;";
 
-        // STEP 3: il valore da cercare si prepara a parte, con i % per cercare "contiene".
+        // STEP 3: the value to search is prepared separately, with the % signs to search for "contains".
         string pattern = $"%{term}%";
         object parameters = new { customerId, pattern };
 
-        // STEP 4: query e valore viaggiano separati: il database tratta pattern solo come dato.
+        // STEP 4: query and value travel separately: the database treats pattern only as data.
         await using DbConnection connection = await factory.OpenAsync();
         IEnumerable<Order> rows = await connection.QueryAsync<Order>(sql, parameters);
 
-        // STEP 5: si restituiscono gli ordini trovati.
+        // STEP 5: return the orders found.
         List<Order> orders = rows.ToList();
         return orders;
     }

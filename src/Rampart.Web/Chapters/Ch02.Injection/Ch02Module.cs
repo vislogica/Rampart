@@ -2,12 +2,12 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch02;
 
-// Capitolo 2 — Iniezioni.
-// I due casi si provano a mano dentro l'applicazione, nelle pagine vere:
-//   caso 2.1  /portal?search=...        (Components/Pages/Portal.razor)
-//   caso 2.2  /orders/{numero}         (Components/Pages/StaffOrder.razor; la nota si scrive
-//                                       nel portale, in Components/Pages/PortalOrder.razor)
-// Le pagine chiamano la versione vulnerabile o quella corretta secondo la prova in corso.
+// Chapter 2 — Injection.
+// Both cases are tried by hand inside the application, on the real pages:
+//   case 2.1  /portal?search=...        (Components/Pages/Portal.razor)
+//   case 2.2  /orders/{number}          (Components/Pages/StaffOrder.razor; the note is written
+//                                       in the portal, in Components/Pages/PortalOrder.razor)
+// The pages call the vulnerable or the secure version depending on the trial in progress.
 public sealed class Ch02Module : ILabChapterModule
 {
     public int Chapter => 2;
@@ -23,7 +23,7 @@ public sealed class Ch02Module : ILabChapterModule
         services.AddSingleton<Secure.OrderNoteRenderer>();
     }
 
-    // Nessun indirizzo dedicato: il capitolo usa le pagine dell'applicazione.
+    // No dedicated address: the chapter uses the application pages.
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
     }

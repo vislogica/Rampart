@@ -4,26 +4,26 @@ using Microsoft.AspNetCore.Components;
 
 namespace Rampart.Web.Chapters.Ch02.Secure;
 
-// VERSIONE CORRETTA.
-// Prepara la nota mostrata dalla pagina dello staff /orders/{numero}.
+// SECURE VERSION.
+// Prepares the note shown by the staff page /orders/{number}.
 public sealed class OrderNoteRenderer(DbConnectionFactory factory)
 {
     #region book: xss-secure
-    // Caso 2.2. La nota viene codificata prima di entrare nell'HTML: i caratteri speciali come
-    // < e > diventano innocui, e un eventuale comando resta testo visibile, non codice eseguito.
+    // Case 2.2. The note is encoded before entering the HTML: special characters such as
+    // < and > become harmless, and any command stays visible text, not executed code.
     public async Task<MarkupString> RenderAsync(int orderId)
     {
-        // STEP 1: si legge dal database la nota scritta dal cliente.
+        // STEP 1: read the note written by the customer from the database.
         string noteText = await Ch02Shared.OrderNoteAsync(factory, orderId);
 
-        // STEP 2: si codifica la nota. <img diventa &lt;img: il browser lo mostra
-        // come testo e non lo esegue.
+        // STEP 2: encode the note. <img becomes &lt;img: the browser shows it
+        // as text and does not run it.
         string safeNoteText = HtmlEncoder.Default.Encode(noteText);
 
-        // STEP 3: si costruisce l'HTML con la nota già codificata.
-        string html = $"<div class=\"nota\">{safeNoteText}</div>";
+        // STEP 3: build the HTML with the note already encoded.
+        string html = $"<div class=\"note\">{safeNoteText}</div>";
 
-        // STEP 4: ora l'HTML contiene solo testo innocuo, e si può consegnare a Blazor così com'è.
+        // STEP 4: now the HTML contains only harmless text, and it can be handed to Blazor as is.
         MarkupString markup = new MarkupString(html);
         return markup;
     }

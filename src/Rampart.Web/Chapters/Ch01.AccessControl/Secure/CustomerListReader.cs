@@ -3,28 +3,28 @@ using Rampart.Web.Data;
 
 namespace Rampart.Web.Chapters.Ch01.Secure;
 
-// VERSIONE CORRETTA.
-// Legge l'elenco mostrato dalla pagina dello staff /customers.
+// SECURE VERSION.
+// Reads the list shown by the staff page /customers.
 public sealed class CustomerListReader(DbConnectionFactory factory)
 {
     #region book: function-level-secure
-    // Caso 1.2. Il ruolo si controlla qui, sul server, a ogni richiesta: non conta che cosa
-    // mostra o nasconde il menu.
+    // Case 1.2. The role is checked here, on the server, on every request: it does not matter what
+    // the menu shows or hides.
     public async Task<CustomerListResult> ReadAsync(ClaimsPrincipal user)
     {
-        // STEP 1: si controlla il ruolo dell'utente collegato.
+        // STEP 1: check the role of the signed-in user.
         bool isAdmin = user.IsInRole("Admin");
         bool isOperator = user.IsInRole("Operator");
         bool isStaff = isAdmin || isOperator;
 
-        // STEP 2: chi non è dello staff riceve "accesso negato", anche se ha scritto l'indirizzo a mano.
+        // STEP 2: anyone who is not staff gets "access denied", even if they typed the address by hand.
         if (!isStaff)
         {
             CustomerListResult denied = new CustomerListResult(AccessDenied: true, Customers: []);
             return denied;
         }
 
-        // STEP 3: si legge l'elenco dei clienti.
+        // STEP 3: read the customer list.
         IReadOnlyList<CustomerRow> customers = await Ch01Shared.AllCustomersAsync(factory);
 
         // STEP 4: si restituisce l'elenco.

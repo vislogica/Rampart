@@ -2,13 +2,13 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch04;
 
-// Capitolo 4 — Configurazione e header di sicurezza.
-// I due casi si provano a mano dentro l'applicazione, nelle pagine vere:
-//   caso 4.1  la pagina «Utenti» /users, incorniciata dal sito del truffatore (porta 5002).
-//             Gli header sulle cornici si scrivono in Infrastructure/FrameProtection.cs.
-//   caso 4.2  il riepilogo del portale /portal/api/status, letto dal sito del truffatore.
-//             Il permesso CORS si scrive in Infrastructure/PortalEndpoints.cs.
-// Il codice chiama la versione vulnerabile o quella corretta secondo la prova in corso.
+// Chapter 4 — Configuration and security headers.
+// Both cases are tried by hand inside the application, on the real pages:
+//   case 4.1  the "Users" page /users, framed by the attacker's site (port 5002).
+//             The frame headers are written in Infrastructure/FrameProtection.cs.
+//   case 4.2  the portal summary /portal/api/status, read by the attacker's site.
+//             The CORS permission is written in Infrastructure/PortalEndpoints.cs.
+// The code calls the vulnerable or the secure version depending on the trial in progress.
 public sealed class Ch04Module : ILabChapterModule
 {
     public int Chapter => 4;
@@ -19,8 +19,8 @@ public sealed class Ch04Module : ILabChapterModule
         services.AddSingleton<ILabCase, Scenarios.OpenCorsCase>();
     }
 
-    // Niente indirizzi dedicati nell'applicazione. Si monta solo il "sito del truffatore", servito
-    // sulla porta 5002 (vedi Attacker/AttackerSite.cs), usato dalle prove a mano dei due casi.
+    // No dedicated addresses in the application. Only the "attacker's site" is mounted, served
+    // on port 5002 (see Attacker/AttackerSite.cs), used by the hands-on trials of both cases.
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
         Attacker.AttackerSite.Map(app);

@@ -2,24 +2,24 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch02.Scenarios;
 
-// Caso 2.1: nella ricerca ordini del portale, un termine costruito ad arte aggira la condizione
-// della query e restituisce gli ordini di tutti i clienti (SQL injection).
+// Case 2.1: in the portal order search, a crafted term gets around the query condition
+// and returns the orders of every customer (SQL injection).
 public sealed class SqlInjectionCase : Ch02Case
 {
     public override string Slug => "sql-injection";
-    public override string Title => "SQL injection nella ricerca";
+    public override string Title => "SQL injection in the search";
     public override string Summary =>
-        "Lumen Optics cerca tra i suoi ordini. Al posto di un numero scrive un pezzo di SQL e prova a vedere gli ordini di tutti i clienti.";
-    public override string BookReference => "capitolo 2, caso 2.1";
+        "Lumen Optics searches its orders. Instead of a number it types a piece of SQL and tries to see the orders of every customer.";
+    public override string BookReference => "chapter 2, case 2.1";
     public override CodeLocation VulnerableCode => new("Ch02.Injection/Vulnerable/OrderSearchReader.cs", "sql-injection-vulnerable");
     public override CodeLocation SecureCode => new("Ch02.Injection/Secure/OrderSearchReader.cs", "sql-injection-secure");
 
-    // I passi sono gli stessi nelle due versioni: cambia solo quello che risponde il server.
+    // The steps are the same in both versions: only the server's answer changes.
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel portale clienti, nella pagina «I miei ordini». In alto c'è la casella «Cerca un ordine per numero».",
-        "Scrivi `0105` e premi «Cerca»: compare solo l'ordine `ORD-2026-0105` di Lumen Optics. La barra degli indirizzi finisce con `/portal?search=0105`.",
-        "Ora scrivi nella casella `zzz' OR '1'='1' --` e premi «Cerca». Nessun ordine ha zzz nel numero.",
+        "After signing in you are in the customer portal, on the \"My orders\" page. At the top there is the \"Search an order by number\" box.",
+        "Type `0105` and press \"Search\": only order `ORD-2026-0105` of Lumen Optics appears. The address bar ends with `/portal?search=0105`.",
+        "Now type `zzz' OR '1'='1' --` in the box and press \"Search\". No order has zzz in its number.",
     ];
 
     public override ManualTrial Trial => new(
@@ -27,28 +27,28 @@ public sealed class SqlInjectionCase : Ch02Case
         StartPath: "/portal",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Compaiono tutti gli ordini di Paper & Co., anche quelli di Greenfield Studio, Sunrise Bakery e Northside Hardware, con le loro note. Lumen Optics cercava un numero che non esiste.",
-            Proves: "Il testo scritto nella casella è diventato parte della query. La condizione aggiunta, sempre vera, ha scavalcato anche il filtro sul cliente: il controllo del capitolo 1 c'era, ma l'iniezione lo ha aggirato.",
+            Expected: "All the Paper & Co. orders appear, including those of Greenfield Studio, Sunrise Bakery and Northside Hardware, with their notes. Lumen Optics was searching for a number that does not exist.",
+            Proves: "The text typed in the box became part of the query. The added condition, always true, also got around the customer filter: the chapter 1 check was there, but the injection bypassed it.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch02.Injection/Vulnerable/OrderSearchReader.cs",
-                Line: "sulla riga del STEP 3, `IEnumerable<Order> rows = await connection.QueryAsync<Order>(sql, parameters);`",
+                Line: "on the STEP 3 line, `IEnumerable<Order> rows = await connection.QueryAsync<Order>(sql, parameters);`",
                 Watch:
                 [
-                    "`term` vale `zzz' OR '1'='1' --`: è il testo scritto nella casella.",
-                    "`sql` finisce con `LIKE '%zzz' OR '1'='1' --%';`: il termine è entrato nel comando.",
-                    "Dopo F10 fino al STEP 4, `orders.Count` vale 6: gli ordini di tutti i clienti.",
+                    "`term` is `zzz' OR '1'='1' --`: the text typed in the box.",
+                    "`sql` ends with `LIKE '%zzz' OR '1'='1' --%';`: the term got into the command.",
+                    "After F10 up to STEP 4, `orders.Count` is 6: the orders of every customer.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Compare il messaggio «Nessun ordine trovato». Il termine è stato cercato così com'è, apici compresi, e nessun numero d'ordine lo contiene.",
-            Proves: "Con il parametro, il database riceve separati il testo della query e il valore da cercare. Quello che scrive il cliente resta un dato e non può cambiare il comando.",
+            Expected: "The message \"No orders found.\" appears. The term was searched as is, quotes included, and no order number contains it.",
+            Proves: "With the parameter, the database receives the query text and the value to search separately. What the customer types stays data and cannot change the command.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch02.Injection/Secure/OrderSearchReader.cs",
-                Line: "sulla riga del STEP 4, `IEnumerable<Order> rows = await connection.QueryAsync<Order>(sql, parameters);`",
+                Line: "on the STEP 4 line, `IEnumerable<Order> rows = await connection.QueryAsync<Order>(sql, parameters);`",
                 Watch:
                 [
-                    "`sql` non contiene il termine: finisce con `LIKE @pattern;`.",
-                    "`pattern` vale `%zzz' OR '1'='1' --%`: il testo scritto nella casella viaggia a parte.",
-                    "Dopo F10 fino al STEP 5, `orders.Count` vale 0.",
+                    "`sql` does not contain the term: it ends with `LIKE @pattern;`.",
+                    "`pattern` is `%zzz' OR '1'='1' --%`: the text typed in the box travels separately.",
+                    "After F10 up to STEP 5, `orders.Count` is 0.",
                 ])));
 }

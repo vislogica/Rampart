@@ -2,24 +2,24 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch03.Scenarios;
 
-// Caso 3.1: nella pagina di accesso si provano molte password di fila, senza che l'applicazione
-// blocchi i tentativi (forza bruta).
+// Case 3.1: on the sign-in page many passwords are tried in a row, without the application
+// blocking the attempts (brute force).
 public sealed class BruteForceCase : Ch03Case
 {
     public override string Slug => "brute-force";
-    public override string Title => "Password provate a tappeto";
+    public override string Title => "Passwords tried one after another";
     public override string Summary =>
-        "Nella pagina di accesso si sbaglia la password di Lumen Optics cinque volte di fila, poi si scrive quella giusta.";
-    public override string BookReference => "capitolo 3, caso 3.1";
+        "On the sign-in page the Lumen Optics password is entered wrong five times in a row, then the right one is typed.";
+    public override string BookReference => "chapter 3, case 3.1";
     public override CodeLocation VulnerableCode => new("Ch03.Authentication/Vulnerable/LoginChecker.cs", "brute-force-vulnerable");
     public override CodeLocation SecureCode => new("Ch03.Authentication/Secure/LoginChecker.cs", "brute-force-secure");
 
-    // I passi sono gli stessi nelle due versioni: cambia solo quello che risponde il server.
+    // The steps are the same in both versions: only the server's answer changes.
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Sei nella pagina di accesso di Rampart. Come nome utente scrivi `lumen` e come password `prova1`, poi premi «Accedi»: compare «Nome utente o password non corretti».",
-        "Ripeti con le password `prova2`, `prova3`, `prova4` e `prova5`: cinque tentativi sbagliati di fila.",
-        "Al sesto tentativo scrivi la password giusta, `Rampart-Demo-2026`, e premi «Accedi».",
+        "You are on the Rampart sign-in page. As username type `lumen` and as password `guess1`, then press \"Sign in\": \"Incorrect username or password.\" appears.",
+        "Repeat with the passwords `guess2`, `guess3`, `guess4` and `guess5`: five wrong attempts in a row.",
+        "On the sixth attempt type the right password, `Rampart-Demo-2026`, and press \"Sign in\".",
     ];
 
     public override ManualTrial Trial => new(
@@ -27,26 +27,26 @@ public sealed class BruteForceCase : Ch03Case
         StartPath: "/portal",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Ogni tentativo sbagliato riceve la stessa risposta, e al sesto entri nel portale di Lumen Optics. Nessuno ha contato gli errori.",
-            Proves: "Il server elabora tutti i tentativi, senza limiti. Un programma può provarne migliaia al minuto, con un elenco di password comuni, finché non trova quella giusta.",
+            Expected: "Every wrong attempt gets the same answer, and on the sixth you are in the Lumen Optics portal. Nobody counted the failures.",
+            Proves: "The server processes every attempt, with no limit. A program can try thousands a minute, with a list of common passwords, until it finds the right one.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch03.Authentication/Vulnerable/LoginChecker.cs",
-                Line: "sulla riga del STEP 2, `bool passwordIsCorrect = AuthEndpoints.VerifyPassword(user, password);`",
+                Line: "on the STEP 2 line, `bool passwordIsCorrect = AuthEndpoints.VerifyPassword(user, password);`",
                 Watch:
                 [
-                    "`password` vale `prova1`, poi `prova2` e così via: a ogni tentativo il codice arriva fin qui.",
-                    "Nessuna variabile conta gli errori: il sesto tentativo è trattato come il primo.",
+                    "`password` is `guess1`, then `guess2` and so on: on every attempt the code gets this far.",
+                    "No variable counts the failures: the sixth attempt is treated like the first.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "I primi cinque tentativi ricevono «Nome utente o password non corretti». Al sesto, anche con la password giusta, compare «Troppi tentativi sbagliati con questo nome utente» e non entri.",
-            Proves: "Il server conta gli errori per nome utente e, dopo 5, per 15 minuti non guarda nemmeno la password. Provarne migliaia diventa impraticabile. Il blocco si azzera quando inizi una nuova prova.",
+            Expected: "The first five attempts get \"Incorrect username or password.\". On the sixth, even with the right password, \"Too many failed attempts with this username\" appears and you do not get in.",
+            Proves: "The server counts failures per username and, after 5, does not even look at the password for 15 minutes. Trying thousands becomes impractical. The lock is cleared when you start a new trial.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch03.Authentication/Secure/LoginChecker.cs",
-                Line: "sulla riga del STEP 1, `bool isBlocked = throttle.IsBlocked(username);`",
+                Line: "on the STEP 1 line, `bool isBlocked = throttle.IsBlocked(username);`",
                 Watch:
                 [
-                    "Nei primi cinque tentativi, dopo F10, `isBlocked` vale false: il codice prosegue fino al STEP 4, che conta l'errore.",
-                    "Al sesto `isBlocked` vale true: il codice risponde subito, senza leggere la password.",
+                    "In the first five attempts, after F10, `isBlocked` is false: the code goes on to STEP 4, which counts the failure.",
+                    "On the sixth `isBlocked` is true: the code answers at once, without reading the password.",
                 ])));
 }

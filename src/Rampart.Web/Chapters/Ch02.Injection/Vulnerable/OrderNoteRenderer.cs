@@ -3,25 +3,25 @@ using Microsoft.AspNetCore.Components;
 
 namespace Rampart.Web.Chapters.Ch02.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
-// Prepara la nota mostrata dalla pagina dello staff /orders/{numero}.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
+// Prepares the note shown by the staff page /orders/{number}.
 public sealed class OrderNoteRenderer(DbConnectionFactory factory)
 {
     #region book: xss-vulnerable
-    // Caso 2.2. La nota l'ha scritta il cliente nel portale, ed è stata salvata nel database così
-    // com'è. Qui la si rilegge e la si mette nell'HTML senza codificarla: se contiene un comando
-    // per il browser, il browser di chi apre la pagina lo esegue.
+    // Case 2.2. The customer wrote the note in the portal, and it was saved in the database
+    // as is. Here it is read back and put into the HTML without encoding: if it contains a command
+    // for the browser, the browser of whoever opens the page runs it.
     public async Task<MarkupString> RenderAsync(int orderId)
     {
-        // STEP 1: si legge dal database la nota scritta dal cliente.
+        // STEP 1: read the note written by the customer from the database.
         string noteText = await Ch02Shared.OrderNoteAsync(factory, orderId);
 
-        // STEP 2: si costruisce l'HTML concatenando la nota così com'è.
-        // Se noteText vale  <img src=x onerror="alert('XSS')">  il comando diventa parte della pagina.
-        string html = $"<div class=\"nota\">{noteText}</div>";
+        // STEP 2: build the HTML by concatenating the note as is.
+        // If noteText is  <img src=x onerror="alert('XSS')">  the command becomes part of the page.
+        string html = $"<div class=\"note\">{noteText}</div>";
 
-        // STEP 3: MarkupString dice a Blazor "questo è HTML già pronto, non codificarlo".
-        // Il browser lo interpreta, ed esegue il comando nascosto nella nota.
+        // STEP 3: MarkupString tells Blazor "this is ready-made HTML, do not encode it".
+        // The browser interprets it, and runs the command hidden in the note.
         MarkupString markup = new MarkupString(html);
         return markup;
     }

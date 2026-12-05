@@ -2,23 +2,23 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch01.Scenarios;
 
-// Caso 1.1: un cliente legge l'ordine di un altro cambiando il numero nell'indirizzo (IDOR).
+// Case 1.1: a customer reads another customer's order by changing the number in the address (IDOR).
 public sealed class IdorCase : Ch01Case
 {
     public override string Slug => "idor";
-    public override string Title => "Ordine di un altro cliente";
+    public override string Title => "Another customer's order";
     public override string Summary =>
-        "Lumen Optics apre un suo ordine nel portale, cambia il numero nella barra degli indirizzi e prova a leggere un ordine di Greenfield Studio.";
-    public override string BookReference => "capitolo 1, caso 1.1";
+        "Lumen Optics opens one of its orders in the portal, changes the number in the address bar and tries to read an order of Greenfield Studio.";
+    public override string BookReference => "chapter 1, case 1.1";
     public override CodeLocation VulnerableCode => new("Ch01.AccessControl/Vulnerable/OrderDetailReader.cs", "idor-vulnerable");
     public override CodeLocation SecureCode => new("Ch01.AccessControl/Secure/OrderDetailReader.cs", "idor-secure");
 
-    // I passi sono gli stessi nelle due versioni: cambia solo quello che risponde il server.
+    // The steps are the same in both versions: only the server's answer changes.
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel portale clienti, nella pagina «I miei ordini». Ci sono i due ordini di Lumen Optics: `ORD-2026-0102` e `ORD-2026-0105`.",
-        "Clicca sul numero `ORD-2026-0102`: si apre il dettaglio dell'ordine. Guarda la barra degli indirizzi: finisce con `/portal/orders/2`. Il 2 è il numero con cui il database identifica l'ordine.",
-        "Nella barra degli indirizzi sostituisci il `2` finale con `1`, così l'indirizzo finisce con `/portal/orders/1`, e premi Invio. L'ordine 1 è di un altro cliente, Greenfield Studio.",
+        "After signing in you are in the customer portal, on the \"My orders\" page. There are the two Lumen Optics orders: `ORD-2026-0102` and `ORD-2026-0105`.",
+        "Click the number `ORD-2026-0102`: the order detail opens. Look at the address bar: it ends with `/portal/orders/2`. The 2 is the number the database uses to identify the order.",
+        "In the address bar replace the final `2` with `1`, so the address ends with `/portal/orders/1`, and press Enter. Order 1 belongs to another customer, Greenfield Studio.",
     ];
 
     public override ManualTrial Trial => new(
@@ -26,28 +26,28 @@ public sealed class IdorCase : Ch01Case
         StartPath: "/portal",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Si apre l'ordine `ORD-2026-0101` di Greenfield Studio, con le righe e il totale. Non è un ordine di Lumen Optics.",
-            Proves: "Il codice ha una vulnerabilità: legge l'ordine solo per numero e non controlla a quale cliente appartiene. Basta cambiare un numero nell'indirizzo per leggere i dati di un altro cliente.",
+            Expected: "Order `ORD-2026-0101` of Greenfield Studio opens, with its lines and total. It is not a Lumen Optics order.",
+            Proves: "The code has a vulnerability: it reads the order by number only and does not check which customer it belongs to. Changing a number in the address is enough to read another customer's data.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch01.AccessControl/Vulnerable/OrderDetailReader.cs",
-                Line: "sulla riga del STEP 1, `OrderDetail? order = await Ch01Shared.OrderByIdAsync(factory, orderId);`",
+                Line: "on the STEP 1 line, `OrderDetail? order = await Ch01Shared.OrderByIdAsync(factory, orderId);`",
                 Watch:
                 [
-                    "`orderId` vale 1: è il numero che hai scritto nella barra degli indirizzi.",
-                    "`user` è Lumen Optics, ma nessuna riga lo usa.",
-                    "Dopo F10, `order.CustomerName` vale \"Greenfield Studio\": il server ha letto l'ordine di un altro cliente.",
+                    "`orderId` is 1: the number you typed in the address bar.",
+                    "`user` is Lumen Optics, but no line uses it.",
+                    "After F10, `order.CustomerName` is \"Greenfield Studio\": the server read another customer's order.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Compare il messaggio «Ordine non trovato». L'ordine 1 esiste, ma non è di Lumen Optics: il server risponde come se non esistesse.",
-            Proves: "Il codice corretto impedisce di vedere l'ordine di un altro cliente: il server lega l'ordine al cliente collegato, qualunque numero si scriva nell'indirizzo.",
+            Expected: "The message \"Order not found\" appears. Order 1 exists, but it does not belong to Lumen Optics: the server answers as if it did not exist.",
+            Proves: "The secure code prevents seeing another customer's order: the server ties the order to the signed-in customer, whatever number is typed in the address.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch01.AccessControl/Secure/OrderDetailReader.cs",
-                Line: "sulla riga del STEP 1, `int? customerId = user.GetCustomerId();`",
+                Line: "on the STEP 1 line, `int? customerId = user.GetCustomerId();`",
                 Watch:
                 [
-                    "`orderId` vale 1: è il numero che hai scritto nella barra degli indirizzi.",
-                    "Dopo F10, `customerId` vale 2: è Lumen Optics, letto dall'utente collegato e non dall'indirizzo.",
-                    "Al STEP 3 `order` resta null: l'ordine 1 non è del cliente 2.",
+                    "`orderId` is 1: the number you typed in the address bar.",
+                    "After F10, `customerId` is 2: it is Lumen Optics, read from the signed-in user and not from the address.",
+                    "At STEP 3 `order` stays null: order 1 does not belong to customer 2.",
                 ])));
 }

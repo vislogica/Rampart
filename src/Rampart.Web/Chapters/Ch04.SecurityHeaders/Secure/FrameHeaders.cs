@@ -1,21 +1,21 @@
 namespace Rampart.Web.Chapters.Ch04.Secure;
 
-// VERSIONE CORRETTA.
-// Si chiama appena prima di mandare ogni risposta (vedi Infrastructure/FrameProtection.cs).
+// SECURE VERSION.
+// Called just before each response is sent (see Infrastructure/FrameProtection.cs).
 public static class FrameHeaders
 {
     #region book: clickjacking-secure
-    // Caso 4.1. Nessuna pagina di Rampart va mostrata dentro un altro sito. I due header si mettono
-    // su ogni risposta, non solo sulle pagine che ASP.NET Core protegge da solo: anche sugli
-    // endpoint e sui file.
+    // Case 4.1. No Rampart page should be shown inside another site. The two headers go on
+    // every response, not only on the pages ASP.NET Core protects on its own: on endpoints
+    // and files too.
     public static void Apply(HttpResponse response)
     {
-        // STEP 1: header vecchio, capito da tutti i browser: "questa pagina non va mai messa
-        // dentro una cornice".
+        // STEP 1: old header, understood by every browser: "this page must never be put
+        // inside a frame".
         response.Headers.XFrameOptions = "DENY";
 
-        // STEP 2: header moderno, stessa regola: nessun sito, nemmeno Rampart, può incorniciare
-        // la pagina.
+        // STEP 2: modern header, same rule: no site, not even Rampart, may frame
+        // the page.
         response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'";
     }
     #endregion

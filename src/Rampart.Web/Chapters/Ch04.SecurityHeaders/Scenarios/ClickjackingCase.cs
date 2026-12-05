@@ -2,25 +2,25 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch04.Scenarios;
 
-// Caso 4.1: una pagina di Rampart non vieta di essere mostrata dentro un altro sito (clickjacking).
+// Case 4.1: a Rampart page does not forbid being shown inside another site (clickjacking).
 public sealed class ClickjackingCase : Ch04Case
 {
     public override string Slug => "clickjacking";
-    public override string Title => "Pagina incorniciabile (clickjacking)";
+    public override string Title => "Frameable page (clickjacking)";
     public override string Summary =>
-        "Entri come l'amministratrice Anna Reed. Un sito esterno mostra, invisibile sotto un bottone esca, la pagina «Utenti» di Rampart, e ti fa disattivare un utente con un clic.";
-    public override string BookReference => "capitolo 4, caso 4.1";
+        "You sign in as the administrator Anna Reed. An outside site shows the Rampart \"Users\" page, invisible under a bait button, and makes you deactivate a user with one click.";
+    public override string BookReference => "chapter 4, case 4.1";
     public override CodeLocation VulnerableCode => new("Ch04.SecurityHeaders/Vulnerable/FrameHeaders.cs", "clickjacking-vulnerable");
     public override CodeLocation SecureCode => new("Ch04.SecurityHeaders/Secure/FrameHeaders.cs", "clickjacking-secure");
 
-    // I passi sono gli stessi nelle due versioni: cambia solo se la cornice mostra la pagina o resta vuota.
+    // The steps are the same in both versions: only whether the frame shows the page or stays empty changes.
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel pannello di amministrazione, come Anna Reed. Lascia aperta questa finestra: è il tuo gestionale, già collegato.",
-        "In una nuova scheda del browser vai all'indirizzo del sito del truffatore: `https://localhost:5002/coupon`. È un altro sito (porta 5002), non Rampart.",
-        "Metti la spunta su «Mostra la cornice nascosta»: vedi comparire, sbiadita, la pagina «Utenti» di Rampart, con il bottone «Disattiva» di Mark Bishop proprio sotto il bottone «Riscuoti il buono».",
-        "Togli di nuovo la spunta, così la cornice torna invisibile, e premi «Riscuoti il buono».",
-        "Torna alla prima finestra, la pagina «Utenti», e ricaricala: guarda lo stato di Mark Bishop.",
+        "After signing in you are in the administration panel, as Anna Reed. Leave this window open: it is your business app, already signed in.",
+        "In a new browser tab go to the address of the attacker's site: `https://localhost:5002/coupon`. It is another site (port 5002), not Rampart.",
+        "Check \"Show the hidden frame\": the Rampart \"Users\" page appears, faded, with Mark Bishop's \"Deactivate\" button right under the \"Claim your voucher\" button.",
+        "Uncheck it again, so the frame goes back to invisible, and press \"Claim your voucher\".",
+        "Go back to the first window, the \"Users\" page, and reload it: look at Mark Bishop's status.",
     ];
 
     public override ManualTrial Trial => new(
@@ -28,32 +28,32 @@ public sealed class ClickjackingCase : Ch04Case
         StartPath: "/users",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Con la cornice visibile vedi che «Riscuoti» sta sopra «Disattiva». Dopo il clic, Mark Bishop risulta disattivato: il tuo clic è arrivato alla pagina nascosta, non all'esca.",
-            Proves: "Rampart non vieta di essere mostrato dentro un altro sito. Il clic parte dal tuo browser, con la tua sessione di amministratrice: per il server sei tu che disattivi l'utente, e lo esegue.",
+            Expected: "With the frame visible you see that \"Claim\" sits over \"Deactivate\". After the click, Mark Bishop shows as deactivated: your click reached the hidden page, not the bait.",
+            Proves: "Rampart does not forbid being shown inside another site. The click starts from your browser, with your administrator session: to the server it is you deactivating the user, and it does it.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch04.SecurityHeaders/Vulnerable/FrameHeaders.cs",
-                Line: "sulla riga del STEP 1, `response.Headers.Remove(\"X-Frame-Options\");`",
+                Line: "on the STEP 1 line, `response.Headers.Remove(\"X-Frame-Options\");`",
                 Watch:
                 [
-                    "Negli strumenti per sviluppatori (F12), scheda Rete, apri la risposta di `/users`: non ci sono né `X-Frame-Options` né `Content-Security-Policy`. Senza quei due header il browser accetta di mostrare la pagina in una cornice.",
+                    "In the developer tools (F12), Network tab, open the response of `/users`: there is neither `X-Frame-Options` nor `Content-Security-Policy`. Without those two headers the browser agrees to show the page in a frame.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Con la spunta la cornice resta vuota: il browser si rifiuta di mostrare la pagina di Rampart dentro un altro sito. Il clic su «Riscuoti» non tocca Rampart, e Mark Bishop resta attivo.",
-            Proves: "I due header dicono al browser di non mostrare mai le pagine di Rampart dentro un altro sito. Senza la cornice, il clickjacking non ha su cosa agire.",
+            Expected: "When checked, the frame stays empty: the browser refuses to show the Rampart page inside another site. The click on \"Claim\" does not touch Rampart, and Mark Bishop stays active.",
+            Proves: "The two headers tell the browser never to show Rampart pages inside another site. Without the frame, clickjacking has nothing to act on.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch04.SecurityHeaders/Secure/FrameHeaders.cs",
-                Line: "sulla riga del STEP 2, `response.Headers.ContentSecurityPolicy = \"frame-ancestors 'none'\";`",
+                Line: "on the STEP 2 line, `response.Headers.ContentSecurityPolicy = \"frame-ancestors 'none'\";`",
                 Watch:
                 [
-                    "Nella scheda Rete la risposta di `/users` ora porta `X-Frame-Options: DENY` e `Content-Security-Policy: frame-ancestors 'none'`.",
-                    "Nella scheda Console del sito del truffatore compare l'errore del browser che rifiuta di mostrare la cornice.",
+                    "In the Network tab the response of `/users` now carries `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'`.",
+                    "In the Console tab of the attacker's site the browser's error appears, refusing to show the frame.",
                 ])));
 
-    // La prova si fa a mano nelle pagine vere: non c'è la prova automatica.
+    // The trial is done by hand on the real pages: there is no automatic trial.
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

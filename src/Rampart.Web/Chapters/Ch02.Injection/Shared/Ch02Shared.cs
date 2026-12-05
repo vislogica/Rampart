@@ -4,10 +4,10 @@ using Rampart.Web.Data;
 
 namespace Rampart.Web.Chapters.Ch02;
 
-// Dati e letture comuni ai due casi del capitolo 2.
+// Data and reads shared by the two chapter 2 cases.
 public static class Ch02Shared
 {
-    // L'inizio della query degli ordini: le due versioni del caso 2.1 aggiungono la condizione WHERE.
+    // The start of the orders query: the two versions of case 2.1 add the WHERE condition.
     public const string OrderSelect =
         """
         SELECT o.Id, o.Number, o.CustomerId, c.Name AS CustomerName, o.OrderDate, o.Status, o.Notes,
@@ -15,18 +15,18 @@ public static class Ch02Shared
           FROM SalesOrder o JOIN Customer c ON c.Id = o.CustomerId
         """;
 
-    // La nota di un ordine: un testo scritto dal cliente, quindi non fidato.
+    // The note of an order: a text written by the customer, so untrusted.
     public static async Task<string> OrderNoteAsync(DbConnectionFactory factory, int orderId)
     {
-        // STEP 1: si apre la connessione al database.
+        // STEP 1: open the database connection.
         await using DbConnection connection = await factory.OpenAsync();
 
-        // STEP 2: si legge la nota dell'ordine (null se l'ordine non ha una nota).
+        // STEP 2: read the order note (null if the order has no note).
         string sql = "SELECT Notes FROM SalesOrder WHERE Id = @orderId;";
         object parameters = new { orderId };
         string? note = await connection.ExecuteScalarAsync<string?>(sql, parameters);
 
-        // STEP 3: una nota mancante diventa un testo vuoto.
+        // STEP 3: a missing note becomes an empty text.
         if (note is null)
         {
             return "";

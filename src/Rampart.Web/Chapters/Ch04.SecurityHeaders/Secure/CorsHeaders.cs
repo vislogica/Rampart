@@ -1,22 +1,22 @@
 namespace Rampart.Web.Chapters.Ch04.Secure;
 
-// VERSIONE CORRETTA.
-// Decide quali siti possono leggere il riepilogo del portale (vedi Infrastructure/PortalEndpoints.cs).
+// SECURE VERSION.
+// Decides which sites may read the portal summary (see Infrastructure/PortalEndpoints.cs).
 public static class CorsHeaders
 {
-    // L'unico sito a cui è permesso leggere il riepilogo: il sito pubblico di Paper & Co.
+    // The only site allowed to read the summary: the public Paper & Co. website.
     private const string AllowedOrigin = "https://www.paperco.example";
 
     #region book: cors-secure
-    // Caso 4.2. Si risponde solo all'origine ammessa: qualunque altro sito non riceve il permesso
-    // di leggere i dati.
+    // Case 4.2. Only the allowed origin gets an answer: any other site does not receive permission
+    // to read the data.
     public static void Apply(HttpContext http)
     {
-        // STEP 1: si legge da quale sito arriva la richiesta (l'header Origin).
+        // STEP 1: read which site the request comes from (the Origin header).
         string origin = http.Request.Headers.Origin.ToString();
 
-        // STEP 2: il permesso si dà solo se il sito è esattamente quello ammesso. Per qualunque
-        // altro sito non si aggiunge nulla, e il browser non lascia leggere la risposta.
+        // STEP 2: permission is given only if the site is exactly the allowed one. For any
+        // other site nothing is added, and the browser does not let it read the response.
         bool originIsAllowed = origin == AllowedOrigin;
         if (originIsAllowed)
         {

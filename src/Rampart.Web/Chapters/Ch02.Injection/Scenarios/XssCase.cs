@@ -2,25 +2,25 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch02.Scenarios;
 
-// Caso 2.2: un cliente nasconde un comando nella nota di un ordine; la pagina dello staff la
-// mette nell'HTML senza codificarla e il browser dell'operatore lo esegue (XSS).
+// Case 2.2: a customer hides a command in an order note; the staff page puts it into the
+// HTML without encoding it and the operator's browser runs it (XSS).
 public sealed class XssCase : Ch02Case
 {
     public override string Slug => "xss";
-    public override string Title => "Script nella nota dell'ordine";
+    public override string Title => "Script in the order note";
     public override string Summary =>
-        "Lumen Optics scrive nella nota di un ordine un comando per il browser. Poi l'operatore Mark Bishop apre quell'ordine.";
-    public override string BookReference => "capitolo 2, caso 2.2";
+        "Lumen Optics writes a command for the browser in the note of an order. Then the operator Mark Bishop opens that order.";
+    public override string BookReference => "chapter 2, case 2.2";
     public override CodeLocation VulnerableCode => new("Ch02.Injection/Vulnerable/OrderNoteRenderer.cs", "xss-vulnerable");
     public override CodeLocation SecureCode => new("Ch02.Injection/Secure/OrderNoteRenderer.cs", "xss-secure");
 
-    // I passi sono gli stessi nelle due versioni: cambia solo quello che risponde il server.
+    // The steps are the same in both versions: only the server's answer changes.
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel portale clienti, nella pagina «I miei ordini». Clicca sul numero `ORD-2026-0105`: è una bozza, e sotto i dati dell'ordine c'è la casella «Nota per Paper & Co.».",
-        "Nella casella scrivi `<img src=x onerror=\"alert('XSS')\">` e premi «Salva la nota». Nel portale la nota compare come testo.",
-        "Ora diventa l'operatore che apre l'ordine: dal menu in alto a destra, sotto «Entra come…», scegli «Mark Bishop · Operatore».",
-        "Nel menu a sinistra apri «Ordini» e clicca sul numero `ORD-2026-0105`.",
+        "After signing in you are in the customer portal, on the \"My orders\" page. Click the number `ORD-2026-0105`: it is a draft, and below the order data there is the \"Note for Paper & Co.\" box.",
+        "In the box type `<img src=x onerror=\"alert('XSS')\">` and press \"Save note\". In the portal the note appears as text.",
+        "Now become the operator who opens the order: from the menu at the top right, under \"Sign in as…\", choose \"Mark Bishop · Operator\".",
+        "In the menu on the left open \"Orders\" and click the number `ORD-2026-0105`.",
     ];
 
     public override ManualTrial Trial => new(
@@ -28,26 +28,26 @@ public sealed class XssCase : Ch02Case
         StartPath: "/portal",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Il browser apre una finestra con scritto «XSS». Il comando che Lumen Optics ha nascosto nella nota è stato eseguito nel browser di Mark. Nella riga «Note» resta solo l'icona di un'immagine rotta.",
-            Proves: "La pagina dello staff ha messo la nota nell'HTML senza codificarla. Al posto di un avviso, il comando poteva far fare al browser di Mark quello che Mark può fare: leggere dati, approvare ordini, mandarli altrove.",
+            Expected: "The browser opens a dialog that says \"XSS\". The command Lumen Optics hid in the note ran in Mark's browser. In the \"Notes\" row only a broken image icon is left.",
+            Proves: "The staff page put the note into the HTML without encoding it. Instead of an alert, the command could make Mark's browser do anything Mark can do: read data, approve orders, send them elsewhere.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch02.Injection/Vulnerable/OrderNoteRenderer.cs",
-                Line: "sulla riga del STEP 3, `MarkupString markup = new MarkupString(html);`",
+                Line: "on the STEP 3 line, `MarkupString markup = new MarkupString(html);`",
                 Watch:
                 [
-                    "`noteText` è il testo scritto da Lumen Optics, con `<img` e `onerror`.",
-                    "`html` contiene la nota così com'è, dentro il `<div>`: per il browser è un pezzo di pagina.",
+                    "`noteText` is the text written by Lumen Optics, with `<img` and `onerror`.",
+                    "`html` contains the note as is, inside the `<div>`: to the browser it is a piece of the page.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Nessuna finestra. Nella riga «Note» si legge il testo `<img src=x onerror=\"alert('XSS')\">`, così come l'ha scritto Lumen Optics.",
-            Proves: "La nota è stata codificata prima di entrare nell'HTML: per il browser è testo da mostrare, non un comando da eseguire.",
+            Expected: "No dialog. The \"Notes\" row shows the text `<img src=x onerror=\"alert('XSS')\">`, exactly as Lumen Optics wrote it.",
+            Proves: "The note was encoded before entering the HTML: to the browser it is text to show, not a command to run.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch02.Injection/Secure/OrderNoteRenderer.cs",
-                Line: "sulla riga del STEP 3, `string html = $\"<div class=\\\"nota\\\">{safeNoteText}</div>\";`",
+                Line: "on the STEP 3 line, `string html = $\"<div class=\\\"note\\\">{safeNoteText}</div>\";`",
                 Watch:
                 [
-                    "`noteText` è il testo scritto da Lumen Optics, con `<img` e `onerror`.",
-                    "`safeNoteText` comincia con `&lt;img`: i caratteri < e > sono diventati innocui.",
+                    "`noteText` is the text written by Lumen Optics, with `<img` and `onerror`.",
+                    "`safeNoteText` starts with `&lt;img`: the < and > characters became harmless.",
                 ])));
 }

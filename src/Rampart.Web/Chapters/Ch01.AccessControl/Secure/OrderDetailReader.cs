@@ -4,29 +4,29 @@ using Rampart.Web.Data;
 
 namespace Rampart.Web.Chapters.Ch01.Secure;
 
-// VERSIONE CORRETTA.
-// Legge l'ordine mostrato dalla pagina del portale /portal/orders/{numero}.
+// SECURE VERSION.
+// Reads the order shown by the portal page /portal/orders/{number}.
 public sealed class OrderDetailReader(DbConnectionFactory factory)
 {
     #region book: idor-secure
-    // Caso 1.1. L'ordine si legge per numero e per cliente collegato insieme: se non è suo, non
-    // torna nulla. Il cliente si prende dall'utente collegato, mai dall'indirizzo.
+    // Case 1.1. The order is read by number and by signed-in customer together: if it is not theirs,
+    // nothing comes back. The customer is taken from the signed-in user, never from the address.
     public async Task<OrderDetail?> ReadAsync(int orderId, ClaimsPrincipal user)
     {
-        // STEP 1: si legge il cliente dall'utente collegato, non da quello che arriva nell'indirizzo.
+        // STEP 1: read the customer from the signed-in user, not from what arrives in the address.
         int? customerId = user.GetCustomerId();
 
-        // STEP 2: se l'utente non è un cliente del portale, non c'è nessun ordine da mostrare.
+        // STEP 2: if the user is not a portal customer, there is no order to show.
         if (customerId is null)
         {
             return null;
         }
 
-        // STEP 3: si legge l'ordine per numero E per cliente: se non è suo, non torna nulla.
+        // STEP 3: read the order by number AND by customer: if it is not theirs, nothing comes back.
         OrderDetail? order = await Ch01Shared.OrderForCustomerAsync(factory, orderId, customerId.Value);
 
-        // STEP 4: ordine inesistente o di un altro cliente: in tutti e due i casi null,
-        // e la pagina mostra "Ordine non trovato".
+        // STEP 4: order that does not exist or belongs to another customer: null in both cases,
+        // and the page shows "Order not found".
         return order;
     }
     #endregion
