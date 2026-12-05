@@ -2,9 +2,9 @@ using System.Data.Common;
 
 namespace Rampart.Web.Lab;
 
-// Ogni capitolo è un modulo: registra i suoi servizi, i suoi indirizzi
-// (versione vulnerabile e versione corretta) e, se servono, le sue tabelle.
-// Program.cs trova da solo tutte le classi che implementano questa interfaccia.
+// Each chapter is a module: it registers its services, its addresses
+// (vulnerable version and secure version) and, when needed, its tables.
+// Program.cs finds on its own every class that implements this interface.
 public interface ILabChapterModule
 {
     int Chapter { get; }

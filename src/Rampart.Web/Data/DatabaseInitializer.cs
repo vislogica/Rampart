@@ -5,7 +5,7 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Data;
 
-// Crea il database al primo avvio e lo riporta allo stato iniziale con "Ripristina i dati".
+// Creates the database on first start and puts it back to the initial state with "Reset data".
 public sealed class DatabaseInitializer(
     DbConnectionFactory factory,
     IEnumerable<ILabChapterModule> chapters,
@@ -38,11 +38,11 @@ public sealed class DatabaseInitializer(
             var tables = await db.QueryAsync<string>(
                 "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%';");
             foreach (var table in tables)
-                await db.ExecuteAsync($"DROP TABLE \"{table}\";"); // nomi letti dal catalogo, non dall'utente
+                await db.ExecuteAsync($"DROP TABLE \"{table}\";"); // names read from the catalog, not from the user
             await db.ExecuteAsync("PRAGMA foreign_keys = ON;");
             await CreateAndSeedAsync(db, ct);
             logStore.Clear();
-            logger.LogInformation("Dati ripristinati allo stato iniziale.");
+            logger.LogInformation("Data reset to the initial state.");
         }
         finally { Gate.Release(); }
     }
@@ -53,7 +53,7 @@ public sealed class DatabaseInitializer(
         await using var tx = await db.BeginTransactionAsync(ct);
         await db.ExecuteAsync(ReadSchema(), transaction: tx);
         await SeedData.InsertAsync(db, tx);
-        // Ogni capitolo può aggiungere le sue tabelle e i suoi dati.
+        // Each chapter can add its own tables and data.
         foreach (var chapter in chapters)
             await chapter.InitializeDatabaseAsync(db, tx, ct);
         await tx.CommitAsync(ct);
@@ -62,7 +62,7 @@ public sealed class DatabaseInitializer(
     private static string ReadSchema()
     {
         using var stream = typeof(DatabaseInitializer).Assembly.GetManifestResourceStream("Rampart.Schema.sql")
-            ?? throw new InvalidOperationException("Schema del database non trovato.");
+            ?? throw new InvalidOperationException("Database schema not found.");
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }

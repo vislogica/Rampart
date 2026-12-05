@@ -4,7 +4,7 @@ using Rampart.Web.Data;
 
 namespace Rampart.Web.Lab;
 
-// Base comune dei casi: gli strumenti che servono a quasi tutti gli attacchi.
+// Common base of the cases: the tools that almost every attack needs.
 public abstract class LabCaseBase : ILabCase
 {
     public abstract int Chapter { get; }
@@ -36,20 +36,20 @@ public abstract class LabCaseBase : ILabCase
 
     public abstract Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct);
 
-    // Indirizzo base della versione scelta: /lab/chNN/vulnerable oppure /lab/chNN/secure.
+    // Base address of the chosen version: /lab/chNN/vulnerable or /lab/chNN/secure.
     protected string Api(CodeVariant variant) => LabContext.BasePath(Chapter, variant);
 
-    // Legge un valore direttamente dal database, per verificare cosa è successo davvero.
+    // Reads a value straight from the database, to check what really happened.
     protected static async Task<T> ReadAsync<T>(LabContext context, string sql, object? args = null)
     {
         await using var db = await context.Services.GetRequiredService<DbConnectionFactory>().OpenAsync();
         return await db.QuerySingleAsync<T>(sql, args);
     }
 
-    // Scrive nel diario la risposta del server, con il messaggio d'errore se c'è.
+    // Writes the server response to the log, with the error message if there is one.
     protected static async Task LogResponseAsync(AttackRun run, HttpResponseMessage response, CancellationToken ct)
     {
-        var line = $"Risposta del server: {(int)response.StatusCode} {response.ReasonPhrase}";
+        var line = $"Server response: {(int)response.StatusCode} {response.ReasonPhrase}";
         if (!response.IsSuccessStatusCode && response.Content.Headers.ContentType?.MediaType == "application/problem+json")
         {
             var problem = await response.Content.ReadFromJsonAsync<ProblemBody>(ct);

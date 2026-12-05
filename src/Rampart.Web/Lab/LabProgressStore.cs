@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 
 namespace Rampart.Web.Lab;
 
-// Ricorda nel browser del lettore quali prove ha già fatto.
-// Un caso conta come provato quando l'attacco è stato eseguito su entrambe le versioni
-// (o solo su quella corretta, se la versione vulnerabile non c'è, come nel capitolo 5).
+// Remembers in the reader's browser which trials they have already done.
+// A case counts as tried when the attack has been run on both versions
+// (or only on the secure one, if there is no vulnerable version, as in chapter 5).
 public sealed class LabProgressStore(ProtectedLocalStorage storage)
 {
     private const string Key = "rampart-lab-progress";
@@ -18,7 +18,7 @@ public sealed class LabProgressStore(ProtectedLocalStorage storage)
         }
         catch (Exception)
         {
-            // Dati illeggibili (per esempio dopo un cambio delle chiavi): si riparte da zero.
+            // Unreadable data (for example after the keys change): start from scratch.
             return [];
         }
     }
@@ -32,26 +32,26 @@ public sealed class LabProgressStore(ProtectedLocalStorage storage)
 
     public static bool IsComplete(HashSet<string> done, ILabCase labCase)
     {
-        // STEP 1: la versione corretta va sempre provata.
+        // STEP 1: the secure version must always be tried.
         bool secureTried = done.Contains(LabRegistry.ProgressKey(labCase, CodeVariant.Secure));
         if (!secureTried)
         {
             return false;
         }
 
-        // STEP 2: capitolo di processo (nessun attacco da lanciare): basta aver segnato il controllo.
+        // STEP 2: process chapter (no attack to launch): marking the check is enough.
         if (labCase.IsProcess)
         {
             return true;
         }
 
-        // STEP 3: se il caso non ha la versione vulnerabile, basta la prova sulla versione corretta.
+        // STEP 3: if the case has no vulnerable version, the trial on the secure version is enough.
         if (!labCase.VulnerableAvailable)
         {
             return true;
         }
 
-        // STEP 4: altrimenti serve anche la prova sulla versione vulnerabile.
+        // STEP 4: otherwise the trial on the vulnerable version is needed too.
         bool vulnerableTried = done.Contains(LabRegistry.ProgressKey(labCase, CodeVariant.Vulnerable));
         return vulnerableTried;
     }

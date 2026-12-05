@@ -2,8 +2,8 @@ using MudBlazor;
 
 namespace Rampart.Web.Theme;
 
-// I colori di Rampart: verde acqua e grigio ardesia. Sono diversi da quelli di Vis Logica
-// perché Rampart è il gestionale (immaginario) di un'azienda, non il sito dell'autore.
+// Rampart's colors: teal and slate gray. They differ from the Vis Logica colors
+// because Rampart is the (fictional) business app of a company, not the author's website.
 public static class RampartTheme
 {
     public static MudTheme Default { get; } = new()

@@ -2,12 +2,12 @@ using System.Text.RegularExpressions;
 
 namespace Rampart.Web.Lab;
 
-// Un pezzo di riga e il suo genere (parola chiave, stringa, commento...); null = testo normale.
+// A piece of a line and its kind (keyword, string, comment...); null = plain text.
 public sealed record CodeToken(string Text, string? Kind);
 
-// Colorazione semplice del C#, come in un editor: basta a rendere il codice leggibile, non è un
-// analizzatore completo. Commenti a blocco e stringhe su più righe (""" ... """) sono seguiti
-// da una riga all'altra.
+// Simple C# coloring, as in an editor: enough to make the code readable, it is not a
+// full parser. Block comments and multi-line strings (""" ... """) are tracked
+// from one line to the next.
 public static partial class CSharpColorizer
 {
     private static readonly HashSet<string> Keywords =
@@ -22,7 +22,7 @@ public static partial class CSharpColorizer
         "where", "with", "and", "or", "not", "value",
     ];
 
-    // Le parole che cambiano il flusso: gli editor le colorano a parte.
+    // The words that change the flow: editors color them separately.
     private static readonly HashSet<string> ControlKeywords =
     [
         "if", "else", "switch", "case", "do", "for", "foreach", "in", "while", "break", "continue",
@@ -157,9 +157,9 @@ public static partial class CSharpColorizer
     {
         if (ControlKeywords.Contains(word)) return "ctl";
         if (Keywords.Contains(word)) return "kw";
-        // Seguito da "(" (anche dopo un generico <T>): è un metodo.
+        // Followed by "(" (also after a generic <T>): it is a method.
         if (CallFollows().IsMatch(line.AsSpan(stop))) return "fn";
-        // Iniziale maiuscola e non dopo un punto: è un tipo (Results, ZipArchive...).
+        // Capital initial and not after a dot: it is a type (Results, ZipArchive...).
         var before = line[..start].TrimEnd();
         if (char.IsUpper(word[0]) && !before.EndsWith('.')) return "type";
         return "id";
@@ -168,7 +168,7 @@ public static partial class CSharpColorizer
     [GeneratedRegex(@"^\s*(<[\w\s,<>?\[\].]*>)?\s*\(")]
     private static partial Regex CallFollows();
 
-    // Prefisso ($, @, $$...) e numero di virgolette di apertura, se a 'i' comincia una stringa.
+    // Prefix ($, @, $$...) and number of opening quotes, if a string starts at 'i'.
     private static (int Prefix, int Quotes) StringStart(string line, int i)
     {
         var p = i;
@@ -176,12 +176,12 @@ public static partial class CSharpColorizer
         var q = p;
         while (q < line.Length && line[q] == '"') q++;
         var quotes = q - p;
-        // "" da solo è la stringa vuota, non l'inizio di una stringa lunga.
+        // "" alone is the empty string, not the start of a long string.
         if (quotes == 2) quotes = 1;
         return (p - i, quotes);
     }
 
-    // Fine di una stringa "..." o di un carattere '.' con le sequenze \x.
+    // End of a "..." string or of a '.' character with \x sequences.
     private static int EndOfQuoted(string line, int i, char quote)
     {
         while (i < line.Length)
@@ -193,7 +193,7 @@ public static partial class CSharpColorizer
         return line.Length;
     }
 
-    // Fine di una stringa @"...", dove "" è una virgoletta; -1 se continua alla riga dopo.
+    // End of an @"..." string, where "" is a quote; -1 if it continues on the next line.
     private static int EndOfVerbatim(string line, int i)
     {
         while (i < line.Length)
@@ -211,7 +211,7 @@ public static partial class CSharpColorizer
     private static bool Starts(string line, int i, string text) =>
         string.CompareOrdinal(line, i, text, 0, text.Length) == 0;
 
-    // I pezzi consecutivi dello stesso genere si uniscono, per avere meno <span>.
+    // Consecutive pieces of the same kind are merged, to have fewer <span> tags.
     private static void Add(List<CodeToken> tokens, string text, string? kind)
     {
         if (text.Length == 0) return;

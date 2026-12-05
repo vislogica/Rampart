@@ -9,7 +9,7 @@ namespace Rampart.Web.Lab;
 
 public static class LabSetup
 {
-    // Trova i moduli dei capitoli (le classi che implementano ILabChapterModule) e li registra.
+    // Finds the chapter modules (the classes that implement ILabChapterModule) and registers them.
     public static IServiceCollection AddRampartLab(this IServiceCollection services)
     {
         var modules = typeof(LabSetup).Assembly.GetTypes()
@@ -38,9 +38,9 @@ public static class LabSetup
         foreach (var module in app.Services.GetServices<ILabChapterModule>())
             module.MapEndpoints(app);
 
-        // "Inizia la prova": si esce dall'applicazione, si ricorda caso e versione nel cookie
-        // della prova e si va alla pagina di login, come un utente che arriva da fuori.
-        // È un form con token antiforgery: un altro sito non può far partire una prova (né l'uscita).
+        // "Start the trial": sign out of the application, remember case and version in the trial
+        // cookie and go to the sign-in page, like a user arriving from outside.
+        // It is a form with an antiforgery token: another site cannot start a trial (nor sign you out).
         app.MapPost("/lab/trial/start", async ([FromForm] StartTrialForm form, HttpContext http, LabRegistry registry,
             IEnumerable<ILabStateReset> resets) =>
         {
@@ -61,8 +61,8 @@ public static class LabSetup
             return Results.LocalRedirect($"/login?returnUrl={Uri.EscapeDataString(labCase.Trial.StartPath)}");
         }).AllowAnonymous();
 
-        // Fine della prova: si cancella il cookie, si esce e si torna alla pagina del capitolo.
-        // Con Done=true la pagina del capitolo segna la prova come fatta.
+        // End of the trial: delete the cookie, sign out and go back to the chapter page.
+        // With Done=true the chapter page marks the trial as done.
         app.MapPost("/lab/trial/end", async ([FromForm] EndTrialForm form, HttpContext http,
             IEnumerable<ILabStateReset> resets) =>
         {
@@ -78,8 +78,8 @@ public static class LabSetup
             return Results.LocalRedirect(chapterPath);
         }).AllowAnonymous();
 
-        // "Entra come…": cambia utente senza password. Esiste solo perché Rampart è un'app
-        // dimostrativa, ed è attivo solo se Lab:AllowUserSwitch è true (vedi appsettings.Development.json).
+        // "Sign in as…": switches user without a password. It exists only because Rampart is a demo
+        // app, and it is active only if Lab:AllowUserSwitch is true (see appsettings.Development.json).
         if (app.Configuration.GetValue<bool>("Lab:AllowUserSwitch"))
         {
             app.MapPost("/lab/switch-user", async ([FromForm] SwitchUserForm form, HttpContext http, UserStore users) =>
@@ -111,9 +111,9 @@ public static class LabSetup
         public string? ReturnUrl { get; set; }
     }
 
-    // A ogni prova il database torna allo stato iniziale, come con «Ripristina i dati»: una prova
-    // non deve trovare i dati cambiati da quella prima (un IBAN cambiato, un cliente diventato
-    // amministratore, una riga d'ordine a un centesimo).
+    // On every trial the database goes back to its initial state, as with "Reset data": a trial
+    // must not find the data changed by the previous one (a changed bank account, a customer turned
+    // administrator, an order line at one cent).
     private sealed class DatabaseReset(Data.DatabaseInitializer database) : ILabStateReset
     {
         public Task ResetAsync() => database.ResetAsync();

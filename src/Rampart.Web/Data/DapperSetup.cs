@@ -5,9 +5,9 @@ using Dapper;
 
 namespace Rampart.Web.Data;
 
-// SQLite salva 556 come intero e 91.80 come decimale nella stessa colonna NUMERIC.
-// Dapper prepara la lettura sul tipo della prima riga e poi fallisce sulle altre:
-// questo convertitore trasforma sempre il valore in decimal.
+// SQLite stores 556 as an integer and 91.80 as a decimal in the same NUMERIC column.
+// Dapper prepares the read for the type of the first row and then fails on the others:
+// this converter always turns the value into a decimal.
 internal static class DapperSetup
 {
     [ModuleInitializer]

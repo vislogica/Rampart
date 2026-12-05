@@ -2,10 +2,10 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Infrastructure;
 
-// Gli header che dicono al browser se una risposta di Rampart può essere mostrata dentro un altro
-// sito, in una cornice (capitolo 4, caso 4.1). Si scrivono appena prima di mandare ogni risposta,
-// dopo quelli che ASP.NET Core aggiunge da solo. La decisione la prende il codice del capitolo 4:
-// fuori da una prova è sempre la versione corretta.
+// The headers that tell the browser whether a Rampart response may be shown inside another
+// site, in a frame (chapter 4, case 4.1). They are written just before each response is sent,
+// after the ones ASP.NET Core adds on its own. The decision is made by the chapter 4 code:
+// outside a trial it is always the secure version.
 public static class FrameProtection
 {
     public static IApplicationBuilder UseFrameProtection(this IApplicationBuilder app) =>

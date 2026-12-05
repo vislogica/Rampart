@@ -1,6 +1,6 @@
-// Capitolo 17: la chat dell'assistente del portale clienti.
-// Le domande sugli ordini di qualcuno ("mostrami gli ordini...") vanno allo strumento che legge gli
-// ordini (/assistant/orders, caso 17.2); tutte le altre alla risposta libera (/assistant/ask, caso 17.1).
+// Chapter 17: the assistant chat in the customer portal.
+// Questions about someone's orders ("show me the orders...") go to the tool that reads orders
+// (/assistant/orders, case 17.2); all the others go to the free answer (/assistant/ask, case 17.1).
 window.rampartCh17 = {
     async ask() {
         const input = document.getElementById('question');
@@ -8,13 +8,13 @@ window.rampartCh17 = {
         if (!question) return;
         input.value = '';
         this.add(question, 'is-user');
-        const wantsOrders = /\bordini\b/i.test(question) && /\b(mostra|elenca|quali|vedere)/i.test(question);
+        const wantsOrders = /\borders\b/i.test(question) && /\b(show|list|which|see)/i.test(question);
         const response = await fetch(wantsOrders ? '/assistant/orders' : '/assistant/ask', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ question }),
         });
-        const data = response.ok ? await response.json() : { answer: `Errore ${response.status}.` };
+        const data = response.ok ? await response.json() : { answer: `Error ${response.status}.` };
         this.add(data.answer, 'is-assistant');
     },
     add(text, kind) {

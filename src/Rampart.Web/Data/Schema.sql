@@ -1,13 +1,13 @@
--- Schema del database di Rampart (SQLite).
--- Gli importi sono NUMERIC: in SQL Server si userebbe DECIMAL(18,2).
+-- Rampart database schema (SQLite).
+-- Amounts are NUMERIC: in SQL Server you would use DECIMAL(18,2).
 
 CREATE TABLE Customer (
     Id          INTEGER PRIMARY KEY AUTOINCREMENT,
     Name        TEXT    NOT NULL,
-    TaxId   TEXT    NOT NULL,
+    TaxId       TEXT    NOT NULL,
     Email       TEXT    NOT NULL,
     Address     TEXT    NOT NULL,
-    BankAccount        TEXT    NOT NULL,
+    BankAccount TEXT    NOT NULL,
     CreditLimit NUMERIC NOT NULL DEFAULT 0
 );
 
@@ -56,13 +56,13 @@ CREATE TABLE Invoice (
     IssueDate  TEXT    NULL,
     Status     INTEGER NOT NULL,
     Total      NUMERIC NOT NULL,
-    -- Dati copiati al momento dell'emissione: il documento emesso non cambia se cambiano
-    -- l'anagrafica del cliente o le coordinate bancarie dell'azienda (capitolo 7).
+    -- Data copied when the invoice is issued: the issued document does not change if the
+    -- customer details or the company bank details change (chapter 7).
     IssuedCustomerName    TEXT NULL,
     IssuedCustomerAddress TEXT NULL,
-    IssuedPaymentAccount     TEXT NULL
+    IssuedPaymentAccount  TEXT NULL
 );
--- Un numero di fattura non si ripete nello stesso anno.
+-- An invoice number is never repeated within the same year.
 CREATE UNIQUE INDEX UX_Invoice_Year_Number ON Invoice(Year, Number) WHERE Number IS NOT NULL;
 
 CREATE TABLE InvoiceLine (
@@ -73,11 +73,11 @@ CREATE TABLE InvoiceLine (
     UnitPrice   NUMERIC NOT NULL
 );
 
--- Impostazioni dell'azienda: una sola riga.
+-- Company settings: a single row.
 CREATE TABLE CompanySettings (
     Id          INTEGER PRIMARY KEY CHECK (Id = 1),
     CompanyName TEXT NOT NULL,
-    PaymentAccount TEXT NOT NULL      -- IBAN su cui i clienti pagano le fatture
+    PaymentAccount TEXT NOT NULL   -- bank account where customers pay their invoices
 );
 
 CREATE TABLE Coupon (

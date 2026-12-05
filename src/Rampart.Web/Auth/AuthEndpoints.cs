@@ -7,9 +7,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Rampart.Web.Auth;
 
-// Accesso e uscita. Il controllo di nome e password lo fa il codice del capitolo 3 (caso 3.1):
-// fuori da una prova è sempre la versione corretta. Dove si torna dopo l'accesso, durante la prova
-// del caso 15.1, lo decide il codice del capitolo 15.
+// Sign-in and sign-out. The username and password check is done by the chapter 3 code (case 3.1):
+// outside a trial it is always the secure version. Where you go after sign-in, during the trial
+// of case 15.1, is decided by the chapter 15 code.
 public static class AuthEndpoints
 {
     public sealed class LoginForm
@@ -23,17 +23,17 @@ public static class AuthEndpoints
     {
         var auth = app.MapGroup("/auth").AllowAnonymous();
 
-        // [FromForm] fa scattare la verifica automatica del token antiforgery.
+        // [FromForm] triggers the automatic antiforgery token check.
         auth.MapPost("/login", async ([FromForm] LoginForm form, HttpContext http,
             Chapters.Ch03.Vulnerable.LoginChecker vulnerableChecker, Chapters.Ch03.Secure.LoginChecker secureChecker,
             ILogger<LoginForm> logger, ILoggerFactory loggerFactory) =>
         {
-            // Il Laboratorio decide quale versione del codice controlla la password (caso 3.1):
-            // fuori da una prova è sempre quella corretta, che blocca dopo 5 errori.
+            // The Lab decides which version of the code checks the password (case 3.1):
+            // outside a trial it is always the secure one, which locks after 5 failures.
             var trial = new LabTrialState(ActiveTrial.Parse(http.Request.Cookies[ActiveTrial.CookieName]));
 
-            // Caso 14.1 (segreti nel registro): durante la prova, il login reale registra il tentativo
-            // di accesso. La versione vulnerabile ci mette dentro la password in chiaro.
+            // Case 14.1 (secrets in the log): during the trial, the real sign-in logs the sign-in
+            // attempt. The vulnerable version puts the plain-text password in it.
             if (trial.Current is { Chapter: 14, CaseSlug: "secrets-in-log" })
             {
                 if (trial.VariantFor(14, "secrets-in-log") == CodeVariant.Vulnerable)
@@ -50,25 +50,25 @@ public static class AuthEndpoints
                 : secureChecker.CheckAsync;
             var result = await checker(form.Username ?? "", form.Password ?? "");
 
-            // Nella pagina di login arriva solo un codice: il testo del messaggio è fisso.
+            // Only a code reaches the sign-in page: the message text is fixed.
             var returnUrl = Uri.EscapeDataString(SafeReturnUrl(form.ReturnUrl));
             if (result.TooManyAttempts)
             {
-                logger.LogWarning("Accesso bloccato per troppi tentativi: utente {Username}.", Sanitize(form.Username));
+                logger.LogWarning("Sign-in locked after too many attempts: user {Username}.", Sanitize(form.Username));
                 return Results.LocalRedirect($"/login?error=2&returnUrl={returnUrl}");
             }
             if (result.User is not { } user)
             {
-                logger.LogWarning("Accesso fallito per l'utente {Username}.", Sanitize(form.Username));
+                logger.LogWarning("Sign-in failed for user {Username}.", Sanitize(form.Username));
                 return Results.LocalRedirect($"/login?error=1&returnUrl={returnUrl}");
             }
 
             await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
                 RampartClaims.CreatePrincipal(user, CookieAuthenticationDefaults.AuthenticationScheme));
-            logger.LogInformation("Accesso riuscito per l'utente {Username}.", user.Username);
+            logger.LogInformation("Sign-in succeeded for user {Username}.", user.Username);
 
-            // Caso 15.1 (open redirect): durante la prova, il ritorno dopo l'accesso lo gestisce la
-            // versione del codice del capitolo 15 scelta dal cookie della prova.
+            // Case 15.1 (open redirect): during the trial, the return after sign-in is handled by the
+            // version of the chapter 15 code chosen by the trial cookie.
             if (trial.Current is { Chapter: 15, CaseSlug: "open-redirect" })
             {
                 return trial.VariantFor(15, "open-redirect") == CodeVariant.Vulnerable
@@ -78,7 +78,7 @@ public static class AuthEndpoints
             return Results.LocalRedirect(SafeReturnUrl(form.ReturnUrl));
         });
 
-        // Anche l'uscita è un form con token antiforgery: un altro sito non può farla scattare.
+        // Sign-out is a form with an antiforgery token too: another site cannot trigger it.
         auth.MapPost("/logout", async (IFormCollection _, HttpContext http) =>
         {
             await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -86,8 +86,8 @@ public static class AuthEndpoints
         });
     }
 
-    // Hash finto: se l'utente non esiste si fa comunque la verifica, così il tempo di risposta
-    // non rivela quali nomi utente esistono (capitolo 3).
+    // Dummy hash: if the user does not exist the check still runs, so the response time
+    // does not reveal which usernames exist (chapter 3).
     private static readonly string DummyHash = new PasswordHasher<AppUser>().HashPassword(new AppUser(), "dummy-password");
 
     public static bool VerifyPassword(AppUser? user, string password)
@@ -98,14 +98,14 @@ public static class AuthEndpoints
         return user is { IsActive: true } && result != PasswordVerificationResult.Failed;
     }
 
-    // Accetta solo indirizzi locali dell'applicazione (capitolo 15, open redirect).
+    // Accepts only local addresses of the application (chapter 15, open redirect).
     public static string SafeReturnUrl(string? returnUrl) =>
         !string.IsNullOrEmpty(returnUrl) && returnUrl.StartsWith('/')
             && !returnUrl.StartsWith("//") && !returnUrl.StartsWith("/\\")
             ? returnUrl
             : "/";
 
-    // Toglie gli a capo prima di scrivere nel log (capitolo 2, iniezione nei log).
+    // Strips line breaks before writing to the log (chapter 2, log injection).
     private static string Sanitize(string? value) =>
         (value ?? "").Replace("\r", "").Replace("\n", "");
 }

@@ -3,15 +3,15 @@ using Microsoft.Data.Sqlite;
 
 namespace Rampart.Web.Data;
 
-// Crea le connessioni al database SQLite. Tutto il codice passa da qui.
+// Creates the connections to the SQLite database. All the code goes through here.
 public sealed class DbConnectionFactory
 {
     public DbConnectionFactory(IConfiguration configuration, IWebHostEnvironment environment)
     {
         var raw = configuration.GetConnectionString("Rampart")
-            ?? throw new InvalidOperationException("Manca la stringa di connessione 'Rampart'.");
+            ?? throw new InvalidOperationException("The 'Rampart' connection string is missing.");
         var builder = new SqliteConnectionStringBuilder(raw);
-        // Un percorso relativo si intende rispetto alla cartella del progetto.
+        // A relative path is taken relative to the project folder.
         if (!Path.IsPathRooted(builder.DataSource))
             builder.DataSource = Path.Combine(environment.ContentRootPath, builder.DataSource);
         Directory.CreateDirectory(Path.GetDirectoryName(builder.DataSource)!);

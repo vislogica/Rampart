@@ -1,8 +1,8 @@
 namespace Rampart.Web.Lab;
 
-// Legge i sorgenti dei capitoli (inclusi nell'assembly) e ne estrae le regioni
-// "#region book: nome". Le stesse regioni finiscono nel libro: il codice stampato
-// è sempre quello che compila e gira.
+// Reads the chapter sources (embedded in the assembly) and extracts their
+// "#region book: name" regions. The same regions end up in the book: the printed code
+// is always the code that compiles and runs.
 public sealed record Snippet(string File, int FirstLine, IReadOnlyList<string> Lines);
 
 public static class SourceSnippets
@@ -38,7 +38,7 @@ public static class SourceSnippets
     {
         var name = "Chapters/" + file.Replace('\\', '/').TrimStart('/').Replace("Chapters/", "");
         var assembly = typeof(SourceSnippets).Assembly;
-        // L'SDK può salvare i nomi delle sottocartelle con "\" o con "/": si accettano entrambi.
+        // The SDK may store subfolder names with "\" or with "/": both are accepted.
         var resource = assembly.GetManifestResourceNames()
             .FirstOrDefault(n => n.Replace('\\', '/').Equals(name, StringComparison.OrdinalIgnoreCase));
         if (resource is null) return null;

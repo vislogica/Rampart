@@ -2,9 +2,9 @@ using System.Text.Json;
 
 namespace Rampart.Web.Lab;
 
-// Le righe da evidenziare in rosso (vulnerabile) o in verde (corretto) per ogni regione di codice.
-// Sono le stesse del libro: Highlights.json riporta i segnaposto "evidenzia=" dei capitoli.
-// Una riga si evidenzia se contiene uno dei frammenti indicati per la sua regione.
+// The lines to highlight in red (vulnerable) or green (secure) for each code region.
+// They are the same as in the book: Highlights.json carries the chapters' "highlight=" markers.
+// A line is highlighted if it contains one of the fragments listed for its region.
 public static class CodeHighlights
 {
     private static readonly Lazy<IReadOnlyDictionary<string, string[]>> All = new(Load);

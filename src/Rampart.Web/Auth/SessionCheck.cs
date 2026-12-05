@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace Rampart.Web.Auth;
 
-// A ogni richiesta con il cookie di sessione, ASP.NET Core chiede qui se il cookie vale ancora
-// (evento OnValidatePrincipal, registrato in Program.cs). La decisione la prende il codice del
-// capitolo 3 (caso 3.2): fuori da una prova è sempre la versione corretta.
+// On every request with the session cookie, ASP.NET Core asks here whether the cookie is still valid
+// (OnValidatePrincipal event, registered in Program.cs). The decision is made by the chapter 3
+// code (case 3.2): outside a trial it is always the secure version.
 public static class SessionCheck
 {
     public static async Task ValidateAsync(CookieValidatePrincipalContext context)
@@ -19,8 +19,8 @@ public static class SessionCheck
             ? await services.GetRequiredService<Chapters.Ch03.Vulnerable.SessionValidator>().IsStillValidAsync(context.Principal)
             : await services.GetRequiredService<Chapters.Ch03.Secure.SessionValidator>().IsStillValidAsync(context.Principal);
 
-        // Sessione non più valida: la richiesta continua come se l'utente non fosse collegato,
-        // e il cookie viene cancellato.
+        // Session no longer valid: the request goes on as if the user were not signed in,
+        // and the cookie is deleted.
         if (!isValid)
         {
             context.RejectPrincipal();

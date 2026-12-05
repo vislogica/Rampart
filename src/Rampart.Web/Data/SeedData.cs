@@ -5,14 +5,14 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Rampart.Web.Data;
 
-// I dati iniziali di Paper & Co. Sono sempre gli stessi, così gli esempi del libro
-// trovano gli stessi clienti, ordini e numeri di fattura.
+// The initial data of Paper & Co. It is always the same, so the examples in the book
+// find the same customers, orders and invoice numbers.
 public static class SeedData
 {
-    // Password di tutti gli utenti dimostrativi. È scritta nel README: serve solo in locale.
+    // Password of all demo users. It is written in the README: it is meant for local use only.
     public const string DemoPassword = "Rampart-Demo-2026";
 
-    // IBAN aziendale iniziale: è quello stampato sulle fatture già emesse (capitolo 7).
+    // Initial company bank account: the one printed on the invoices already issued (chapter 7).
     public const string PaymentAccount = "ABA 044000037 ACCT 1180-0098-7654";
 
     public static readonly (string Username, string DisplayName, string Email, UserRole Role, int? CustomerId)[] Users =

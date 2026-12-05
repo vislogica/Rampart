@@ -3,8 +3,8 @@ using Rampart.Web.Domain;
 
 namespace Rampart.Web.Data;
 
-// Le letture usate dalle pagine del gestionale. Non contengono vulnerabilità:
-// il codice vulnerabile vive solo nelle cartelle Chapters/*/Vulnerable.
+// The reads used by the business-app pages. They contain no vulnerabilities:
+// the vulnerable code lives only in the Chapters/*/Vulnerable folders.
 public sealed class RampartQueries(DbConnectionFactory factory)
 {
     private const string OrderSelect =
@@ -39,7 +39,7 @@ public sealed class RampartQueries(DbConnectionFactory factory)
         return (await db.QueryAsync<Order>(OrderSelect + " ORDER BY o.OrderDate DESC;")).AsList();
     }
 
-    // Il dettaglio di un ordine per lo staff, che vede gli ordini di tutti i clienti.
+    // The detail of an order for staff, who see the orders of every customer.
     public async Task<Order?> GetOrderAsync(int orderId)
     {
         await using var db = await factory.OpenAsync();
@@ -53,7 +53,7 @@ public sealed class RampartQueries(DbConnectionFactory factory)
             "SELECT * FROM OrderLine WHERE OrderId = @orderId ORDER BY Id;", new { orderId })).AsList();
     }
 
-    // Il portale clienti legge sempre filtrando per il cliente dell'utente collegato.
+    // The customer portal always reads filtering by the customer of the signed-in user.
     public async Task<IReadOnlyList<Order>> GetOrdersForCustomerAsync(int customerId)
     {
         await using var db = await factory.OpenAsync();
@@ -62,8 +62,8 @@ public sealed class RampartQueries(DbConnectionFactory factory)
             new { customerId })).AsList();
     }
 
-    // Il cliente cambia la nota solo dei propri ordini, e solo finché sono in bozza.
-    // Restituisce false se l'ordine non è suo o non è più in bozza.
+    // The customer changes the note only on their own orders, and only while they are drafts.
+    // Returns false if the order is not theirs or is no longer a draft.
     public async Task<bool> UpdateDraftOrderNoteAsync(int orderId, int customerId, string? notes)
     {
         await using var db = await factory.OpenAsync();

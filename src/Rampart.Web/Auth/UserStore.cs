@@ -36,8 +36,8 @@ public static class RampartClaims
 
 public static class Policies
 {
-    public const string Staff = "Staff";        // amministratori e operatori di Paper & Co.
-    public const string Customer = "Customer";  // utenti del portale clienti
+    public const string Staff = "Staff";        // Paper & Co. administrators and operators
+    public const string Customer = "Customer";  // customer portal users
 }
 
 public sealed class UserStore(DbConnectionFactory factory)
@@ -61,7 +61,7 @@ public sealed class UserStore(DbConnectionFactory factory)
         return (await db.QueryAsync<AppUser>("SELECT * FROM AppUser WHERE IsActive = 1 ORDER BY Role, DisplayName;")).AsList();
     }
 
-    // Tutti gli utenti, attivi e disattivati: li vede l'amministratore nella pagina /users.
+    // All users, active and deactivated: the administrator sees them on the /users page.
     public async Task<IReadOnlyList<AppUser>> GetAllAsync()
     {
         await using var db = await factory.OpenAsync();

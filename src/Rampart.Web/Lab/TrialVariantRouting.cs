@@ -2,15 +2,15 @@ using Microsoft.AspNetCore.Routing.Matching;
 
 namespace Rampart.Web.Lab;
 
-// Un indirizzo vero dell'applicazione registrato due volte, una per versione del codice.
-// I capitoli che scrivono gli endpoint direttamente (Map...) registrano lo stesso indirizzo
-// con la versione vulnerabile e con quella corretta; a ogni richiesta risponde quella scelta
-// dal cookie della prova. Fuori da una prova risponde sempre la corretta.
+// A real application address registered twice, once per version of the code.
+// Chapters that write their endpoints directly (Map...) register the same address
+// with the vulnerable version and with the secure one; on each request the one chosen
+// by the trial cookie answers. Outside a trial the secure one always answers.
 public sealed record TrialVariantMetadata(int Chapter, string CaseSlug, CodeVariant Variant);
 
 public static class TrialVariantRouting
 {
-    // Il gruppo degli endpoint di una versione: stesso indirizzo dell'altra, risponde solo quando tocca a lui.
+    // The endpoint group of one version: same address as the other, it answers only when it is its turn.
     public static RouteGroupBuilder MapTrialVariant(this IEndpointRouteBuilder app, int chapter, string caseSlug, CodeVariant variant)
     {
         var group = app.MapGroup("");
@@ -19,7 +19,7 @@ public static class TrialVariantRouting
     }
 }
 
-// Durante la scelta dell'endpoint scarta la versione che non è in prova.
+// While the endpoint is being chosen, it discards the version that is not being tried.
 public sealed class TrialVariantMatcherPolicy : MatcherPolicy, IEndpointSelectorPolicy
 {
     public override int Order => 0;

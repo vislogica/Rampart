@@ -1,63 +1,63 @@
 namespace Rampart.Web.Lab;
 
-// Le due versioni del codice di ogni caso.
+// The two versions of the code of each case.
 public enum CodeVariant { Vulnerable, Secure }
 
 public enum AttackOutcome { NotRun, Succeeded, Blocked, Error }
 
-// Un file sorgente e la regione "#region book: ..." da mostrare a video e nel libro.
+// A source file and the "#region book: ..." region to show on screen and in the book.
 public sealed record CodeLocation(string File, string Region);
 
-// Un caso del Laboratorio: un attacco dimostrativo che si prova sulle due versioni.
+// A Lab case: a demo attack you try on the two versions.
 public interface ILabCase
 {
     int Chapter { get; }
     string Slug { get; }               // parte dell'indirizzo: /lab/ch07/{Slug}
     string Title { get; }
-    string Summary { get; }            // due righe: cosa dimostra il caso
-    string BookReference { get; }      // per esempio "capitolo 7, caso 7.1"
+    string Summary { get; }            // two lines: what the case proves
+    string BookReference { get; }      // for example "chapter 7, case 7.1"
     string Owasp { get; }
     string Iso27001 { get; }
     CodeLocation VulnerableCode { get; }
     CodeLocation SecureCode { get; }
-    string TestClass { get; }          // dove stanno i test automatici del caso
+    string TestClass { get; }          // where the case's automated tests live
 
-    // false quando la versione vulnerabile e l'attacco non sono ancora inclusi nel progetto:
-    // l'interruttore "Vulnerabile" resta disabilitato e si può vedere solo la versione corretta.
+    // false when the vulnerable version and the attack are not yet included in the project:
+    // the "Vulnerable" switch stays disabled and only the secure version can be seen.
     bool VulnerableAvailable => true;
 
-    // true per i capitoli "di processo" (il 5, supply chain): non c'è un attacco da lanciare
-    // nell'applicazione, la vulnerabilità sta in un pacchetto e si scopre con un comando. La pagina
-    // del capitolo mostra una scheda informativa autosufficiente, non il pulsante "Prova".
+    // true for "process" chapters (5, supply chain): there is no attack to launch
+    // in the application, the vulnerability lives in a package and a command reveals it. The
+    // chapter page shows a self-contained information card, not the "Try" button.
     bool IsProcess => false;
 
-    // Per i capitoli di processo, il comando da eseguire nel terminale (mostrato nella scheda).
+    // For process chapters, the command to run in the terminal (shown on the card).
     string? ProcessCommand => null;
 
-    // Per i capitoli di processo, i passi della prova mostrati nella scheda (come nel libro).
+    // For process chapters, the trial steps shown on the card (as in the book).
     IReadOnlyList<string> ProcessSteps => [];
 
-    // Il nome di una pagina dimostrativa da provare a mano, se il caso ne ha una (per esempio
-    // "my-invoices"). La pagina del caso mostra il pulsante per aprirla, nella versione scelta:
-    // /lab/chNN/vulnerable/{ManualPage} oppure /lab/chNN/secure/{ManualPage}.
+    // The name of a demo page to try by hand, if the case has one (for example
+    // "my-invoices"). The case page shows the button to open it, in the chosen version:
+    // /lab/chNN/vulnerable/{ManualPage} or /lab/chNN/secure/{ManualPage}.
     string? ManualPage => null;
 
-    // Le istruzioni della prova a mano, mostrate sopra il pulsante che apre ManualPage.
+    // The instructions of the hands-on trial, shown above the button that opens ManualPage.
     string? ManualHint => null;
 
-    // La prova a mano: il lettore entra nell'applicazione e fa l'attacco da solo. Quando c'è,
-    // la pagina del capitolo mostra i passi delle due versioni e il pulsante "Inizia la prova".
+    // The hands-on trial: the reader signs in to the application and runs the attack alone. When present,
+    // the chapter page shows the steps for both versions and the "Start the trial" button.
     ManualTrial? Trial => null;
 
-    // Gli utenti (username) con cui la prova automatica entra da sola, qualunque sia l'utente
-    // scelto nella tendina in alto. Vuoto: la prova non entra con nessun utente.
+    // The users (username) the automatic trial signs in as on its own, whatever the user
+    // chosen in the menu at the top. Empty: the trial does not sign in as any user.
     IReadOnlyList<string> LabUsers => [];
 
-    // Esegue l'attacco contro la versione scelta e scrive ogni passo in run.
+    // Runs the attack against the chosen version and writes every step to run.
     Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct);
 }
 
-// Il diario di un attacco: i passi con l'orario e l'esito finale.
+// The log of an attack: the steps with their time and the final outcome.
 public sealed class AttackRun
 {
     private readonly List<AttackStep> _steps = [];
@@ -71,8 +71,8 @@ public sealed class AttackRun
 
     public void Log(string text) => _steps.Add(new AttackStep(_clock.GetLocalNow().DateTime, text));
 
-    // Un passo con un testo lungo da mostrare così com'è (per esempio la risposta del server),
-    // in un riquadro a carattere fisso che conserva gli a capo.
+    // A step with a long text to show as is (for example the server response),
+    // in a fixed-width box that keeps the line breaks.
     public void Log(string text, string detail) => _steps.Add(new AttackStep(_clock.GetLocalNow().DateTime, text, detail));
 
     public void Succeeded(string why) { Outcome = AttackOutcome.Succeeded; Verdict = why; }
@@ -84,20 +84,20 @@ public sealed class AttackRun
 
 public sealed record AttackStep(DateTime At, string Text, string? Detail = null);
 
-// Quello che serve a un attacco: i servizi dell'app e un client HTTP verso l'app stessa.
+// What an attack needs: the app services and an HTTP client pointing at the app itself.
 public sealed class LabContext(IServiceProvider services, ILabClientFactory clients)
 {
     public IServiceProvider Services { get; } = services;
     public ILabClientFactory Clients { get; } = clients;
 
-    // Ogni prova parte dai dati iniziali, così il risultato non dipende dalle prove precedenti.
+    // Every trial starts from the initial data, so the result does not depend on earlier trials.
     public async Task ResetDataAsync(AttackRun run, CancellationToken ct)
     {
         await Services.GetRequiredService<Data.DatabaseInitializer>().ResetAsync(ct);
         run.Log("Dati riportati allo stato iniziale.");
     }
 
-    // Le due versioni di ogni capitolo hanno indirizzi diversi: /lab/ch07/vulnerable/... e /lab/ch07/secure/...
+    // The two versions of each chapter have different addresses: /lab/ch07/vulnerable/... and /lab/ch07/secure/...
     public static string BasePath(int chapter, CodeVariant variant) =>
         $"/lab/{ChapterCatalog.Slug(chapter)}/{(variant == CodeVariant.Vulnerable ? "vulnerable" : "secure")}";
 }

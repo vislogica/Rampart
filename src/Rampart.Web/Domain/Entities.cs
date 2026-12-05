@@ -1,7 +1,7 @@
 namespace Rampart.Web.Domain;
 
-// Il dominio di Paper & Co., distributore immaginario di forniture per ufficio.
-// Sono classi semplici: Dapper le riempie leggendo le colonne con lo stesso nome.
+// The domain of Paper & Co., a fictional office supplies distributor.
+// They are plain classes: Dapper fills them by reading the columns with the same name.
 
 public enum UserRole { Admin = 0, Operator = 1, Customer = 2 }
 
@@ -17,7 +17,7 @@ public sealed class AppUser
     public string Email { get; init; } = "";
     public string PasswordHash { get; init; } = "";
     public UserRole Role { get; init; }
-    public int? CustomerId { get; init; }   // valorizzato solo per gli utenti del portale clienti
+    public int? CustomerId { get; init; }   // set only for customer portal users
     public bool IsActive { get; init; }
 }
 
@@ -69,7 +69,7 @@ public sealed class Invoice
     public string CustomerName { get; init; } = "";
     public int? OrderId { get; init; }
     public int Year { get; init; }
-    public int? Number { get; init; }        // assegnato all'emissione: la bozza non ha numero
+    public int? Number { get; init; }        // assigned on issue: a draft has no number
     public DateTime? IssueDate { get; init; }
     public InvoiceStatus Status { get; init; }
     public decimal Total { get; init; }
@@ -95,7 +95,7 @@ public sealed class Coupon
     public int? UsedByOrderId { get; init; }
 }
 
-// Le impostazioni dell'azienda (una sola riga): l'IBAN su cui i clienti pagano le fatture.
+// The company settings (a single row): the bank account where customers pay their invoices.
 public sealed class CompanySettings
 {
     public string CompanyName { get; init; } = "";

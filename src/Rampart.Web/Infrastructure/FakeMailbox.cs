@@ -4,7 +4,7 @@ using Rampart.Web.Domain;
 
 namespace Rampart.Web.Infrastructure;
 
-// Rampart non spedisce email vere: le salva nella "posta finta", visibile dal menu.
+// Rampart does not send real emails: it stores them in the "fake mailbox", reachable from the menu.
 public interface IEmailSender
 {
     Task SendAsync(string recipient, string subject, string htmlBody, CancellationToken ct = default);

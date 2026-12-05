@@ -1,38 +1,38 @@
 namespace Rampart.Web.Lab;
 
-// La prova a mano di un caso: il lettore entra nell'applicazione con l'utente indicato e fa
-// l'attacco da solo, come farebbe un utente vero (barra degli indirizzi, moduli, pulsanti).
-//   Username   con chi entrare (la password è la stessa per tutti gli utenti dimostrativi)
-//   StartPath  la pagina da cui parte la prova, subito dopo l'accesso
+// The hands-on trial of a case: the reader signs in to the application with the named user and
+// runs the attack alone, as a real user would (address bar, forms, buttons).
+//   Username   who to sign in as (the password is the same for every demo user)
+//   StartPath  the page where the trial starts, right after sign-in
 public sealed record ManualTrial(
     string Username,
     string StartPath,
     TrialInstructions Vulnerable,
     TrialInstructions Secure);
 
-// Le istruzioni di una delle due versioni.
-//   Steps       i passi da fare, in ordine; il testo tra `apici inversi` è mostrato come codice
-//   Expected    cosa deve succedere
-//   Proves      cosa dimostra il risultato
-//   Breakpoint  dove fermarsi con il debugger per seguire la richiesta riga per riga
+// The instructions for one of the two versions.
+//   Steps       the steps to take, in order; text between `backticks` is shown as code
+//   Expected    what should happen
+//   Proves      what the result proves
+//   Breakpoint  where to stop with the debugger to follow the request line by line
 public sealed record TrialInstructions(
     IReadOnlyList<string> Steps,
     string Expected,
     string Proves,
     BreakpointHint Breakpoint);
 
-//   File   il file, a partire dalla cartella del progetto (src/Rampart.Web/...)
-//   Line   la riga su cui mettere il punto di interruzione, descritta a parole
-//   Watch  le variabili da guardare nella finestra Variabili locali, con cosa aspettarsi
+//   File   the file, starting from the project folder (src/Rampart.Web/...)
+//   Line   the line to set the breakpoint on, described in words
+//   Watch  the variables to look at in the Locals window, with what to expect
 public sealed record BreakpointHint(string File, string Line, IReadOnlyList<string> Watch);
 
-// La prova in corso: quale caso e quale versione del codice.
-// Vive nel cookie "Rampart.Prova", scritto quando il lettore preme "Inizia la prova" nella pagina
-// del capitolo e cancellato quando la termina. Sceglie solo quale versione del codice risponde:
-// non dà nessun permesso, quindi non serve proteggerlo.
+// The trial in progress: which case and which version of the code.
+// It lives in the "Rampart.Trial" cookie, written when the reader presses "Start the trial" on the
+// chapter page and deleted when they finish it. It only chooses which version of the code answers:
+// it grants no permission, so it needs no protection.
 public sealed record ActiveTrial(int Chapter, string CaseSlug, CodeVariant Variant)
 {
-    public const string CookieName = "Rampart.Prova";
+    public const string CookieName = "Rampart.Trial";
 
     public string ToCookieValue() => $"{Chapter}|{CaseSlug}|{Variant}";
 
@@ -47,14 +47,14 @@ public sealed record ActiveTrial(int Chapter, string CaseSlug, CodeVariant Varia
     }
 }
 
-// Passata a tutte le pagine (valore a cascata): le pagine dell'applicazione la usano per sapere
-// quale versione del codice chiamare.
+// Passed to every page (cascading value): the application pages use it to know
+// which version of the code to call.
 public sealed class LabTrialState(ActiveTrial? current)
 {
     public ActiveTrial? Current { get; } = current;
 
-    // La versione del codice da usare per un caso. Fuori da una prova, e nei casi diversi da
-    // quello in prova, l'applicazione usa sempre la versione corretta.
+    // The version of the code to use for a case. Outside a trial, and in cases other than
+    // the one being tried, the application always uses the secure version.
     public CodeVariant VariantFor(int chapter, string caseSlug)
     {
         if (Current is null) return CodeVariant.Secure;

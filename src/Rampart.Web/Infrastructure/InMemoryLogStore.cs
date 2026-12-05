@@ -1,7 +1,7 @@
 namespace Rampart.Web.Infrastructure;
 
-// Registro in memoria: tiene le ultime righe di log, mostrate nella pagina "Registro".
-// I capitoli sui log (2 e 14) mostrano cosa finisce qui dentro.
+// In-memory log: keeps the latest log lines, shown on the "Log" page.
+// The logging chapters (2 and 14) show what ends up in here.
 public sealed record LogRecord(DateTime At, LogLevel Level, string Category, string Message);
 
 public sealed class InMemoryLogStore
@@ -38,7 +38,7 @@ public sealed class InMemoryLoggerProvider(InMemoryLogStore store) : ILoggerProv
 
     private sealed class InMemoryLogger(InMemoryLogStore store, string category) : ILogger
     {
-        // Si tengono i messaggi di Rampart e solo gli avvisi del framework, per non affogare nel rumore.
+        // Rampart messages are kept, plus only the framework warnings, so as not to drown in noise.
         public bool IsEnabled(LogLevel logLevel) =>
             category.StartsWith("Rampart", StringComparison.Ordinal)
                 ? logLevel >= LogLevel.Information

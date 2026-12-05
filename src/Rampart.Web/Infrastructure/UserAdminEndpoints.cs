@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Rampart.Web.Infrastructure;
 
-// Le azioni della pagina /users, riservata agli amministratori.
+// The actions of the /users page, reserved for administrators.
 public static class UserAdminEndpoints
 {
     public sealed class ActiveForm
@@ -14,18 +14,18 @@ public static class UserAdminEndpoints
 
     public static void MapUserAdminEndpoints(this IEndpointRouteBuilder app)
     {
-        // Attiva o disattiva un utente. Nel caso 3.2 del Laboratorio, Anna Reed disattiva Ottica
-        // Lumen mentre è collegata. [FromForm] fa scattare la verifica del token antiforgery.
+        // Activates or deactivates a user. In Lab case 3.2, Anna Reed deactivates Lumen Optics
+        // while it is signed in. [FromForm] triggers the antiforgery token check.
         app.MapPost("/users/{userId:int}/active", async (int userId, [FromForm] ActiveForm form,
             HttpContext http, UserStore users, ILoggerFactory loggerFactory) =>
         {
-            // Un amministratore non può disattivare sé stesso: resterebbe chiuso fuori.
+            // An administrator cannot deactivate themselves: they would be locked out.
             if (http.User.GetUserId() == userId) return Results.LocalRedirect("/users");
 
             await users.SetActiveAsync(userId, form.IsActive);
 
-            // Caso 14.2 (azione sensibile non tracciata): durante la prova, disattivando un utente la
-            // versione corretta lascia una voce di audit, la vulnerabile niente.
+            // Case 14.2 (sensitive action not tracked): during the trial, when a user is deactivated the
+            // secure version leaves an audit entry, the vulnerable one leaves nothing.
             var trial = new LabTrialState(ActiveTrial.Parse(http.Request.Cookies[ActiveTrial.CookieName]));
             if (!form.IsActive && trial.Current is { Chapter: 14, CaseSlug: "missing-audit" })
             {
