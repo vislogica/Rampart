@@ -3,54 +3,54 @@ using System.Text;
 
 namespace Rampart.Web.Chapters.Ch12.Secure;
 
-// VERSIONE CORRETTA (caso 12.2).
-// Un codice di reset della password (o qualunque segreto "usa e getta") deve essere impossibile
-// da indovinare. Non si usa un generatore di numeri casuali normale, pensato per le simulazioni,
-// ma un generatore crittografico. Inoltre nel database non si salva il codice in chiaro, ma il
-// suo hash: così, anche chi legge il database, non può usare i codici degli altri.
+// SECURE VERSION (case 12.2).
+// A password reset code (or any "throwaway" secret) must be impossible
+// to guess. Not an ordinary random number generator, designed for simulations, but
+// a cryptographic generator. Also, the database does not store the code in clear text, but its
+// hash: that way, even whoever reads the database cannot use other people's codes.
 public static class ResetToken
 {
-    private const int TokenBytes = 32;   // 256 bit di casualità: non si indovina
+    private const int TokenBytes = 32;   // 256 bits of randomness: it cannot be guessed
 
     public sealed record Issued(string Token, string StoredHash);
 
     #region book: token-secure
-    // Genera un codice casuale sicuro e l'hash da salvare. Il codice va all'utente (nell'email),
-    // l'hash resta nel database. Si confronteranno gli hash, mai i codici in chiaro.
+    // Generates a secure random code and the hash to save. The code goes to the user (in the email),
+    // the hash stays in the database. Hashes will be compared, never the codes in clear text.
     public static Issued Create()
     {
-        // STEP 1: 32 byte casuali da un generatore crittografico. Non c'è un seme da indovinare:
-        // RandomNumberGenerator prende la casualità dal sistema operativo, che la raccoglie da eventi
-        // imprevedibili (rumore dell'hardware, tempi minimi di dischi, rete e processore) e la
-        // rimescola con algoritmi crittografici. Due chiamate danno sempre risultati diversi, e i
-        // codici possibili sono 2^256: un numero con 78 cifre.
+        // STEP 1: 32 random bytes from a cryptographic generator. There is no seed to guess:
+        // RandomNumberGenerator takes randomness from the operating system, which collects it from
+        // unpredictable events (hardware noise, tiny timings of disks, network and processor) and
+        // mixes it with cryptographic algorithms. Two calls always give different results, and the
+        // possible codes are 2^256: a number with 78 digits.
         byte[] randomBytes = RandomNumberGenerator.GetBytes(TokenBytes);
 
-        // STEP 2: si trasformano in un testo da mettere nel link dell'email.
+        // STEP 2: turn them into a text to put in the email link.
         string token = Base64Url(randomBytes);
 
-        // STEP 3: nel database si salva solo l'hash del codice, non il codice.
+        // STEP 3: the database stores only the hash of the code, not the code.
         string storedHash = HashOf(token);
         Issued issued = new Issued(token, storedHash);
         return issued;
     }
 
-    // Verifica un codice ricevuto contro l'hash salvato, in tempo costante.
+    // Verifies a received code against the saved hash, in constant time.
     public static bool Matches(string token, string storedHash)
     {
-        // STEP 1: si calcola l'hash del codice ricevuto.
+        // STEP 1: compute the hash of the received code.
         string actualHash = HashOf(token);
         byte[] actual = Convert.FromHexString(actualHash);
         byte[] expected = Convert.FromHexString(storedHash);
 
-        // STEP 2: si confrontano i due hash in tempo costante.
+        // STEP 2: compare the two hashes in constant time.
         bool matches = CryptographicOperations.FixedTimeEquals(actual, expected);
         return matches;
     }
 
     private static string HashOf(string token)
     {
-        // L'hash SHA-256 del codice, scritto in esadecimale.
+        // The SHA-256 hash of the code, written in hexadecimal.
         byte[] tokenBytes = Encoding.UTF8.GetBytes(token);
         byte[] hashBytes = SHA256.HashData(tokenBytes);
         string hash = Convert.ToHexString(hashBytes);
@@ -58,7 +58,7 @@ public static class ResetToken
     }
     #endregion
 
-    // Base64 adatto agli indirizzi web (senza +, / e =).
+    // Base64 suitable for web addresses (without +, / and =).
     private static string Base64Url(byte[] bytes)
     {
         string base64 = Convert.ToBase64String(bytes);

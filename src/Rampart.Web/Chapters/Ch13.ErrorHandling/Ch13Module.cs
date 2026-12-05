@@ -2,12 +2,12 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch13;
 
-// Capitolo 13 — Gestione di errori ed eccezioni.
-// Gli indirizzi sono quelli veri dell'applicazione, registrati una volta per versione; risponde
-// quella scelta dal cookie della prova, fuori da una prova la corretta:
-//   POST /invoices/issue         «Emetti la fattura», pagina di modifica di una bozza (caso 13.1)
-//   GET  /orders/{id}/note       nota riservata dell'ordine, dalla barra degli indirizzi (caso 13.2)
-// Il 13.1 mostra un errore che rivela troppo, il 13.2 un errore che apre la porta.
+// Chapter 13 — Handling errors and exceptions.
+// The addresses are the application's real ones, registered once per version; the one chosen
+// by the trial cookie answers, outside a trial the secure one:
+//   POST /invoices/issue         "Issue the invoice", edit page of a draft (case 13.1)
+//   GET  /orders/{id}/note       the order's private note, from the order page (case 13.2)
+// 13.1 shows an error that reveals too much, 13.2 an error that opens the door.
 public sealed class Ch13Module : ILabChapterModule
 {
     public int Chapter => 13;
@@ -22,13 +22,13 @@ public sealed class Ch13Module : ILabChapterModule
     {
         var logger = app.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Ch13.ErrorHandling");
 
-        // 13.1 Errore che rivela troppo.
+        // 13.1 An error that reveals too much.
         Vulnerable.ErrorHandlingApi.MapIssue(
             app.MapTrialVariant(Chapter, "error-details", CodeVariant.Vulnerable).MapGroup("").RequireAuthorization());
         Secure.ErrorHandlingApi.MapIssue(
             app.MapTrialVariant(Chapter, "error-details", CodeVariant.Secure).MapGroup("").RequireAuthorization(), logger);
 
-        // 13.2 Errore che apre la porta.
+        // 13.2 An error that opens the door.
         Vulnerable.ErrorHandlingApi.MapNote(
             app.MapTrialVariant(Chapter, "fail-open", CodeVariant.Vulnerable).MapGroup("").RequireAuthorization());
         Secure.ErrorHandlingApi.MapNote(

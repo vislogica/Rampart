@@ -5,27 +5,27 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Rampart.Web.Chapters.Ch13.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
 public static class ErrorHandlingApi
 {
-    // Caso 13.1: emissione di una fattura. POST /invoices/issue
+    // Case 13.1: issuing an invoice. POST /invoices/issue
     public static void MapIssue(RouteGroupBuilder group)
     {
         #region book: error-details-vulnerable
-        // Se l'operazione fallisce, il messaggio tecnico dell'eccezione (con il testo dell'errore del
-        // database, cioè nomi di tabelle e colonne) viene mostrato all'utente nella finestra di errore.
+        // If the operation fails, the technical message of the exception (with the text of the database
+        // error, that is table and column names) is shown to the user in the error dialog.
         group.MapPost("/invoices/issue", async ([FromForm] IssueInvoiceRequest request, DbConnectionFactory factory) =>
         {
             try
             {
-                // STEP 1: si prova a emettere la fattura.
+                // STEP 1: try to issue the invoice.
                 await Ch13Shared.IssueInvoiceAsync(factory, request);
                 return Results.LocalRedirect("/invoices");
             }
             catch (Exception ex)
             {
-                // STEP 2: qualcosa è andato storto. Il testo completo dell'eccezione, con nomi di
-                // tabelle, colonne e righe di codice, finisce nella finestra che vede l'utente.
+                // STEP 2: something went wrong. The full text of the exception, with the names of
+                // tables, columns and lines of code, ends up in the dialog the user sees.
                 string errorDetails = ex.ToString();
                 IResult response = Ch13Shared.ShowError(request.InvoiceId, errorDetails);
                 return response;
@@ -34,22 +34,22 @@ public static class ErrorHandlingApi
         #endregion
     }
 
-    // Caso 13.2: nota riservata di un ordine. GET /orders/{orderId}/note
+    // Case 13.2: the private note of an order. GET /orders/{orderId}/note
     public static void MapNote(RouteGroupBuilder group)
     {
         #region book: fail-open-vulnerable
-        // Solo il cliente proprietario dovrebbe leggere la nota dell'ordine. Ma se il controllo del
-        // proprietario lancia un'eccezione, il codice la ignora e lascia passare.
+        // Only the owning customer should read the order note. But if the owner check
+        // throws an exception, the code ignores it and lets the request through.
         group.MapGet("/orders/{orderId:int}/note", async (int orderId, ClaimsPrincipal user, DbConnectionFactory factory) =>
         {
             try
             {
-                // STEP 1: si legge il cliente dell'utente. Se l'utente non è un cliente (per esempio
-                // è un operatore) il valore manca e int.Parse lancia un'eccezione.
+                // STEP 1: read the user's customer. If the user is not a customer (for example
+                // an operator) the value is missing and int.Parse throws an exception.
                 string? customerIdText = user.FindFirstValue(RampartClaims.CustomerId);
                 int customerId = int.Parse(customerIdText!);
 
-                // STEP 2: si controlla che l'ordine sia del cliente.
+                // STEP 2: check that the order belongs to the customer.
                 bool isOwner = await Ch13Shared.IsOwnerAsync(factory, orderId, customerId);
                 if (!isOwner)
                 {
@@ -58,10 +58,10 @@ public static class ErrorHandlingApi
             }
             catch
             {
-                // STEP 3: il controllo è fallito: si tira dritto invece di negare (fail open).
+                // STEP 3: the check failed: carry on instead of denying (fail open).
             }
 
-            // STEP 4: si restituisce la nota riservata a chiunque sia arrivato fin qui.
+            // STEP 4: return the private note to whoever got this far.
             IResult response = Results.Ok(new { note = Ch13Shared.OrderNote });
             return response;
         });

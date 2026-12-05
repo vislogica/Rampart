@@ -2,11 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Rampart.Web.Chapters.Ch12.Secure;
 
-// VERSIONE CORRETTA. Le stesse azioni della versione vulnerabile, che usano le funzioni pensate per
-// i segreti (PasswordHashing con PBKDF2 e salt, ResetToken con RandomNumberGenerator).
+// SECURE VERSION. The same actions as the vulnerable version, using the functions designed for
+// secrets (PasswordHashing with PBKDF2 and salt, ResetToken with RandomNumberGenerator).
 public static class PasswordApi
 {
-    // Caso 12.1: «Aggiungi un utente». La password si salva con PBKDF2 e un salt casuale.
+    // Case 12.1: "Add a user". The password is saved with PBKDF2 and a random salt.
     public static void MapCreateUser(RouteGroupBuilder group)
     {
         group.MapPost("/users/new", async ([FromForm] NewUserForm form, Ch12Users users) =>
@@ -16,7 +16,7 @@ public static class PasswordApi
         });
     }
 
-    // Caso 12.2: «Invia il codice di reset» agli utenti selezionati, un codice crittografico per ciascuno.
+    // Case 12.2: "Send the reset code" to the selected users, a cryptographic code for each one.
     public static void MapSendResetCodes(RouteGroupBuilder group)
     {
         group.MapPost("/users/reset-password", async ([FromForm] ResetForm form, Ch12Users users) =>

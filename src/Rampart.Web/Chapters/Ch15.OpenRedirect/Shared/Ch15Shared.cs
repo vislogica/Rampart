@@ -1,6 +1,6 @@
 namespace Rampart.Web.Chapters.Ch15;
 
-// Il modulo «Password dimenticata?» di Rampart (caso 15.2): basta il nome utente.
+// The Rampart "Forgot your password?" form (case 15.2): the username is enough.
 public sealed class ForgotPasswordForm
 {
     public string? Username { get; set; }

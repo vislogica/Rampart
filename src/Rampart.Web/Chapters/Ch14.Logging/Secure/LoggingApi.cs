@@ -1,31 +1,31 @@
 namespace Rampart.Web.Chapters.Ch14.Secure;
 
-// VERSIONE CORRETTA.
-// Questi due metodi li richiamano le pagine vere: il login reale (caso 14.1) e la disattivazione
-// di un utente dalla pagina Utenti (caso 14.2), durante la prova.
+// SECURE VERSION.
+// These two methods are called by the real pages: the real sign-in (case 14.1) and deactivating
+// a user from the Users page (case 14.2), during the trial.
 public static class LoggingApi
 {
     #region book: secrets-in-logs-secure
-    // Caso 14.1. Si registra l'evento utile (chi ha provato ad accedere), ma mai il segreto.
-    // La password non si scrive nel registro in nessuna forma.
+    // Case 14.1. The useful event is logged (who tried to sign in), but never the secret.
+    // The password is not written to the log in any form.
     public static void LogLoginAttempt(ILogger logger, LoginAttemptRequest request)
     {
-        // STEP 1: nel registro va solo il nome utente. La password non si scrive mai.
-        logger.LogInformation("Tentativo di accesso per l'utente {Username}.", request.Username);
+        // STEP 1: only the username goes to the log. The password is never written.
+        logger.LogInformation("Sign-in attempt for user {Username}.", request.Username);
 
-        // STEP 2: se serve registrare la richiesta intera, la si passa da SafeLog, che oscura
-        // i campi segnati come sensibili (qui la password).
+        // STEP 2: if the whole request has to be logged, it goes through SafeLog, which masks
+        // the fields marked as sensitive (here the password).
         string requestText = SafeLog.Describe(request);
-        logger.LogInformation("Dati della richiesta: {Request}", requestText);
+        logger.LogInformation("Request data: {Request}", requestText);
     }
     #endregion
 
     #region book: missing-audit-secure
-    // Caso 14.2. La disattivazione lascia una voce di audit: chi l'ha fatta, su chi, quando.
+    // Case 14.2. The deactivation leaves an audit entry: who did it, on whom, when.
     public static void LogDeactivation(ILogger logger, string actorName, int userId)
     {
-        // Si lascia una voce di audit: chi ha agito e su chi. L'ora la aggiunge il registro.
-        logger.LogInformation("AUDIT: l'utente {Actor} ha disattivato l'utente con id {TargetId}.",
+        // An audit entry is left: who acted and on whom. The log adds the time.
+        logger.LogInformation("AUDIT: user {Actor} deactivated the user with id {TargetId}.",
             actorName, userId);
     }
     #endregion

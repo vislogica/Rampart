@@ -2,11 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Rampart.Web.Chapters.Ch12.Vulnerable;
 
-// VERSIONE VULNERABILE. Le azioni della pagina /users usate dai due casi del capitolo 12. La riga
-// che conta sta nelle classi WeakPasswordHashing e WeakToken; qui c'è solo l'indirizzo che le usa.
+// VULNERABLE VERSION. The actions of the /users page used by the two chapter 12 cases. The line
+// that matters lives in the WeakPasswordHashing and WeakToken classes; here there is only the address that uses them.
 public static class PasswordApi
 {
-    // Caso 12.1: «Aggiungi un utente». La password si salva come hash MD5.
+    // Case 12.1: "Add a user". The password is saved as an MD5 hash.
     public static void MapCreateUser(RouteGroupBuilder group)
     {
         group.MapPost("/users/new", async ([FromForm] NewUserForm form, Ch12Users users) =>
@@ -16,8 +16,8 @@ public static class PasswordApi
         });
     }
 
-    // Caso 12.2: «Invia il codice di reset» agli utenti selezionati. I codici vengono da System.Random,
-    // con l'ora della richiesta come seme.
+    // Case 12.2: "Send the reset code" to the selected users. The codes come from System.Random,
+    // with the time of the request as the seed.
     public static void MapSendResetCodes(RouteGroupBuilder group)
     {
         group.MapPost("/users/reset-password", async ([FromForm] ResetForm form, Ch12Users users) =>

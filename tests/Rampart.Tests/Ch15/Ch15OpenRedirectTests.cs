@@ -96,7 +96,7 @@ public class Ch15OpenRedirectTests
 
         await using var db = await factory.Services.GetRequiredService<DbConnectionFactory>().OpenAsync();
         return await db.ExecuteScalarAsync<string>(
-            "SELECT HtmlBody FROM MailMessage WHERE Subject = 'Reimposta la password' ORDER BY Id DESC LIMIT 1;") ?? "";
+            "SELECT HtmlBody FROM MailMessage WHERE Subject = 'Reset your password' ORDER BY Id DESC LIMIT 1;") ?? "";
     }
 
     // "Inizia la prova" nella pagina del capitolo: il cookie della prova sceglie la versione del codice.

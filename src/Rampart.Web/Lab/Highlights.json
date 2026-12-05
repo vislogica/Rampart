@@ -218,17 +218,17 @@
     "si tira dritto invece di negare (fail open)."
   ],
   "Ch14.Logging/Secure/LoggingApi.cs#missing-audit-secure": [
-    "logger.LogInformation(\"AUDIT: l'utente {Actor} ha disattivato l'utente con id {TargetId}.\","
+    "logger.LogInformation(\"AUDIT: user {Actor} deactivated the user with id {TargetId}.\","
   ],
   "Ch14.Logging/Secure/LoggingApi.cs#secrets-in-logs-secure": [
-    "logger.LogInformation(\"Tentativo di accesso per l'utente {Username}.\", request.Username);",
+    "logger.LogInformation(\"Sign-in attempt for user {Username}.\", request.Username);",
     "string requestText = SafeLog.Describe(request);"
   ],
   "Ch14.Logging/Vulnerable/LoggingApi.cs#missing-audit-vulnerable": [
     "Nessuna voce di audit: l'operazione sensibile non si registra."
   ],
   "Ch14.Logging/Vulnerable/LoggingApi.cs#secrets-in-logs-vulnerable": [
-    "logger.LogInformation(\"Tentativo di accesso: user={Username}, password={Password}\","
+    "logger.LogInformation(\"Sign-in attempt: user={Username}, password={Password}\","
   ],
   "Ch15.OpenRedirect/Secure/RedirectApi.cs#host-header-secure": [
     "string officialUrl = config[\"App:PublicUrl\"]!;",

@@ -5,10 +5,10 @@ using Rampart.Web.Infrastructure;
 
 namespace Rampart.Web.Chapters.Ch12;
 
-// Il contorno dei due casi del capitolo 12, uguale per le due versioni: non è codice mostrato nel
-// libro. Le versioni cambiano solo come calcolano l'hash della password o il codice di reset.
+// The plumbing of the two chapter 12 cases, the same for both versions: it is not code shown in the
+// book. The versions differ only in how they compute the password hash or the reset code.
 
-// Il modulo «Aggiungi un utente» della pagina /users (caso 12.1).
+// The "Add a user" form of the /users page (case 12.1).
 public sealed class NewUserForm
 {
     public string? Username { get; set; }
@@ -16,7 +16,7 @@ public sealed class NewUserForm
     public string? Password { get; set; }
 }
 
-// Il modulo «Invia il codice di reset»: gli utenti spuntati nella tabella (caso 12.2).
+// The "Send the reset code" form: the users checked in the table (case 12.2).
 public sealed class ResetForm
 {
     public int[] UserIds { get; set; } = [];
@@ -24,17 +24,17 @@ public sealed class ResetForm
 
 public sealed class Ch12Users(DbConnectionFactory factory, IEmailSender mail)
 {
-    // Aggiunge un operatore con l'hash già calcolato, poi torna alla pagina degli utenti.
+    // Adds an operator with the hash already computed, then goes back to the users page.
     public async Task<IResult> CreateAsync(NewUserForm form, string passwordHash)
     {
         string username = (form.Username ?? "").Trim();
         if (username.Length == 0 || string.IsNullOrEmpty(form.Password))
-            return Results.LocalRedirect("/users?error=" + Uri.EscapeDataString("Nome utente e password sono obbligatori."));
+            return Results.LocalRedirect("/users?error=" + Uri.EscapeDataString("Username and password are required."));
 
         await using var db = await factory.OpenAsync();
         bool exists = await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM AppUser WHERE Username = @username;", new { username }) > 0;
         if (exists)
-            return Results.LocalRedirect("/users?error=" + Uri.EscapeDataString($"Il nome utente {username} esiste già."));
+            return Results.LocalRedirect("/users?error=" + Uri.EscapeDataString($"The username {username} already exists."));
 
         await db.ExecuteAsync(
             """
@@ -52,11 +52,11 @@ public sealed class Ch12Users(DbConnectionFactory factory, IEmailSender mail)
         return Results.LocalRedirect("/users?result=saved");
     }
 
-    // Manda a ogni utente selezionato un'email con il suo codice di reset, nella posta finta.
+    // Sends every selected user an email with their reset code, in the fake mailbox.
     public async Task<IResult> SendResetCodesAsync(int[] userIds, Func<int, string> codeFor)
     {
         if (userIds.Length == 0)
-            return Results.LocalRedirect("/users?error=" + Uri.EscapeDataString("Seleziona almeno un utente."));
+            return Results.LocalRedirect("/users?error=" + Uri.EscapeDataString("Select at least one user."));
 
         await using var db = await factory.OpenAsync();
         var users = await db.QueryAsync<(int Id, string DisplayName, string Email)>(
@@ -65,9 +65,9 @@ public sealed class Ch12Users(DbConnectionFactory factory, IEmailSender mail)
         foreach (var user in users)
         {
             string code = codeFor(user.Id);
-            await mail.SendAsync(user.Email, "Il tuo codice per reimpostare la password",
-                $"Ciao {user.DisplayName},\n\nil tuo codice per reimpostare la password è: {code}\n\n" +
-                "Se non l'hai chiesto tu, ignora questo messaggio.");
+            await mail.SendAsync(user.Email, "Your code to reset your password",
+                $"Hi {user.DisplayName},\n\nyour code to reset your password is: {code}\n\n" +
+                "If you did not ask for it, ignore this message.");
             sent++;
         }
         return Results.LocalRedirect($"/users?sent={sent}");

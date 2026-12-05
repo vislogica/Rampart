@@ -2,7 +2,7 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch13.Scenarios;
 
-// Base comune dei due casi del capitolo 13.
+// Common base of the two chapter 13 cases.
 public abstract class Ch13Case : LabCaseBase
 {
     public override int Chapter => 13;

@@ -2,24 +2,24 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch12.Scenarios;
 
-// Caso 12.2: un codice di reset generato con System.Random si ricostruisce provando i semi temporali.
-// Si prova dalla pagina «Utenti»: un codice a tre utenti nello stesso istante, poi la «Posta finta».
+// Case 12.2: a reset code generated with System.Random is rebuilt by trying time-based seeds.
+// It is tried from the "Users" page: a code to three users in the same instant, then the "Fake mailbox".
 public sealed class PredictableTokenCase : Ch12Case
 {
     public override string Slug => "predictable-token";
     public override IReadOnlyList<string> LabUsers => ["anna"];
-    public override string Title => "Codice di reset prevedibile";
+    public override string Title => "Predictable reset code";
     public override string Summary =>
-        "Mandi il codice di reset della password a tre utenti con un clic e confronti le email nella posta finta: con System.Random (versione vulnerabile) il seme è l'ora al secondo, quindi i tre codici sono identici e chi conosce l'ora li rifà.";
-    public override string BookReference => "capitolo 12, caso 12.2";
+        "You send the password reset code to three users with one click and compare the emails in the fake mailbox: with System.Random (vulnerable version) the seed is the time to the second, so the three codes are identical and whoever knows the time can rebuild them.";
+    public override string BookReference => "chapter 12, case 12.2";
     public override CodeLocation VulnerableCode => new("Ch12.WeakCryptography/Vulnerable/WeakToken.cs", "weak-token-vulnerable");
     public override CodeLocation SecureCode => new("Ch12.WeakCryptography/Secure/ResetToken.cs", "token-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Anna Reed (Amministratrice), nella pagina «Utenti».",
-        "Spunta tre utenti, per esempio `mark`, `lumen` e `greenfield`, e premi «Invia il codice di reset agli utenti selezionati». È quello che fa un amministratore quando chiede a tutti di cambiare la password.",
-        "Apri «Posta finta» nel menu: ci sono tre email, una per utente. Apri le email e confronta i tre codici.",
+        "After signing in you are in the business app as Anna Reed (Administrator), on the \"Users\" page.",
+        "Check three users, for example `mark`, `lumen` and `greenfield`, and press \"Send the reset code to the selected users\". That is what an administrator does when asking everyone to change their password.",
+        "Open \"Fake mailbox\" in the menu: there are three emails, one per user. Open the emails and compare the three codes.",
     ];
 
     public override ManualTrial Trial => new(
@@ -27,30 +27,30 @@ public sealed class PredictableTokenCase : Ch12Case
         StartPath: "/users",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "I tre codici sono identici (otto cifre, per esempio `62422782`): tre utenti diversi, nello stesso secondo, ricevono lo stesso codice. Ognuno dei tre conosce il codice degli altri due.",
-            Proves: "Il codice è calcolato da System.Random con il seme uguale all'ora al secondo: chi sa all'incirca quando hai chiesto il reset rifà lo stesso conto per i secondi vicini e ritrova il tuo codice.",
+            Expected: "The three codes are identical (eight digits, for example `62422782`): three different users, in the same second, receive the same code. Each of the three knows the other two's code.",
+            Proves: "The code is computed by System.Random with the seed equal to the time to the second: whoever knows roughly when you asked for the reset repeats the same computation for the nearby seconds and finds your code.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch12.WeakCryptography/Vulnerable/WeakToken.cs",
-                Line: "sulla riga `Random random = new Random(seed);`, nella regione `token-debole-vulnerabile`",
+                Line: "on the `Random random = new Random(seed);` line, in the `weak-token-vulnerable` region",
                 Watch:
                 [
-                    "`seed` è l'ora in secondi: con lo stesso secondo, `new Random(seed)` dà la stessa sequenza e quindi lo stesso codice.",
+                    "`seed` is the time in seconds: with the same second, `new Random(seed)` gives the same sequence and therefore the same code.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "I tre codici sono lunghi e del tutto diversi: non c'è un seme da indovinare, i codici possibili sono 2^256.",
-            Proves: "RandomNumberGenerator prende la casualità dal sistema operativo: due chiamate danno sempre risultati diversi, impossibili da ricostruire dall'ora o da qualsiasi altra cosa.",
+            Expected: "The three codes are long and completely different: there is no seed to guess, the possible codes are 2^256.",
+            Proves: "RandomNumberGenerator takes its randomness from the operating system: two calls always give different results, impossible to rebuild from the time or from anything else.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch12.WeakCryptography/Secure/ResetToken.cs",
-                Line: "sulla riga `byte[] randomBytes = RandomNumberGenerator.GetBytes(TokenBytes);`, nella regione `token-corretto`",
+                Line: "on the `byte[] randomBytes = RandomNumberGenerator.GetBytes(TokenBytes);` line, in the `token-secure` region",
                 Watch:
                 [
-                    "`randomBytes` è diverso a ogni chiamata e non dipende da nessun seme: non si può rifare il conto.",
+                    "`randomBytes` is different on every call and depends on no seed: the computation cannot be repeated.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

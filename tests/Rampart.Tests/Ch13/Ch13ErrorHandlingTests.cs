@@ -32,7 +32,7 @@ public class Ch13ErrorHandlingTests
 
         var page = await IssueDraftWithUsedNumberAsync(anna);
 
-        Assert.Contains("Riferimento", page);
+        Assert.Contains("Support reference", page);
         Assert.DoesNotContain("SqliteException", page);
         Assert.DoesNotContain("constraint", page, StringComparison.OrdinalIgnoreCase);
     }
@@ -60,7 +60,7 @@ public class Ch13ErrorHandlingTests
         using var response = await mark.GetAsync("/orders/1/note");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("Nota riservata", await response.Content.ReadAsStringAsync());
+        Assert.Contains("Private note", await response.Content.ReadAsStringAsync());
     }
 
     [Fact]

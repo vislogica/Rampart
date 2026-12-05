@@ -2,25 +2,25 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch13.Scenarios;
 
-// Caso 13.1: un'operazione che fallisce restituisce al client il messaggio tecnico dell'errore,
-// con nomi di tabelle e colonne del database. Si prova dal riquadro «Emetti la fattura» di una bozza.
+// Case 13.1: an operation that fails returns the technical error message to the client,
+// with database table and column names. It is tried from the "Issue the invoice" box of a draft.
 public sealed class ErrorDetailsCase : Ch13Case
 {
     public override string Slug => "error-details";
     public override IReadOnlyList<string> LabUsers => ["anna"];
-    public override string Title => "Errore che rivela troppo";
+    public override string Title => "An error that reveals too much";
     public override string Summary =>
-        "Emetti una fattura in bozza con un numero già usato: la versione vulnerabile mostra nella finestra di errore il messaggio del database, che svela nomi di tabelle, colonne e percorsi del server.";
-    public override string BookReference => "capitolo 13, caso 13.1";
+        "You issue a draft invoice with a number already in use: the vulnerable version shows the database message in the error dialog, which reveals table and column names and server paths.";
+    public override string BookReference => "chapter 13, case 13.1";
     public override CodeLocation VulnerableCode => new("Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs", "error-details-vulnerable");
     public override CodeLocation SecureCode => new("Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs", "error-details-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Anna Reed (Amministratrice), nella pagina «Fatture». La fattura 2026/014 esiste già.",
-        "Clicca «Modifica» sulla bozza di Sunrise Bakery. In fondo alla pagina c'è il riquadro «Emetti la fattura», con il primo numero libero già scritto.",
-        "Scrivi 14 nel numero, cioè un numero già usato, e premi «Emetti».",
-        "Sopra il modulo si apre una finestra di errore, con l'icona rossa: leggi il messaggio.",
+        "After signing in you are in the business app as Anna Reed (Administrator), on the \"Invoices\" page. Invoice 2026/014 already exists.",
+        "Click \"Edit\" on the Sunrise Bakery draft. At the bottom of the page there is the \"Issue the invoice\" box, with the first free number already filled in.",
+        "Type 14 as the number, that is a number already in use, and press \"Issue\".",
+        "An error dialog opens above the form, with the red icon: read the message.",
     ];
 
     public override ManualTrial Trial => new(
@@ -28,30 +28,30 @@ public sealed class ErrorDetailsCase : Ch13Case
         StartPath: "/invoices",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "La finestra di errore mostra in rosso il testo tecnico dell'eccezione: `SqliteException`, «UNIQUE constraint failed», il nome della tabella `Invoice` e delle colonne, i percorsi dei file del server. Un attaccante impara così com'è fatto il database.",
-            Proves: "Il messaggio tecnico dell'errore, pensato per lo sviluppatore, viene mostrato così com'è a chi usa il programma.",
+            Expected: "The error dialog shows in red the technical text of the exception: `SqliteException`, \"UNIQUE constraint failed\", the name of the `Invoice` table and of its columns, the server's file paths. That is how an attacker learns what the database looks like.",
+            Proves: "The technical error message, meant for the developer, is shown as is to whoever uses the program.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs",
-                Line: "sulla riga `string errorDetails = ex.ToString();`, nella regione `errore-dettagli-vulnerabile`",
+                Line: "on the `string errorDetails = ex.ToString();` line, in the `error-details-vulnerable` region",
                 Watch:
                 [
-                    "`errorDetails` contiene il testo completo dell'eccezione del database (tabella, colonne, righe di codice): è quello che finisce nella finestra di errore.",
+                    "`errorDetails` contains the full text of the database exception (table, columns, lines of code): it is what ends up in the error dialog.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "La finestra di errore dice solo «Operazione non riuscita. Riferimento per l'assistenza: ...», con un codice breve. Il dettaglio tecnico non c'è: è finito solo nel registro interno (pagina «Registro»).",
-            Proves: "All'utente va un messaggio generico con un riferimento; il dettaglio tecnico resta sul server, nel registro, per chi deve indagare.",
+            Expected: "The error dialog only says \"The operation failed. Support reference: ...\", with a short code. The technical detail is not there: it went only to the internal log (the \"Log\" page).",
+            Proves: "The user gets a generic message with a reference; the technical detail stays on the server, in the log, for whoever needs to investigate.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs",
-                Line: "sulla riga `logger.LogWarning(ex, ...)`, nella regione `errore-dettagli-corretto`",
+                Line: "on the `logger.LogWarning(ex, ...)` line, in the `error-details-secure` region",
                 Watch:
                 [
-                    "Il dettaglio dell'eccezione va a `logger` (il registro), mentre all'utente arriva solo `message`, senza dettagli.",
+                    "The exception detail goes to `logger` (the log), while the user gets only `message`, with no details.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

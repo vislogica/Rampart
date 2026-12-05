@@ -2,24 +2,24 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch14.Scenarios;
 
-// Caso 14.1: la password inviata nel login finisce in chiaro nel registro. Si prova con la
-// maschera di login vera: l'accesso che fai per iniziare la prova viene registrato, e nella pagina
-// «Registro» si vede (o no) la password.
+// Case 14.1: the password sent at sign-in ends up in clear text in the log. It is tried with the
+// real sign-in form: the sign-in you do to start the trial is logged, and on the
+// "Log" page you see the password (or not).
 public sealed class SecretsInLogCase : Ch14Case
 {
     public override string Slug => "secrets-in-log";
     public override IReadOnlyList<string> LabUsers => ["anna"];
-    public override string Title => "Segreti nel registro";
+    public override string Title => "Secrets in the log";
     public override string Summary =>
-        "Fai l'accesso dalla maschera di login vera con la tua password: la versione vulnerabile la scrive in chiaro nel registro, dove chiunque lo legga la vede.";
-    public override string BookReference => "capitolo 14, caso 14.1";
+        "You sign in from the real sign-in form with your password: the vulnerable version writes it in clear text in the log, where anyone who reads it sees it.";
+    public override string BookReference => "chapter 14, case 14.1";
     public override CodeLocation VulnerableCode => new("Ch14.Logging/Vulnerable/LoggingApi.cs", "secrets-in-logs-vulnerable");
     public override CodeLocation SecureCode => new("Ch14.Logging/Secure/LoggingApi.cs", "secrets-in-logs-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Premendo «Inizia la prova» hai appena fatto l'accesso dalla maschera di login vera, con l'utente `anna` e la sua password. Ora sei nella pagina «Registro» (`/log`).",
-        "Guarda in cima al registro la riga del tentativo di accesso scritta dal tuo login. Se non c'è, premi «Aggiorna».",
+        "By pressing \"Start the trial\" you have just signed in from the real sign-in form, with the user `anna` and her password. Now you are on the \"Log\" page (`/log`).",
+        "Look at the top of the log for the sign-in attempt line written by your sign-in. If it is not there, press \"Refresh\".",
     ];
 
     public override ManualTrial Trial => new(
@@ -27,30 +27,30 @@ public sealed class SecretsInLogCase : Ch14Case
         StartPath: "/log",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "C'è la riga «Tentativo di accesso: user=anna, password=…»: la password che hai scritto per entrare è nel registro in chiaro.",
-            Proves: "La password del login, scritta nel messaggio «per indagare meglio sugli accessi», finisce nel registro: chiunque lo legga (un collega, un backup, un servizio di raccolta) la vede.",
+            Expected: "There is the line \"Sign-in attempt: user=anna, password=…\": the password you typed to get in is in the log in clear text.",
+            Proves: "The sign-in password, written into the message \"to investigate sign-ins better\", ends up in the log: anyone who reads it (a colleague, a backup, a collection service) sees it.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch14.Logging/Vulnerable/LoggingApi.cs",
-                Line: "sulla riga `logger.LogInformation(\"Tentativo di accesso: ... password={Password}\", ...)`, nella regione `segreti-nei-log-vulnerabile`",
+                Line: "on the `logger.LogInformation(\"Sign-in attempt: ... password={Password}\", ...)` line, in the `secrets-in-logs-vulnerable` region",
                 Watch:
                 [
-                    "`password` è la password che hai scritto nel login, e viene passata al registro insieme al nome utente.",
+                    "`password` is the password you typed at sign-in, and it is passed to the log together with the username.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "C'è «Tentativo di accesso per l'utente anna.» e «Dati della richiesta: LoginAttemptRequest { Username = anna, Password = *** }»: la password non c'è, al suo posto `***`.",
-            Proves: "Si registra l'evento utile (chi ha provato ad accedere) senza mai scrivere il segreto; se serve la richiesta intera, SafeLog oscura i campi segnati `[Sensitive]`.",
+            Expected: "There is \"Sign-in attempt for user anna.\" and \"Request data: LoginAttemptRequest { Username = anna, Password = *** }\": the password is not there, `***` stands in its place.",
+            Proves: "The useful event (who tried to sign in) is logged without ever writing the secret; if the whole request is needed, SafeLog masks the fields marked `[Sensitive]`.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch14.Logging/Secure/LoggingApi.cs",
-                Line: "sulla riga `string requestText = SafeLog.Describe(request);`, nella regione `segreti-nei-log-corretto`",
+                Line: "on the `string requestText = SafeLog.Describe(request);` line, in the `secrets-in-logs-secure` region",
                 Watch:
                 [
-                    "`requestText` contiene `Password = ***`: il valore sensibile è stato sostituito prima di scriverlo.",
+                    "`requestText` contains `Password = ***`: the sensitive value was replaced before writing it.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

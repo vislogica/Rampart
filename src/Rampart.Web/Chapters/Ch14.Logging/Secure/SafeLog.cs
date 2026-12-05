@@ -2,25 +2,25 @@ using System.Reflection;
 
 namespace Rampart.Web.Chapters.Ch14.Secure;
 
-// VERSIONE CORRETTA.
+// SECURE VERSION.
 public static class SafeLog
 {
     #region book: mask-sensitive-fields
-    // Descrive un oggetto per il registro, campo per campo. I campi segnati con [Sensitive]
-    // compaiono con il nome ma senza il valore: al posto del valore si scrive "***".
+    // Describes an object for the log, field by field. The fields marked with [Sensitive]
+    // show their name but not their value: "***" is written in place of the value.
     public static string Describe(object value)
     {
-        // STEP 1: si leggono i campi (le proprietà) dell'oggetto.
+        // STEP 1: read the object's fields (its properties).
         Type type = value.GetType();
         PropertyInfo[] properties = type.GetProperties();
 
         List<string> parts = new List<string>();
         foreach (PropertyInfo property in properties)
         {
-            // STEP 2: si guarda se il campo porta l'etichetta [Sensitive].
+            // STEP 2: check whether the field carries the [Sensitive] label.
             bool isSensitive = property.IsDefined(typeof(SensitiveAttribute));
 
-            // STEP 3: se è sensibile si scrive "***", altrimenti il valore vero.
+            // STEP 3: if it is sensitive write "***", otherwise the real value.
             string text = "***";
             if (!isSensitive)
             {
@@ -30,7 +30,7 @@ public static class SafeLog
             parts.Add($"{property.Name} = {text}");
         }
 
-        // STEP 4: si compone la descrizione, per esempio
+        // STEP 4: put the description together, for example
         // "LoginAttemptRequest { Username = lumen, Password = *** }".
         string fields = string.Join(", ", parts);
         string description = $"{type.Name} {{ {fields} }}";

@@ -1,14 +1,14 @@
 namespace Rampart.Web.Chapters.Ch14;
 
-// Dati comuni ai due casi del capitolo 14.
+// Data shared by the two chapter 14 cases.
 
 #region book: sensitive-field
-// Un'etichetta da mettere sui campi che non devono mai finire nel registro.
+// A label to put on fields that must never end up in the log.
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class SensitiveAttribute : Attribute
 {
 }
 
-// La richiesta di accesso: la password è segnata come sensibile.
+// The sign-in request: the password is marked as sensitive.
 public sealed record LoginAttemptRequest(string Username, [property: Sensitive] string Password);
 #endregion

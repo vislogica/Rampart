@@ -87,10 +87,10 @@ public class Ch12WeakCryptographyTests
         Assert.NotEqual(first, second);
     }
 
-    // «Aggiungi un utente» due volte, prova1 e prova2 con password123; poi le due impronte nel database.
+    // «Aggiungi un utente» due volte, test1 e test2 con password123; poi le due impronte nel database.
     private static async Task<(string, string)> AddTwoUsersWithTheSamePasswordAsync(RampartFactory factory, HttpClient anna)
     {
-        foreach (var username in new[] { "prova1", "prova2" })
+        foreach (var username in new[] { "test1", "test2" })
         {
             string location = await PostFormAsync(anna, "/users", "/users/new", new()
             {
@@ -102,7 +102,7 @@ public class Ch12WeakCryptographyTests
 
         await using var db = await factory.Services.GetRequiredService<DbConnectionFactory>().OpenAsync();
         var hashes = (await db.QueryAsync<string>(
-            "SELECT PasswordHash FROM AppUser WHERE Username IN ('prova1', 'prova2') ORDER BY Username;")).AsList();
+            "SELECT PasswordHash FROM AppUser WHERE Username IN ('test1', 'test2') ORDER BY Username;")).AsList();
         return (hashes[0], hashes[1]);
     }
 
@@ -119,8 +119,8 @@ public class Ch12WeakCryptographyTests
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Contains($"sent={ids.Count}", response.Headers.Location?.OriginalString);
 
-        var bodies = await db.QueryAsync<string>("SELECT HtmlBody FROM MailMessage WHERE Subject LIKE '%reimpostare la password%';");
-        return bodies.Select(b => Regex.Match(b, @"la password è: (?<c>\S+)").Groups["c"].Value).ToList();
+        var bodies = await db.QueryAsync<string>("SELECT HtmlBody FROM MailMessage WHERE Subject LIKE '%reset your password%';");
+        return bodies.Select(b => Regex.Match(b, @"your password is: (?<c>\S+)").Groups["c"].Value).ToList();
     }
 
     private static async Task<string> PostFormAsync(HttpClient client, string page, string action, Dictionary<string, string> fields)

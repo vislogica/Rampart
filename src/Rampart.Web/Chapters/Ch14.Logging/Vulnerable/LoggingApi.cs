@@ -1,27 +1,27 @@
 namespace Rampart.Web.Chapters.Ch14.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
-// Questi due metodi li richiamano le pagine vere: il login reale (caso 14.1) e la disattivazione
-// di un utente dalla pagina Utenti (caso 14.2), durante la prova.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
+// These two methods are called by the real pages: the real sign-in (case 14.1) and deactivating
+// a user from the Users page (case 14.2), during the trial.
 public static class LoggingApi
 {
     #region book: secrets-in-logs-vulnerable
-    // Caso 14.1. Per "indagare meglio sugli accessi" si registra tutto il contenuto della
-    // richiesta di login, password compresa: il segreto finisce in chiaro nel registro.
-    // Chiunque legga i log (colleghi, fornitori, un servizio esterno) la vede in chiaro.
+    // Case 14.1. To "investigate sign-ins better" the whole content of the sign-in
+    // request is logged, password included: the secret ends up in clear text in the log.
+    // Anyone who reads the logs (colleagues, suppliers, an outside service) sees it in clear text.
     public static void LogLoginAttempt(ILogger logger, string username, string password)
     {
-        logger.LogInformation("Tentativo di accesso: user={Username}, password={Password}",
+        logger.LogInformation("Sign-in attempt: user={Username}, password={Password}",
             username, password);
     }
     #endregion
 
     #region book: missing-audit-vulnerable
-    // Caso 14.2. La disattivazione di un utente non lascia alcuna traccia: dopo, è impossibile
-    // sapere chi ha disattivato chi, e quando. Qui non si scrive niente nel registro.
+    // Case 14.2. Deactivating a user leaves no trace at all: afterwards it is impossible
+    // to know who deactivated whom, and when. Nothing is written to the log here.
     public static void LogDeactivation(ILogger logger, string actorName, int userId)
     {
-        // Nessuna voce di audit: l'operazione sensibile non si registra.
+        // No audit entry: the sensitive operation is not logged.
     }
     #endregion
 }

@@ -2,24 +2,24 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch13.Scenarios;
 
-// Caso 13.2: il controllo del proprietario lancia un'eccezione per un utente senza cliente
-// associato; la versione vulnerabile, invece di negare, lascia passare (fail open). Si prova dal pulsante «Mostra la nota riservata» della pagina dell'ordine.
+// Case 13.2: the owner check throws an exception for a user with no linked customer;
+// the vulnerable version, instead of denying, lets them through (fail open). It is tried from the "Show the private note" button of the order page.
 public sealed class FailOpenCase : Ch13Case
 {
     public override string Slug => "fail-open";
     public override IReadOnlyList<string> LabUsers => ["mark"];
-    public override string Title => "Errore che apre la porta";
+    public override string Title => "An error that opens the door";
     public override string Summary =>
-        "Un operatore, che non ha un cliente associato, chiede la nota riservata di un ordine di un cliente: il controllo del proprietario va in errore e la versione vulnerabile concede l'accesso.";
-    public override string BookReference => "capitolo 13, caso 13.2";
+        "An operator, who has no linked customer, asks for the private note of a customer's order: the owner check fails with an error and the vulnerable version grants access.";
+    public override string BookReference => "chapter 13, case 13.2";
     public override CodeLocation VulnerableCode => new("Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs", "fail-open-vulnerable");
     public override CodeLocation SecureCode => new("Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs", "fail-open-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Mark Bishop (Operatore). Il suo profilo non ha un cliente associato: è un dipendente di Paper & Co.",
-        "Apri «Ordini» e poi l'ordine ORD-2026-0101 di Greenfield Studio.",
-        "In fondo c'è «Nota riservata del cliente»: la legge solo il cliente che ha fatto l'ordine. Il pulsante però c'è per tutti, e chi può leggerla lo decide il server. Premi «Mostra la nota riservata».",
+        "After signing in you are in the business app as Mark Bishop (Operator). His profile has no linked customer: he is a Paper & Co. employee.",
+        "Open \"Orders\" and then Greenfield Studio's order ORD-2026-0101.",
+        "At the bottom there is \"Customer's private note\": only the customer who placed the order reads it. The button, though, is there for everyone, and the server decides who can read it. Press \"Show the private note\".",
     ];
 
     public override ManualTrial Trial => new(
@@ -27,31 +27,31 @@ public sealed class FailOpenCase : Ch13Case
         StartPath: "/orders",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Sotto il pulsante compare, in giallo, la nota riservata dell'ordine di Greenfield Studio: Mark la legge, anche se non è sua.",
-            Proves: "Il controllo del proprietario va in errore (Mark non ha un cliente) e il codice, invece di negare, tira dritto: in caso di dubbio concede (fail open).",
+            Expected: "Below the button, in yellow, the private note of Greenfield Studio's order appears: Mark reads it, even though it is not his.",
+            Proves: "The owner check fails with an error (Mark has no customer) and the code, instead of denying, carries on: when in doubt it grants (fail open).",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs",
-                Line: "sulla riga `int customerId = int.Parse(customerIdText!);`, nella regione `fail-open-vulnerabile`",
+                Line: "on the `int customerId = int.Parse(customerIdText!);` line, in the `fail-open-vulnerable` region",
                 Watch:
                 [
-                    "`customerIdText` è null (Mark non è un cliente): `int.Parse` lancia un'eccezione.",
-                    "L'eccezione finisce nel `catch` vuoto, e il codice arriva lo stesso a restituire la nota.",
+                    "`customerIdText` is null (Mark is not a customer): `int.Parse` throws an exception.",
+                    "The exception ends up in the empty `catch`, and the code still gets to return the note.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Sotto il pulsante compare, in rosso, «Accesso negato»: il server ha risposto 403 e la nota non arriva.",
-            Proves: "Il controllo parte da «non autorizzato» e, se qualcosa va storto, ci resta: in caso di dubbio nega (fail closed).",
+            Expected: "Below the button, in red, \"Access denied\" appears: the server answered 403 and the note does not arrive.",
+            Proves: "The check starts from \"not authorized\" and, if something goes wrong, stays there: when in doubt it denies (fail closed).",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs",
-                Line: "sulla riga `if (!isOwner)`, nella regione `fail-open-corretto`",
+                Line: "on the `if (!isOwner)` line, in the `fail-open-secure` region",
                 Watch:
                 [
-                    "`isOwner` è rimasto false (il TryParse non ha trovato il cliente): si entra nel ramo e si risponde 403, accesso negato.",
+                    "`isOwner` stayed false (TryParse did not find the customer): the branch is entered and 403, access denied, is returned.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

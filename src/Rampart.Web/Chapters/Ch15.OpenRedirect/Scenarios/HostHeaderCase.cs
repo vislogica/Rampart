@@ -2,24 +2,24 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch15.Scenarios;
 
-// Caso 15.2: il link di reset si costruisce con il nome host preso dalla richiesta, che un
-// attaccante falsifica: il link arriva in un'email autentica ma punta al suo server.
+// Case 15.2: the reset link is built with the host name taken from the request, which an
+// attacker forges: the link arrives in a genuine email but points to their server.
 public sealed class HostHeaderCase : Ch15Case
 {
     public override string Slug => "host-header";
     public override IReadOnlyList<string> LabUsers => ["anna"];
-    public override string Title => "Link avvelenato dall'Host";
+    public override string Title => "Link poisoned through the Host";
     public override string Summary =>
-        "Il truffatore chiede il reset della password di Anna dichiarando come nome del sito il suo indirizzo: nella versione vulnerabile l'email vera di Rampart contiene un link verso il suo server.";
-    public override string BookReference => "capitolo 15, caso 15.2";
+        "The attacker requests a reset of Anna's password declaring their own address as the site name: in the vulnerable version the real Rampart email contains a link to their server.";
+    public override string BookReference => "chapter 15, case 15.2";
     public override CodeLocation VulnerableCode => new("Ch15.OpenRedirect/Vulnerable/RedirectApi.cs", "host-header-vulnerable");
     public override CodeLocation SecureCode => new("Ch15.OpenRedirect/Secure/RedirectApi.cs", "host-header-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Anna Reed. Ora fai il truffatore: apri una nuova scheda all'indirizzo `https://localhost:5002/panel` (il sito del truffatore, su un'altra porta).",
-        "Nel riquadro «Caso 15.2» lascia `anna` e premi «Chiedi il reset per la vittima». Il pannello manda a Rampart la richiesta che parte da «Password dimenticata?», ma dichiara come nome del sito il proprio indirizzo (intestazione `X-Forwarded-Host`). Un truffatore vero lo fa con un suo strumento; qui lo fa il pannello.",
-        "Ora sei la vittima: torna alla scheda di Rampart e apri «Posta finta». C'è un'email vera di Rampart, «Reimposta la password». Guarda il link e cliccalo.",
+        "After signing in you are in the business app as Anna Reed. Now play the attacker: open a new tab at `https://localhost:5002/panel` (the attacker's site, on another port).",
+        "In the \"Case 15.2\" box leave `anna` and press \"Request the reset for the victim\". The panel sends Rampart the request that \"Forgot your password?\" sends, but declares its own address as the site name (the `X-Forwarded-Host` header). A real attacker does it with their own tool; here the panel does it.",
+        "Now you are the victim: go back to the Rampart tab and open \"Fake mailbox\". There is a real Rampart email, \"Reset your password\". Look at the link and click it.",
     ];
 
     public override ManualTrial Trial => new(
@@ -27,31 +27,31 @@ public sealed class HostHeaderCase : Ch15Case
         StartPath: "/mailbox",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Il link dell'email comincia con `https://localhost:5002/reset-password`: punta al sito del truffatore. Cliccandolo arrivi sulla sua pagina, che mostra il codice di reset appena ricevuto.",
-            Proves: "Rampart costruisce il link con il nome del sito che arriva nella richiesta. Il truffatore lo sceglie, e l'email vera di Rampart consegna il codice di reset a lui.",
+            Expected: "The email link starts with `https://localhost:5002/reset-password`: it points to the attacker's site. Clicking it you land on their page, which shows the reset code just received.",
+            Proves: "Rampart builds the link with the site name that arrives in the request. The attacker chooses it, and the real Rampart email delivers the reset code to them.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch15.OpenRedirect/Vulnerable/RedirectApi.cs",
-                Line: "sulla riga `string host = forwardedHost ?? http.Host.Value!;`, nella regione `host-header-vulnerabile`",
+                Line: "on the `string host = forwardedHost ?? http.Host.Value!;` line, in the `host-header-vulnerable` region",
                 Watch:
                 [
-                    "`forwardedHost` vale `localhost:5002`: l'ha scritto il pannello del truffatore nell'intestazione X-Forwarded-Host.",
-                    "`link` comincia con l'indirizzo del truffatore: è quello che finisce nell'email.",
+                    "`forwardedHost` is `localhost:5002`: the attacker's panel wrote it in the X-Forwarded-Host header.",
+                    "`link` starts with the attacker's address: it is what ends up in the email.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Il link dell'email comincia con l'indirizzo vero di Rampart, `https://localhost:5001/reset-password`. Cliccandolo arrivi sulla pagina di Rampart: il nome del sito dichiarato dal truffatore è stato ignorato.",
-            Proves: "La versione corretta costruisce il link con l'indirizzo ufficiale, letto dalla configurazione: niente di quello che arriva nella richiesta finisce nel link.",
+            Expected: "The email link starts with the real Rampart address, `https://localhost:5001/reset-password`. Clicking it you land on the Rampart page: the site name declared by the attacker was ignored.",
+            Proves: "The secure version builds the link with the official address, read from configuration: nothing that arrives in the request ends up in the link.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch15.OpenRedirect/Secure/RedirectApi.cs",
-                Line: "sulla riga `string officialUrl = config[\"App:PublicUrl\"]!;`, nella regione `host-header-corretto`",
+                Line: "on the `string officialUrl = config[\"App:PublicUrl\"]!;` line, in the `host-header-secure` region",
                 Watch:
                 [
-                    "`officialUrl` vale `https://localhost:5001`, dalla configurazione: l'intestazione falsa non viene nemmeno letta.",
+                    "`officialUrl` is `https://localhost:5001`, from configuration: the forged header is not even read.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

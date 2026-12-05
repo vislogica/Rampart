@@ -3,7 +3,7 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch14.Scenarios;
 
-// Base comune dei due casi del capitolo 14.
+// Common base of the two chapter 14 cases.
 public abstract class Ch14Case : LabCaseBase
 {
     public override int Chapter => 14;
@@ -11,7 +11,7 @@ public abstract class Ch14Case : LabCaseBase
     public override string Iso27001 => "8.15, 8.16";
     public override string TestClass => "tests/Rampart.Tests/Ch14/Ch14LoggingTests.cs";
 
-    // Legge le righe del registro in memoria, per vedere cosa è stato (o non è stato) scritto.
+    // Reads the lines of the in-memory log, to see what was (or was not) written.
     protected static IReadOnlyList<LogRecord> ReadLog(LabContext context) =>
         context.Services.GetRequiredService<InMemoryLogStore>().Snapshot();
 }

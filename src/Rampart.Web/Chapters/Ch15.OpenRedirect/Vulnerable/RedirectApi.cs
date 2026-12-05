@@ -5,20 +5,20 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Rampart.Web.Chapters.Ch15.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
 public static class RedirectApi
 {
     #region book: open-redirect-vulnerable
-    // Caso 15.1. Il login di Rampart, dopo aver verificato nome utente e password, rimanda l'utente
-    // alla pagina che voleva aprire: ReturnUrl, il campo nascosto del modulo di accesso.
-    // Qui si torna a ReturnUrl così com'è, anche se porta fuori dal sito.
+    // Case 15.1. The Rampart sign-in, after checking username and password, sends the user back
+    // to the page they wanted to open: ReturnUrl, the hidden field of the sign-in form.
+    // Here you go back to ReturnUrl as is, even if it leads outside the site.
     public static IResult RedirectAfterLogin(string? returnUrl)
     {
-        // STEP 1: nessun indirizzo di ritorno: si va alla home.
+        // STEP 1: no return address: go to the home page.
         string target = returnUrl ?? "/";
 
-        // STEP 2: si manda il browser all'indirizzo di ritorno, qualunque sia.
-        // Con ReturnUrl = https://localhost:5002/session-expired l'utente esce da Rampart.
+        // STEP 2: send the browser to the return address, whatever it is.
+        // With ReturnUrl = https://localhost:5002/session-expired the user leaves Rampart.
         IResult response = Results.Redirect(target);
         return response;
     }
@@ -27,31 +27,31 @@ public static class RedirectApi
     public static void MapForgotPassword(RouteGroupBuilder group)
     {
         #region book: host-header-vulnerable
-        // Caso 15.2. Il link di reset si costruisce con il nome host preso dalla richiesta
-        // (qui l'intestazione X-Forwarded-Host). Un attaccante lo falsifica e il link, in
-        // un'email autentica, punta al suo server.
+        // Case 15.2. The reset link is built with the host name taken from the request
+        // (here the X-Forwarded-Host header). An attacker forges it and the link, in
+        // a genuine email, points to their server.
         group.MapPost("/forgot-password", async ([FromForm] ForgotPasswordForm form, HttpRequest http,
             UserStore users, IEmailSender mail) =>
         {
-            // STEP 1: si cerca l'utente. Se non esiste si risponde allo stesso modo, per non
-            // rivelare quali nomi utente esistono.
+            // STEP 1: look up the user. If it does not exist the answer is the same, so as not to
+            // reveal which usernames exist.
             AppUser? user = await users.FindByUsernameAsync(form.Username ?? "");
             if (user is null)
             {
                 return Results.LocalRedirect("/lost-password?sent=1");
             }
 
-            // STEP 2: il nome del sito si prende dalla richiesta: prima da X-Forwarded-Host, che
-            // l'attaccante può scrivere come vuole, altrimenti dall'header Host.
+            // STEP 2: the site name is taken from the request: first from X-Forwarded-Host, which
+            // the attacker can write however they like, otherwise from the Host header.
             string? forwardedHost = http.Headers["X-Forwarded-Host"].FirstOrDefault();
             string host = forwardedHost ?? http.Host.Value!;
 
-            // STEP 3: il link di reset punta a quel sito, anche se è quello dell'attaccante.
+            // STEP 3: the reset link points to that site, even if it is the attacker's.
             string link = $"https://{host}/reset-password?token={Guid.NewGuid():N}";
 
-            // STEP 4: l'email parte davvero da Rampart, quindi l'utente si fida e clicca.
-            string body = $"Ciao {user.DisplayName},\n\nper reimpostare la password apri questo link:\n{link}";
-            await mail.SendAsync(user.Email, "Reimposta la password", body);
+            // STEP 4: the email really comes from Rampart, so the user trusts it and clicks.
+            string body = $"Hi {user.DisplayName},\n\nto reset your password open this link:\n{link}";
+            await mail.SendAsync(user.Email, "Reset your password", body);
             return Results.LocalRedirect("/lost-password?sent=1");
         }).DisableAntiforgery();
         #endregion

@@ -3,22 +3,22 @@ using System.Text;
 
 namespace Rampart.Web.Chapters.Ch12.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
 public static class WeakPasswordHashing
 {
     #region book: weak-hash-vulnerable
-    // Le password sono protette con MD5: una funzione di hash velocissima e senza salt. È adatta a
-    // controllare l'integrità di un file, non a proteggere le password. Due difetti insieme:
-    // password uguali danno lo stesso hash (manca il salt), e si provano miliardi di parole al secondo.
+    // Passwords are protected with MD5: a very fast hash function with no salt. It is fit for
+    // checking a file's integrity, not for protecting passwords. Two flaws together:
+    // equal passwords give the same hash (no salt), and billions of words a second can be tried.
     public static string Hash(string password)
     {
-        // STEP 1: la password si trasforma in byte.
+        // STEP 1: the password is turned into bytes.
         byte[] passwordBytes = Encoding.UTF8.GetBytes(password);
 
-        // STEP 2: si calcola l'hash MD5, senza salt e in un istante.
+        // STEP 2: compute the MD5 hash, with no salt and in an instant.
         byte[] hashBytes = MD5.HashData(passwordBytes);
 
-        // STEP 3: l'hash si scrive in esadecimale. La stessa password dà sempre lo stesso testo.
+        // STEP 3: the hash is written in hexadecimal. The same password always gives the same text.
         string hash = Convert.ToHexString(hashBytes);
         return hash;
     }
