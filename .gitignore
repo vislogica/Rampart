@@ -481,7 +481,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# database SQLite creato al primo avvio
+# SQLite database created on first run
 App_Data/
 *.db
 *.db-shm

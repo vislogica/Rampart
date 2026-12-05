@@ -2,26 +2,26 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch18.Scenarios;
 
-// Caso 18.2: un file JSON, invece di un ordine, chiede con il campo "$type" di costruire una classe
-// scelta da chi l'ha scritto. La versione vulnerabile lo fa.
+// Case 18.2: a JSON file, instead of an order, uses the "$type" field to ask for a class
+// chosen by whoever wrote it to be built. The vulnerable version does it.
 public sealed class UnsafeDeserializationCase : Ch18Case
 {
     public override string Slug => "unsafe-deserialization";
     public override IReadOnlyList<string> LabUsers => ["anna"];
-    public override string Title => "Il tipo lo scelgono i dati";
+    public override string Title => "The data chooses the type";
     public override string Summary =>
-        "Anna importa un ordine da un file JSON che, con il campo $type, chiede di costruire una classe scelta da chi l'ha scritto: la versione vulnerabile la costruisce, la corretta legge sempre un ordine.";
-    public override string BookReference => "capitolo 18, caso 18.2";
+        "Anna imports an order from a JSON file that, with the $type field, asks to build a class chosen by whoever wrote it: the vulnerable version builds it, the secure one always reads an order.";
+    public override string BookReference => "chapter 18, case 18.2";
     public override CodeLocation VulnerableCode => new("Ch18.Deserialization/Vulnerable/UnsafeDeserialization.cs", "deserialization-vulnerable");
     public override CodeLocation SecureCode => new("Ch18.Deserialization/Secure/SafeDeserialization.cs", "deserialization-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Anna Reed, nella pagina «Ordini». In fondo c'è il riquadro «Importa un ordine da file».",
-        "Scarica il file di prova: nella barra degli indirizzi, dopo il nome del sito, scrivi `/lab/file/order.json` e premi Invio. Il browser salva `ordine.json`.",
-        "Aprilo con il Blocco note. Al posto dei campi di un ordine c'è solo `$type`, con il nome di una classe di Rampart: `DangerousType`.",
-        "Torna a «Ordini», scegli `ordine.json` nel riquadro dell'importazione e premi «Importa».",
-        "Leggi il riquadro. Poi apri con Esplora file la cartella indicata in «File lasciato sul server» e apri `creato-da-dangeroustype.txt` con il Blocco note.",
+        "After signing in you are in the business app as Anna Reed, on the \"Orders\" page. At the bottom there is the \"Import an order from a file\" box.",
+        "Download the test file: in the address bar, after the site name, type `/lab/file/order.json` and press Enter. The browser saves `order.json`.",
+        "Open it with Notepad. Instead of the fields of an order there is only `$type`, with the name of a Rampart class: `DangerousType`.",
+        "Go back to \"Orders\", choose `order.json` in the import box and press \"Import\".",
+        "Read the box. Then open the folder shown in \"File left on the server\" with File Explorer and open `created-by-dangeroustype.txt` with Notepad.",
     ];
 
     public override ManualTrial Trial => new(
@@ -29,31 +29,31 @@ public sealed class UnsafeDeserializationCase : Ch18Case
         StartPath: "/orders",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Compare in rosso che il server ha costruito la classe DangerousType, scelta dal file, con una tabella: il nome del computer, l'utente con cui gira il server, la cartella del programma e il percorso del file lasciato accanto al database. Il file esiste davvero e contiene le stesse informazioni.",
-            Proves: "Con TypeNameHandling.All la libreria legge dal file quale classe costruire, ed esegue il suo costruttore. Chi scrive il file sceglie il codice che parte sul server.",
+            Expected: "It shows in red that the server built the DangerousType class, chosen by the file, with a table: the computer name, the user the server runs as, the program folder and the path of the file left next to the database. The file really exists and contains the same information.",
+            Proves: "With TypeNameHandling.All the library reads from the file which class to build, and runs its constructor. Whoever writes the file chooses the code that runs on the server.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch18.Deserialization/Vulnerable/DangerousType.cs",
-                Line: "sulla prima riga del costruttore di `DangerousType` (`string computer = Environment.MachineName;`)",
+                Line: "on the first line of the `DangerousType` constructor (`string computer = Environment.MachineName;`)",
                 Watch:
                 [
-                    "Il debugger si ferma qui durante l'importazione: è il file JSON ad aver fatto costruire questa classe.",
-                    "Con F10 vedi il codice leggere computer e utente e scrivere il file sul disco: codice scelto da chi ha scritto il JSON, che gira sul server.",
+                    "The debugger stops here during the import: it was the JSON file that got this class built.",
+                    "With F10 you watch the code read computer and user and write the file to disk: code chosen by whoever wrote the JSON, running on the server.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Compare in rosso «Il file contiene campi non previsti per un ordine: non viene importato.» e nessuna classe estranea viene costruita.",
-            Proves: "La versione corretta legge sempre nel tipo fisso ImportedOrder, scritto nel codice: il campo $type non può cambiarlo, e un campo non previsto fa rifiutare il file.",
+            Expected: "It shows in red \"The file contains fields not expected for an order: it is not imported.\" and no foreign class is built.",
+            Proves: "The secure version always reads into the fixed ImportedOrder type, written in the code: the $type field cannot change it, and an unexpected field gets the file rejected.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch18.Deserialization/Secure/SafeDeserialization.cs",
-                Line: "sulla riga `ImportedOrder? order = JsonSerializer.Deserialize<ImportedOrder>(json, Options);`, nella regione `deserializzazione-corretta`",
+                Line: "on the `ImportedOrder? order = JsonSerializer.Deserialize<ImportedOrder>(json, Options);` line, in the `deserialization-secure` region",
                 Watch:
                 [
-                    "Premendo F10 la riga lancia una `JsonException` per il campo `$type` non previsto; il costruttore di `DangerousType` non viene mai chiamato.",
+                    "Pressing F10 the line throws a `JsonException` for the unexpected `$type` field; the `DangerousType` constructor is never called.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

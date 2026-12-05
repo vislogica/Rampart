@@ -36,14 +36,14 @@ public static class OrderLineApi
                 o.Id == orderId && o.CustomerId == customerId && o.Status == OrderStatus.Draft);
             if (!isOwnDraft)
             {
-                return Results.LocalRedirect($"/portal/orders/{orderId}?error=Ordine%20non%20modificabile.");
+                return Results.LocalRedirect($"/portal/orders/{orderId}?error=The%20order%20cannot%20be%20changed.");
             }
 
             // STEP 3: read the product from the price list.
             Product? product = await db.Products.FindAsync(request.ProductId);
             if (product is null)
             {
-                return Results.LocalRedirect($"/portal/orders/{orderId}?error=Prodotto%20non%20trovato.");
+                return Results.LocalRedirect($"/portal/orders/{orderId}?error=Product%20not%20found.");
             }
 
             // STEP 4: the server builds the line: description and price come from the price list.

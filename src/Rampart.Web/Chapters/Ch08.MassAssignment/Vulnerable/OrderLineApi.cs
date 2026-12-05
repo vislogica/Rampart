@@ -25,7 +25,7 @@ public static class OrderLineApi
                 o.Id == orderId && o.CustomerId == customerId && o.Status == OrderStatus.Draft);
             if (!isOwnDraft)
             {
-                return Results.LocalRedirect($"/portal/orders/{orderId}?error=Ordine%20non%20modificabile.");
+                return Results.LocalRedirect($"/portal/orders/{orderId}?error=The%20order%20cannot%20be%20changed.");
             }
 
             // STEP 2: the line arrived ready-made from the client, with description and price written

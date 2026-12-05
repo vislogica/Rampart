@@ -2,23 +2,23 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch16.Scenarios;
 
-// Caso 16.2: «Crea la fattura» premuto da due schede nello stesso momento.
+// Case 16.2: "Create invoice" pressed from two tabs at the same moment.
 public sealed class DoubleInvoiceCase : Ch16Case
 {
     public override string Slug => "double-invoice";
     public override IReadOnlyList<string> LabUsers => ["mark"];
-    public override string Title => "Doppia fattura per un ordine";
+    public override string Title => "Two invoices for one order";
     public override string Summary =>
-        "Mark Bishop preme «Crea la fattura» per lo stesso ordine da due schede, a pochi istanti di distanza: la versione vulnerabile crea due fatture, la corretta una sola.";
-    public override string BookReference => "capitolo 16, caso 16.2";
+        "Mark Bishop presses \"Create invoice\" for the same order from two tabs, a few moments apart: the vulnerable version creates two invoices, the secure one only one.";
+    public override string BookReference => "chapter 16, case 16.2";
     public override CodeLocation VulnerableCode => new("Ch16.RaceCondition/Vulnerable/RaceApi.cs", "double-invoice-vulnerable");
     public override CodeLocation SecureCode => new("Ch16.RaceCondition/Secure/RaceApi.cs", "double-invoice-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Mark Bishop (Operatore), nel dettaglio dell'ordine ORD-2026-0103 di Greenfield Studio, approvato. In fondo, «Fatture dell'ordine» dice che non ha ancora una fattura.",
-        "Apri lo stesso ordine in una seconda scheda: tasto destro sulla scheda del browser › «Duplica». Immagina due colleghi, o un doppio clic impaziente.",
-        "Premi «Crea la fattura» nella prima scheda e, entro 3 secondi, nella seconda. Nel Laboratorio la preparazione della fattura dura 3 secondi, per poter aprire la finestra a mano.",
+        "After signing in you are in the business app as Mark Bishop (Operator), in the detail of Greenfield Studio's order ORD-2026-0103, approved. At the bottom, \"Invoices for this order\" says it has no invoice yet.",
+        "Open the same order in a second tab: right-click the browser tab › \"Duplicate\". Picture two colleagues, or an impatient double click.",
+        "Press \"Create invoice\" in the first tab and, within 3 seconds, in the second. In the Lab preparing the invoice takes 3 seconds, so you can open the window by hand.",
     ];
 
     public override ManualTrial Trial => new(
@@ -26,30 +26,30 @@ public sealed class DoubleInvoiceCase : Ch16Case
         StartPath: "/orders/3",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Tutte e due le schede dicono «Fattura creata» e «Fatture dell'ordine» elenca due fatture per lo stesso ordine.",
-            Proves: "Il controllo «l'ordine ha già una fattura?» e la creazione sono due passi separati: due richieste insieme non trovano la fattura e la creano tutte e due.",
+            Expected: "Both tabs say \"Invoice created.\" and \"Invoices for this order\" lists two invoices for the same order.",
+            Proves: "The check \"does the order already have an invoice?\" and the creation are two separate steps: two requests together do not find the invoice and both create it.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch16.RaceCondition/Vulnerable/RaceApi.cs",
-                Line: "sulla riga `bool invoiceExists = ...`, nella regione `doppia-fattura-vulnerabile`",
+                Line: "on the `bool invoiceExists = ...` line, in the `double-invoice-vulnerable` region",
                 Watch:
                 [
-                    "Il debugger si ferma due volte, una per scheda, e tutte e due le volte `invoiceExists` è false.",
+                    "The debugger stops twice, once per tab, and both times `invoiceExists` is false.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "La prima scheda dice «Fattura creata», la seconda «L'ordine ha già una fattura». L'elenco mostra una sola fattura.",
-            Proves: "L'inserimento contiene la condizione «se non esiste già una fattura»: il database esegue controllo e scrittura insieme, e la seconda richiesta non inserisce niente.",
+            Expected: "The first tab says \"Invoice created.\", the second \"The order already has an invoice.\". The list shows only one invoice.",
+            Proves: "The insert contains the condition \"if an invoice does not already exist\": the database runs check and write together, and the second request inserts nothing.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch16.RaceCondition/Secure/RaceApi.cs",
-                Line: "sulla riga `int insertedRows = ...`, nella regione `doppia-fattura-corretto`",
+                Line: "on the `int insertedRows = ...` line, in the `double-invoice-secure` region",
                 Watch:
                 [
-                    "`insertedRows` vale 1 per la prima richiesta e 0 per la seconda.",
+                    "`insertedRows` is 1 for the first request and 0 for the second.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

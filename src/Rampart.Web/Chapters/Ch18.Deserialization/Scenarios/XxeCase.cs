@@ -2,25 +2,25 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch18.Scenarios;
 
-// Caso 18.1: un file XML porta con sé una DTD con un'entità esterna che punta a un file del server.
-// La versione vulnerabile la risolve e il contenuto del file finisce nel nome del cliente importato.
+// Case 18.1: an XML file carries a DTD with an external entity pointing to a server file.
+// The vulnerable version resolves it and the file's content ends up in the imported customer's name.
 public sealed class XxeCase : Ch18Case
 {
     public override string Slug => "xxe";
     public override IReadOnlyList<string> LabUsers => ["anna"];
-    public override string Title => "XML che porta una sua definizione";
+    public override string Title => "XML that brings its own definition";
     public override string Summary =>
-        "Anna importa un cliente da un file XML che, al posto del nome, contiene un riferimento a un file del server: la versione vulnerabile lo apre e il contenuto riservato finisce nell'elenco dei clienti.";
-    public override string BookReference => "capitolo 18, caso 18.1";
+        "Anna imports a customer from an XML file that, instead of the name, contains a reference to a server file: the vulnerable version opens it and the confidential content ends up in the customer list.";
+    public override string BookReference => "chapter 18, case 18.1";
     public override CodeLocation VulnerableCode => new("Ch18.Deserialization/Vulnerable/UnsafeXmlImport.cs", "xml-vulnerable");
     public override CodeLocation SecureCode => new("Ch18.Deserialization/Secure/SafeXmlImport.cs", "xml-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel gestionale come Anna Reed, nella pagina «Clienti». In fondo c'è il riquadro «Importa un cliente da XML».",
-        "Scarica il file di prova: nella barra degli indirizzi, dopo il nome del sito, scrivi `/lab/file/customer.xml` e premi Invio. Il browser salva `cliente.xml`.",
-        "Aprilo con il Blocco note. Il nome del cliente non c'è: al suo posto c'è `&segreto;`, un'entità definita in cima al file che punta a un file del server (`fake-service-keys.txt`, un file riservato finto del Laboratorio).",
-        "Torna a «Clienti», scegli `cliente.xml` nel riquadro dell'importazione e premi «Importa».",
+        "After signing in you are in the business app as Anna Reed, on the \"Customers\" page. At the bottom there is the \"Import a customer from XML\" box.",
+        "Download the test file: in the address bar, after the site name, type `/lab/file/customer.xml` and press Enter. The browser saves `customer.xml`.",
+        "Open it with Notepad. The customer's name is not there: in its place there is `&secret;`, an entity defined at the top of the file that points to a server file (`fake-service-keys.txt`, a fake confidential file of the Lab).",
+        "Go back to \"Customers\", choose `customer.xml` in the import box and press \"Import\".",
     ];
 
     public override ManualTrial Trial => new(
@@ -28,30 +28,30 @@ public sealed class XxeCase : Ch18Case
         StartPath: "/customers",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Compare «Cliente importato» e nell'elenco c'è un cliente che ha come ragione sociale il contenuto del file riservato del server: «FAKE-SECRET... ServiceApiKey=... DbPassword=...».",
-            Proves: "La lettura permissiva elabora la DTD e apre il file indicato dall'XML: chi prepara il file decide quale file del server leggere.",
+            Expected: "\"Customer imported\" appears and the list has a customer whose company name is the content of the server's confidential file: \"FAKE-SECRET... ServiceApiKey=... DbPassword=...\".",
+            Proves: "The permissive reader processes the DTD and opens the file named by the XML: whoever prepares the file decides which server file to read.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch18.Deserialization/Vulnerable/UnsafeXmlImport.cs",
-                Line: "sulla riga `string name = nameNode.InnerText;`, nella regione `xml-vulnerabile`",
+                Line: "on the `string name = nameNode.InnerText;` line, in the `xml-vulnerable` region",
                 Watch:
                 [
-                    "`nameNode.InnerText` contiene il testo del file del server: l'entità `&segreto;` è stata sostituita con il contenuto del file.",
+                    "`nameNode.InnerText` contains the text of the server file: the `&secret;` entity was replaced with the file's content.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Compare in rosso «Il file contiene una DTD: per sicurezza non viene letto.» e nessun cliente viene aggiunto.",
-            Proves: "Con la DTD vietata e nessun resolver, un XML non può far aprire al server file o indirizzi.",
+            Expected: "It shows in red \"The file contains a DTD: for security it is not read.\" and no customer is added.",
+            Proves: "With the DTD prohibited and no resolver, an XML cannot make the server open files or addresses.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch18.Deserialization/Secure/SafeXmlImport.cs",
-                Line: "sulla riga `document.Load(reader);`, nella regione `xml-corretto`",
+                Line: "on the `document.Load(reader);` line, in the `xml-secure` region",
                 Watch:
                 [
-                    "Premendo F10 la riga lancia una `XmlException`: la DTD è vietata e la lettura si ferma prima di aprire qualunque file.",
+                    "Pressing F10 the line throws an `XmlException`: the DTD is prohibited and reading stops before opening any file.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

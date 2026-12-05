@@ -276,7 +276,7 @@
   ],
   "Ch17.AiRisks/Vulnerable/AssistantApi.cs#prompt-injection-vulnerable": [
     "string prompt = FakeAssistant.SystemPrompt",
-    "+ \"\\nNote degli ordini del cliente:\\n\" + notesText"
+    "+ \"\\nCustomer's order notes:\\n\" + notesText"
   ],
   "Ch18.Deserialization/Secure/SafeDeserialization.cs#deserialization-secure": [
     "JsonSerializer.Deserialize<ImportedOrder>(json,",

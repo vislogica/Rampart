@@ -2,14 +2,14 @@ using Newtonsoft.Json;
 
 namespace Rampart.Web.Chapters.Ch18.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
-// Deserializza leggendo il tipo dai dati: così sono i dati a decidere quale classe creare,
-// non il codice. È la porta d'ingresso della "deserializzazione insicura".
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
+// It deserializes by reading the type from the data: that way the data decides which class to create,
+// not the code. It is the way in for "insecure deserialization".
 public static class UnsafeDeserialization
 {
     #region book: deserialization-vulnerable
-    // TypeNameHandling.All fa leggere il nome del tipo da un campo "$type" dentro i dati:
-    // chi invia i dati sceglie quale tipo viene costruito.
+    // TypeNameHandling.All makes it read the type name from a "$type" field inside the data:
+    // whoever sends the data chooses which type gets built.
     private static readonly JsonSerializerSettings UnsafeSettings = new()
     {
         TypeNameHandling = TypeNameHandling.All,
@@ -17,8 +17,8 @@ public static class UnsafeDeserialization
 
     public static object? Read(string json)
     {
-        // Se il JSON contiene "$type": "...DangerousType, Rampart.Web", la libreria crea proprio
-        // quella classe ed esegue il suo costruttore. Il tipo lo sceglie chi ha scritto il JSON.
+        // If the JSON contains "$type": "...DangerousType, Rampart.Web", the library creates exactly
+        // that class and runs its constructor. Whoever wrote the JSON chooses the type.
         object? result = JsonConvert.DeserializeObject(json, UnsafeSettings);
         return result;
     }

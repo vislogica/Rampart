@@ -4,14 +4,14 @@ using Rampart.Web.Data;
 
 namespace Rampart.Web.Chapters.Ch16;
 
-// Il contorno dei due casi del capitolo 16, uguale per le due versioni: non è codice mostrato nel libro.
+// The plumbing of the two chapter 16 cases, the same for both versions: it is not code shown in the book.
 public static class Ch16Shared
 {
-    // La finestra fra controllo e scrittura. Nella realtà sono millisecondi; nel Laboratorio 3 secondi,
-    // il tempo di premere il pulsante in due schede del browser. I test la accorciano.
+    // The window between check and write. In reality it is milliseconds; in the Lab 3 seconds,
+    // the time to press the button in two browser tabs. The tests shorten it.
     public static TimeSpan CheckDelay { get; set; } = TimeSpan.FromSeconds(3);
 
-    // Una connessione che, se il database è occupato da un'altra richiesta, aspetta invece di fallire.
+    // A connection that, if the database is busy with another request, waits instead of failing.
     public static async Task<DbConnection> OpenAsync(DbConnectionFactory factory)
     {
         DbConnection connection = await factory.OpenAsync();
@@ -19,7 +19,7 @@ public static class Ch16Shared
         return connection;
     }
 
-    // Lo sconto del buono, come riga dell'ordine con importo negativo: si vede nel totale.
+    // The coupon discount, as an order line with a negative amount: it shows in the total.
     public static async Task AddDiscountLineAsync(DbConnection connection, string code, int orderId)
     {
         await connection.ExecuteAsync(
@@ -27,7 +27,7 @@ public static class Ch16Shared
             INSERT INTO OrderLine (OrderId, ProductId, Description, Quantity, UnitPrice)
             SELECT @orderId,
                    (SELECT ProductId FROM OrderLine WHERE OrderId = @orderId ORDER BY Id LIMIT 1),
-                   'Sconto buono ' || c.Code || ' (' || c.DiscountPercent || '%)', 1,
+                   'Coupon discount ' || c.Code || ' (' || c.DiscountPercent || '%)', 1,
                    -ROUND((SELECT SUM(Quantity * UnitPrice) FROM OrderLine WHERE OrderId = @orderId AND UnitPrice > 0)
                           * c.DiscountPercent / 100.0, 2)
               FROM Coupon c WHERE c.Code = @code;
@@ -35,7 +35,7 @@ public static class Ch16Shared
     }
 }
 
-// Il modulo «Applica il buono» del portale.
+// The "Apply coupon" form of the portal.
 public sealed class CouponForm
 {
     public string? Code { get; set; }

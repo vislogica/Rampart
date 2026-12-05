@@ -1,37 +1,37 @@
 namespace Rampart.Web.Chapters.Ch18.Vulnerable;
 
-// VERSIONE VULNERABILE. Le importazioni da file delle pagine Clienti e Ordini, lette con i metodi
-// insicuri. La riga che conta sta in UnsafeXmlImport e UnsafeDeserialization.
+// VULNERABLE VERSION. The file imports of the Customers and Orders pages, read with the
+// insecure methods. The line that matters lives in UnsafeXmlImport and UnsafeDeserialization.
 public static class ImportApi
 {
-    // Caso 18.1: «Importa un cliente da XML» della pagina Clienti.
+    // Case 18.1: "Import a customer from XML" on the Customers page.
     public static void MapXml(RouteGroupBuilder group)
     {
         group.MapPost("/import/xml", async (IFormFile file, Ch18Imports imports) =>
         {
-            // STEP 1: si legge il file ricevuto.
+            // STEP 1: read the received file.
             string xml = await Ch18Imports.ReadAsync(file);
 
-            // STEP 2: lo si interpreta con le impostazioni permissive.
+            // STEP 2: interpret it with the permissive settings.
             string? name = UnsafeXmlImport.ReadCustomerName(xml);
 
-            // STEP 3: il cliente entra nell'anagrafica con il nome letto dal file.
+            // STEP 3: the customer goes into the records with the name read from the file.
             return await imports.AddCustomerAsync(name);
         });
     }
 
-    // Caso 18.2: «Importa un ordine da file» della pagina Ordini.
+    // Case 18.2: "Import an order from a file" on the Orders page.
     public static void MapJson(RouteGroupBuilder group)
     {
         group.MapPost("/import/json", async (IFormFile file) =>
         {
-            // STEP 1: si legge il file ricevuto.
+            // STEP 1: read the received file.
             string json = await Ch18Imports.ReadAsync(file);
 
-            // STEP 2: lo si interpreta lasciando scegliere il tipo ai dati.
+            // STEP 2: interpret it, letting the data choose the type.
             object? result = UnsafeDeserialization.Read(json);
 
-            // STEP 3: si torna alla pagina dicendo quale classe è stata costruita.
+            // STEP 3: go back to the page saying which class was built.
             return Ch18Imports.ShowImported(result);
         });
     }

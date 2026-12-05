@@ -117,7 +117,7 @@ public sealed class Ch07Module : ILabChapterModule
         }
         catch (KeyNotFoundException)
         {
-            return Results.LocalRedirect($"{page}?error={Uri.EscapeDataString("Operazione non possibile: il documento non esiste o non è tuo.")}");
+            return Results.LocalRedirect($"{page}?error={Uri.EscapeDataString("Operation not possible: the document does not exist or is not yours.")}");
         }
     }
 }

@@ -2,16 +2,16 @@ using System.Xml;
 
 namespace Rampart.Web.Chapters.Ch18.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
-// Legge un XML con impostazioni permissive: le definizioni di tipo documento (DTD) sono
-// ammesse e le risorse esterne vengono risolte. Così un XML può far aprire al server
-// un file o un indirizzo indicato dall'XML stesso.
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
+// Reads an XML with permissive settings: document type definitions (DTDs) are
+// allowed and external resources are resolved. That way an XML can make the server open
+// a file or an address named by the XML itself.
 public static class UnsafeXmlImport
 {
     #region book: xml-vulnerable
-    // Impostazioni permissive: la DTD viene elaborata e un resolver apre le risorse esterne.
-    // ESEMPIO di attacco: un XML con <!ENTITY segreto SYSTEM "file:///.../appsettings.json"> e
-    // <nome>&segreto;</nome> fa aprire al server quel file e lo rimanda dentro il nome del cliente.
+    // Permissive settings: the DTD is processed and a resolver opens external resources.
+    // ATTACK EXAMPLE: an XML with <!ENTITY secret SYSTEM "file:///.../appsettings.json"> and
+    // <name>&secret;</name> makes the server open that file and send it back inside the customer's name.
     private static readonly XmlReaderSettings UnsafeSettings = new()
     {
         DtdProcessing = DtdProcessing.Parse,
@@ -20,18 +20,18 @@ public static class UnsafeXmlImport
 
     public static string? ReadCustomerName(string xml)
     {
-        // STEP 1: si prepara la lettura del testo XML, con le impostazioni permissive.
+        // STEP 1: prepare to read the XML text, with the permissive settings.
         using StringReader text = new StringReader(xml);
         using XmlReader reader = XmlReader.Create(text, UnsafeSettings);
 
-        // STEP 2: si carica il documento. La DTD viene elaborata: se l'XML dichiara un'entità
-        // esterna (per esempio un file del server), il suo contenuto entra nel documento.
+        // STEP 2: load the document. The DTD is processed: if the XML declares an external
+        // entity (for example a server file), its content enters the document.
         XmlDocument document = new XmlDocument();
         document.XmlResolver = new XmlUrlResolver();
         document.Load(reader);
 
-        // STEP 3: si legge il nome del cliente, che ora può contenere il file del server.
-        XmlNode? nameNode = document.SelectSingleNode("/cliente/nome");
+        // STEP 3: read the customer's name, which can now contain the server file.
+        XmlNode? nameNode = document.SelectSingleNode("/customer/name");
         if (nameNode is null)
         {
             return null;

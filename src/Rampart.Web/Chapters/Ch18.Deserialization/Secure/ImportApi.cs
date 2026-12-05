@@ -1,48 +1,48 @@
 namespace Rampart.Web.Chapters.Ch18.Secure;
 
-// VERSIONE CORRETTA. Le stesse importazioni, con i metodi di lettura sicuri.
+// SECURE VERSION. The same imports, with the safe reading methods.
 public static class ImportApi
 {
-    // Caso 18.1: «Importa un cliente da XML» della pagina Clienti.
+    // Case 18.1: "Import a customer from XML" on the Customers page.
     public static void MapXml(RouteGroupBuilder group)
     {
         group.MapPost("/import/xml", async (IFormFile file, Ch18Imports imports) =>
         {
-            // STEP 1: si legge il file ricevuto.
+            // STEP 1: read the received file.
             string xml = await Ch18Imports.ReadAsync(file);
 
             try
             {
-                // STEP 2: lo si interpreta con le impostazioni sicure.
+                // STEP 2: interpret it with the safe settings.
                 string? name = SafeXmlImport.ReadCustomerName(xml);
                 return await imports.AddCustomerAsync(name);
             }
             catch (System.Xml.XmlException)
             {
-                // STEP 3: un XML che prova a usare una DTD viene rifiutato dalla lettura sicura.
-                return Ch18Imports.Refused("/customers", "Il file contiene una DTD: per sicurezza non viene letto.");
+                // STEP 3: an XML that tries to use a DTD is rejected by the safe reader.
+                return Ch18Imports.Refused("/customers", "The file contains a DTD: for security it is not read.");
             }
         });
     }
 
-    // Caso 18.2: «Importa un ordine da file» della pagina Ordini.
+    // Case 18.2: "Import an order from a file" on the Orders page.
     public static void MapJson(RouteGroupBuilder group)
     {
         group.MapPost("/import/json", async (IFormFile file) =>
         {
-            // STEP 1: si legge il file ricevuto.
+            // STEP 1: read the received file.
             string json = await Ch18Imports.ReadAsync(file);
 
             try
             {
-                // STEP 2: lo si interpreta nel tipo fisso ImportedOrder.
+                // STEP 2: interpret it into the fixed ImportedOrder type.
                 SafeDeserialization.ImportedOrder? order = SafeDeserialization.Read(json);
                 return Ch18Imports.ShowImported(order);
             }
             catch (System.Text.Json.JsonException)
             {
-                // STEP 3: un campo non previsto, come "$type", fa rifiutare il file.
-                return Ch18Imports.Refused("/orders", "Il file contiene campi non previsti per un ordine: non viene importato.");
+                // STEP 3: an unexpected field, such as "$type", gets the file rejected.
+                return Ch18Imports.Refused("/orders", "The file contains fields not expected for an order: it is not imported.");
             }
         });
     }

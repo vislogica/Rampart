@@ -26,7 +26,7 @@ public class Ch16RaceConditionTests
         var outcomes = await PressTwiceAsync(lumen, "/portal/orders/5", "/portal/orders/5/coupon", new() { ["Code"] = "WELCOME10" });
 
         Assert.All(outcomes, o => Assert.Contains("coupon=WELCOME10", o));
-        Assert.Equal(2L, await ScalarAsync(factory, "SELECT COUNT(*) FROM OrderLine WHERE OrderId = 5 AND Description LIKE 'Sconto buono%';"));
+        Assert.Equal(2L, await ScalarAsync(factory, "SELECT COUNT(*) FROM OrderLine WHERE OrderId = 5 AND Description LIKE 'Coupon discount%';"));
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public class Ch16RaceConditionTests
 
         Assert.Single(outcomes, o => o.Contains("coupon=WELCOME10"));
         Assert.Single(outcomes, o => o.Contains("errore-"));
-        Assert.Equal(1L, await ScalarAsync(factory, "SELECT COUNT(*) FROM OrderLine WHERE OrderId = 5 AND Description LIKE 'Sconto buono%';"));
+        Assert.Equal(1L, await ScalarAsync(factory, "SELECT COUNT(*) FROM OrderLine WHERE OrderId = 5 AND Description LIKE 'Coupon discount%';"));
     }
 
     // 16.2 — «Crea la fattura» da due schede sull'ordine 3 (ORD-2026-0103), che non ha fatture.

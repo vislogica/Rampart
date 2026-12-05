@@ -3,8 +3,8 @@ using Rampart.Web.Data;
 
 namespace Rampart.Web.Chapters.Ch18;
 
-// Il contorno delle due importazioni del capitolo 18, uguale nelle due versioni: non è codice
-// mostrato nel libro. Legge il file caricato, salva il cliente importato, torna alla pagina.
+// The plumbing of the two chapter 18 imports, the same in both versions: it is not code
+// shown in the book. It reads the uploaded file, saves the imported customer, goes back to the page.
 public sealed class Ch18Imports(DbConnectionFactory factory)
 {
     public static async Task<string> ReadAsync(IFormFile file)
@@ -13,11 +13,11 @@ public sealed class Ch18Imports(DbConnectionFactory factory)
         return await reader.ReadToEndAsync();
     }
 
-    // Il cliente importato entra nell'anagrafica: il nome è quello letto dal file, qualunque sia.
+    // The imported customer goes into the customer records: the name is whatever was read from the file.
     public async Task<IResult> AddCustomerAsync(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))
-            return Refused("/customers", "Nel file non c'è il nome del cliente.");
+            return Refused("/customers", "The file has no customer name.");
         await using var db = await factory.OpenAsync();
         await db.ExecuteAsync(
             "INSERT INTO Customer (Name, TaxId, Email, Address, BankAccount) VALUES (@name, '', '', '', '');",
@@ -25,8 +25,8 @@ public sealed class Ch18Imports(DbConnectionFactory factory)
         return Results.LocalRedirect("/customers?imported=1");
     }
 
-    // Torna alla pagina Ordini dicendo quale classe ha costruito la lettura del file. Se è la classe
-    // dell'attaccante, anche quello che il suo costruttore ha scoperto e il file che ha lasciato.
+    // Goes back to the Orders page saying which class reading the file built. If it is the
+    // attacker's class, also what its constructor found out and the file it left behind.
     public static IResult ShowImported(object? result)
     {
         string query = $"imported={Uri.EscapeDataString(result?.GetType().FullName ?? "")}";

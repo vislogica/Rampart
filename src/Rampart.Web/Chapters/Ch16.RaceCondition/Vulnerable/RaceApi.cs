@@ -3,16 +3,16 @@ using Dapper;
 
 namespace Rampart.Web.Chapters.Ch16.Vulnerable;
 
-// VERSIONE VULNERABILE. Codice volutamente insicuro, solo per il Laboratorio.
-// Lo chiamano i pulsanti «Applica il buono» (portale) e «Crea la fattura» (pagina dell'ordine).
+// VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
+// Called by the "Apply coupon" (portal) and "Create invoice" (order page) buttons.
 public static class RaceApi
 {
     #region book: coupon-vulnerable
-    // Caso 16.1. Prima si controlla che il buono non sia usato, poi lo si segna usato. Fra i due
-    // momenti passa del tempo: due richieste quasi simultanee lo trovano entrambe libero.
+    // Case 16.1. First it checks that the coupon is not used, then it marks it used. Between the two
+    // moments time passes: two almost simultaneous requests both find it free.
     public static async Task<bool> RedeemCouponAsync(DbConnection connection, string code, int orderId)
     {
-        // STEP 1: si controlla se il buono è già stato usato.
+        // STEP 1: check whether the coupon has already been used.
         string readSql = "SELECT IsUsed FROM Coupon WHERE Code = @code;";
         object readParameters = new { code };
         bool alreadyUsed = await connection.ExecuteScalarAsync<bool>(readSql, readParameters);
@@ -21,13 +21,13 @@ public static class RaceApi
             return false;
         }
 
-        // STEP 2: tra il controllo e l'aggiornamento passa del tempo: qui la verifica del buono
-        // presso il circuito che lo ha emesso. Nella realtà sono millisecondi; nel Laboratorio la
-        // finestra dura 3 secondi, per poterla aprire a mano con due schede del browser.
+        // STEP 2: time passes between the check and the update: here the coupon is verified
+        // with the network that issued it. In reality it is milliseconds; in the Lab the
+        // window lasts 3 seconds, so you can open it by hand with two browser tabs.
         await Task.Delay(Ch16Shared.CheckDelay);
 
-        // STEP 3: si segna il buono come usato. Se due richieste sono passate dal STEP 1,
-        // lo fanno tutte e due: il buono vale due volte.
+        // STEP 3: mark the coupon as used. If two requests got past STEP 1,
+        // both do it: the coupon counts twice.
         string updateSql = "UPDATE Coupon SET IsUsed = 1, UsedByOrderId = @orderId WHERE Code = @code;";
         object updateParameters = new { code, orderId };
         await connection.ExecuteAsync(updateSql, updateParameters);
@@ -36,11 +36,11 @@ public static class RaceApi
     #endregion
 
     #region book: double-invoice-vulnerable
-    // Caso 16.2. Si controlla che l'ordine non abbia già una fattura, poi la si crea. Due
-    // richieste insieme non trovano la fattura e la creano tutte e due.
+    // Case 16.2. It checks that the order does not already have an invoice, then creates it. Two
+    // requests together do not find the invoice and both create it.
     public static async Task<bool> CreateInvoiceAsync(DbConnection connection, int orderId)
     {
-        // STEP 1: si controlla se l'ordine ha già una fattura.
+        // STEP 1: check whether the order already has an invoice.
         string readSql = "SELECT EXISTS(SELECT 1 FROM Invoice WHERE OrderId = @orderId);";
         object readParameters = new { orderId };
         bool invoiceExists = await connection.ExecuteScalarAsync<bool>(readSql, readParameters);
@@ -49,10 +49,10 @@ public static class RaceApi
             return false;
         }
 
-        // STEP 2: la stessa finestra di tempo del caso 16.1 (qui la preparazione della fattura).
+        // STEP 2: the same time window as case 16.1 (here preparing the invoice).
         await Task.Delay(Ch16Shared.CheckDelay);
 
-        // STEP 3: si crea la fattura. Due richieste insieme ne creano due.
+        // STEP 3: create the invoice. Two requests together create two.
         string insertSql =
             """
             INSERT INTO Invoice (CustomerId, OrderId, Year, Status, Total)

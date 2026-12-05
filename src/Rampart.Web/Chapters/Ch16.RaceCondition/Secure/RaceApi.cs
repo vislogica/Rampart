@@ -3,19 +3,19 @@ using Dapper;
 
 namespace Rampart.Web.Chapters.Ch16.Secure;
 
-// VERSIONE CORRETTA.
+// SECURE VERSION.
 public static class RaceApi
 {
     #region book: coupon-secure
-    // Caso 16.1. Controllo e aggiornamento in una sola istruzione: si segna usato solo se non lo
-    // era già. Il database garantisce che una sola richiesta cambi la riga; si contano le righe.
+    // Case 16.1. Check and update in a single statement: it is marked used only if it was not
+    // already. The database guarantees that only one request changes the row; the rows are counted.
     public static async Task<bool> RedeemCouponAsync(DbConnection connection, string code, int orderId)
     {
-        // STEP 1: la stessa verifica lenta della versione vulnerabile: la finestra c'è ancora.
+        // STEP 1: the same slow check as the vulnerable version: the window is still there.
         await Task.Delay(Ch16Shared.CheckDelay);
 
-        // STEP 2: una sola istruzione controlla e aggiorna: "AND IsUsed = 0" fa sì che la riga
-        // cambi solo se il buono è ancora libero. Il database la esegue in modo indivisibile.
+        // STEP 2: a single statement checks and updates: "AND IsUsed = 0" makes the row
+        // change only if the coupon is still free. The database runs it atomically.
         string sql =
             """
             UPDATE Coupon SET IsUsed = 1, UsedByOrderId = @orderId
@@ -24,22 +24,22 @@ public static class RaceApi
         object parameters = new { code, orderId };
         int changedRows = await connection.ExecuteAsync(sql, parameters);
 
-        // STEP 3: si contano le righe cambiate. Fra due richieste simultanee, una sola trova
-        // il buono libero e cambia la riga; l'altra cambia zero righe e viene rifiutata.
+        // STEP 3: count the changed rows. Of two simultaneous requests, only one finds
+        // the coupon free and changes the row; the other changes zero rows and is rejected.
         bool couponRedeemed = changedRows == 1;
         return couponRedeemed;
     }
     #endregion
 
     #region book: double-invoice-secure
-    // Caso 16.2. L'inserimento avviene solo se non esiste già una fattura per l'ordine: controllo
-    // e scrittura in un'unica istruzione, che il database esegue in modo indivisibile.
+    // Case 16.2. The insert happens only if no invoice already exists for the order: check
+    // and write in a single statement, which the database runs atomically.
     public static async Task<bool> CreateInvoiceAsync(DbConnection connection, int orderId)
     {
-        // STEP 1: la stessa preparazione lenta della versione vulnerabile.
+        // STEP 1: the same slow preparation as the vulnerable version.
         await Task.Delay(Ch16Shared.CheckDelay);
 
-        // STEP 2: una sola istruzione inserisce la fattura solo se l'ordine non ne ha già una.
+        // STEP 2: a single statement inserts the invoice only if the order does not already have one.
         string sql =
             """
             INSERT INTO Invoice (CustomerId, OrderId, Year, Status, Total)
@@ -49,7 +49,7 @@ public static class RaceApi
         object parameters = new { orderId };
         int insertedRows = await connection.ExecuteAsync(sql, parameters);
 
-        // STEP 3: zero righe inserite vuol dire che la fattura c'era già.
+        // STEP 3: zero inserted rows means the invoice was already there.
         bool invoiceCreated = insertedRows == 1;
         return invoiceCreated;
     }

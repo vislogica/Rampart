@@ -5,11 +5,11 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch18;
 
-// Capitolo 18 — Deserializzazione insicura e XXE.
-//   POST /import/xml    «Importa un cliente da XML», pagina Clienti   (caso 18.1, XXE)
-//   POST /import/json   «Importa un ordine da file», pagina Ordini     (caso 18.2, deserializzazione)
-// Registrati una volta per versione: risponde quella scelta dal cookie della prova, fuori da una
-// prova la corretta. I file d'attacco si scaricano da /lab/file/... (vedi sotto).
+// Chapter 18 — Insecure deserialization and XXE.
+//   POST /import/xml    "Import a customer from XML", Customers page     (case 18.1, XXE)
+//   POST /import/json   "Import an order from a file", Orders page       (case 18.2, deserialization)
+// Registered once per version: the one chosen by the trial cookie answers, outside a
+// trial the secure one. The attack files are downloaded from /lab/file/... (see below).
 public sealed class Ch18Module : ILabChapterModule
 {
     public int Chapter => 18;
@@ -23,7 +23,7 @@ public sealed class Ch18Module : ILabChapterModule
 
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
-        // Il file che lascia DangerousType (caso 18.2) va accanto al database, come quelli del capitolo 9.
+        // The file DangerousType leaves behind (case 18.2) goes next to the database, like those of chapter 9.
         Vulnerable.DangerousType.EvidenceFolder = app.ServiceProvider.GetRequiredService<DocumentStore>().DataFolder;
 
         Vulnerable.ImportApi.MapXml(app.MapTrialVariant(Chapter, "xxe", CodeVariant.Vulnerable)
@@ -35,33 +35,33 @@ public sealed class Ch18Module : ILabChapterModule
         Secure.ImportApi.MapJson(app.MapTrialVariant(Chapter, "unsafe-deserialization", CodeVariant.Secure)
             .MapGroup("").RequireAuthorization(Policies.Staff));
 
-        // 18.1 Il file d'attacco: un cliente il cui nome è un'entità esterna che punta al file
-        // riservato FINTO del Laboratorio (lo stesso del capitolo 9), accanto al database.
+        // 18.1 The attack file: a customer whose name is an external entity pointing to the Lab's
+        // FAKE confidential file (the same as in chapter 9), next to the database.
         app.MapGet("/lab/file/customer.xml", (DocumentStore store) =>
         {
             string secret = new Uri(Path.Combine(store.DataFolder, Ch09Module.SecretFileName)).AbsoluteUri;
             string xml =
                 $"""
                 <?xml version="1.0" encoding="utf-8"?>
-                <!DOCTYPE cliente [
-                  <!ENTITY segreto SYSTEM "{secret}">
+                <!DOCTYPE customer [
+                  <!ENTITY secret SYSTEM "{secret}">
                 ]>
-                <cliente>
-                  <nome>&segreto;</nome>
-                </cliente>
+                <customer>
+                  <name>&secret;</name>
+                </customer>
                 """;
-            return Results.File(System.Text.Encoding.UTF8.GetBytes(xml), "application/xml", "cliente.xml");
+            return Results.File(System.Text.Encoding.UTF8.GetBytes(xml), "application/xml", "customer.xml");
         }).RequireAuthorization(Policies.Staff);
 
-        // 18.2 Il file d'attacco: al posto di un ordine, chiede di costruire la classe DangerousType.
+        // 18.2 The attack file: instead of an order, it asks to build the DangerousType class.
         app.MapGet("/lab/file/order.json", () =>
         {
             string json = $$"""{"$type":"{{typeof(Vulnerable.DangerousType).FullName}}, Rampart.Web"}""";
-            return Results.File(System.Text.Encoding.UTF8.GetBytes(json), "application/json", "ordine.json");
+            return Results.File(System.Text.Encoding.UTF8.GetBytes(json), "application/json", "order.json");
         }).RequireAuthorization(Policies.Staff);
     }
 
-    // A ogni ripristino dei dati si toglie il file lasciato da DangerousType in una prova precedente.
+    // On every data reset, the file DangerousType left in a previous trial is removed.
     public Task InitializeDatabaseAsync(DbConnection db, DbTransaction tx, CancellationToken ct)
     {
         string dataFolder = Path.GetDirectoryName(DocumentStore.RootFor(db.ConnectionString))!;

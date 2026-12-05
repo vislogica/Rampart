@@ -1,5 +1,5 @@
 {
-  // Avvio di Rampart con il debugger da VS Code (usato anche da DebugMCP, configurazione "Rampart (https)").
+  // Starts Rampart with the debugger from VS Code (also used by DebugMCP, "Rampart (https)" configuration).
   "version": "0.2.0",
   "configurations": [
     {
@@ -15,8 +15,8 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ASPNETCORE_URLS": "https://localhost:5001;https://localhost:5002;http://localhost:5000",
         "ASPNETCORE_HTTPS_PORT": "5001",
-        // Solo HTTP/1.1: con HTTP/2 Chrome fa passare ricerca e collegamento della pagina sullo stesso
-        // canale e, mentre il debugger tiene fermo Rampart, lo chiude dopo circa 30 secondi.
+        // HTTP/1.1 only: with HTTP/2 Chrome sends the page search and connection over the same
+        // channel and, while the debugger holds Rampart paused, closes it after about 30 seconds.
         "Kestrel__EndpointDefaults__Protocols": "Http1"
       }
     }

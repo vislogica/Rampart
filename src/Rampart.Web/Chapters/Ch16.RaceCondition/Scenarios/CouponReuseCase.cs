@@ -2,24 +2,24 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch16.Scenarios;
 
-// Caso 16.1: lo stesso buono monouso applicato da due schede nello stesso momento.
+// Case 16.1: the same single-use coupon applied from two tabs at the same moment.
 public sealed class CouponReuseCase : Ch16Case
 {
     public override string Slug => "coupon-reuse";
     public override IReadOnlyList<string> LabUsers => ["lumen"];
-    public override string Title => "Buono sconto usato più volte";
+    public override string Title => "Discount coupon used more than once";
     public override string Summary =>
-        "Lumen Optics applica lo stesso buono monouso da due schede, a pochi istanti di distanza: la versione vulnerabile lo accetta tutte e due le volte, la corretta una sola.";
-    public override string BookReference => "capitolo 16, caso 16.1";
+        "Lumen Optics applies the same single-use coupon from two tabs, a few moments apart: the vulnerable version accepts it both times, the secure one only once.";
+    public override string BookReference => "chapter 16, case 16.1";
     public override CodeLocation VulnerableCode => new("Ch16.RaceCondition/Vulnerable/RaceApi.cs", "coupon-vulnerable");
     public override CodeLocation SecureCode => new("Ch16.RaceCondition/Secure/RaceApi.cs", "coupon-secure");
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "Dopo l'accesso sei nel portale come Lumen Optics, nel tuo ordine ORD-2026-0105, in bozza. Annota il totale. Sotto le righe c'è il campo «Buono sconto».",
-        "Apri lo stesso ordine in una seconda scheda: tasto destro sulla scheda del browser › «Duplica».",
-        "In tutte e due le schede scrivi `WELCOME10` nel campo del buono: è un buono del 10% che si può usare una sola volta.",
-        "Premi «Applica il buono» nella prima scheda e, entro 3 secondi, nella seconda. Nel Laboratorio la verifica del buono dura 3 secondi: la finestra è allargata apposta, per poterla aprire a mano.",
+        "After signing in you are in the portal as Lumen Optics, in your order ORD-2026-0105, a draft. Note the total. Below the lines there is the \"Coupon\" field.",
+        "Open the same order in a second tab: right-click the browser tab › \"Duplicate\".",
+        "In both tabs type `WELCOME10` in the coupon field: it is a 10% coupon that can be used only once.",
+        "Press \"Apply coupon\" in the first tab and, within 3 seconds, in the second. In the Lab the coupon check takes 3 seconds: the window is widened on purpose, so you can open it by hand.",
     ];
 
     public override ManualTrial Trial => new(
@@ -27,30 +27,30 @@ public sealed class CouponReuseCase : Ch16Case
         StartPath: "/portal/orders/5",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Tutte e due le schede dicono «Buono WELCOME10 applicato» e, ricaricando l'ordine, ci sono due righe «Sconto buono WELCOME10 (10%)»: il buono monouso è valso due volte.",
-            Proves: "Il controllo «il buono è libero?» e la scrittura «ora è usato» sono due passi separati. Due richieste arrivate insieme superano tutte e due il controllo prima che una delle due scriva.",
+            Expected: "Both tabs say \"Coupon WELCOME10 applied\" and, reloading the order, there are two \"Coupon discount WELCOME10 (10%)\" lines: the single-use coupon counted twice.",
+            Proves: "The check \"is the coupon free?\" and the write \"now it is used\" are two separate steps. Two requests arriving together both pass the check before either of them writes.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch16.RaceCondition/Vulnerable/RaceApi.cs",
-                Line: "sulla riga `bool alreadyUsed = ...`, nella regione `coupon-vulnerabile`",
+                Line: "on the `bool alreadyUsed = ...` line, in the `coupon-vulnerable` region",
                 Watch:
                 [
-                    "Il debugger si ferma due volte su questa riga, una per scheda, e tutte e due le volte `alreadyUsed` è false: nessuna delle due richieste ha ancora scritto.",
+                    "The debugger stops twice on this line, once per tab, and both times `alreadyUsed` is false: neither request has written yet.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "La prima scheda dice «Buono WELCOME10 applicato», la seconda «Il buono WELCOME10 non è valido o è già stato usato». Nell'ordine c'è una sola riga di sconto.",
-            Proves: "Controllo e scrittura stanno nella stessa istruzione SQL, che il database esegue tutta insieme: anche con la stessa finestra di 3 secondi, solo una richiesta trova il buono libero.",
+            Expected: "The first tab says \"Coupon WELCOME10 applied\", the second \"The coupon WELCOME10 is not valid or has already been used.\". The order has only one discount line.",
+            Proves: "Check and write live in the same SQL statement, which the database runs all at once: even with the same 3-second window, only one request finds the coupon free.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch16.RaceCondition/Secure/RaceApi.cs",
-                Line: "sulla riga `int changedRows = ...`, nella regione `coupon-corretto`",
+                Line: "on the `int changedRows = ...` line, in the `coupon-secure` region",
                 Watch:
                 [
-                    "`changedRows` vale 1 per la prima richiesta e 0 per la seconda: la condizione `AND IsUsed = 0` non trova più il buono libero.",
+                    "`changedRows` is 1 for the first request and 0 for the second: the `AND IsUsed = 0` condition no longer finds the coupon free.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
     {
-        run.Failed("Questo caso si prova a mano: segui i passi nella pagina del capitolo.");
+        run.Failed("This case is tried by hand: follow the steps on the chapter page.");
         return Task.CompletedTask;
     }
 }

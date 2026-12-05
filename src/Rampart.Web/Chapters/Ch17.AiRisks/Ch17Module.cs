@@ -3,12 +3,12 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch17;
 
-// Capitolo 17 — Rischi delle app che usano l'AI.
-// La pagina «Assistente» del portale clienti (/portal/assistant) manda ogni domanda a uno dei due
-// indirizzi dell'assistente, registrati una volta per versione:
-//   POST /assistant/ask      risposta libera, con le note degli ordini   (caso 17.1, prompt injection)
-//   POST /assistant/orders   gli ordini di un cliente                     (caso 17.2, accesso eccessivo)
-// Risponde la versione scelta dal cookie della prova; fuori da una prova, la corretta.
+// Chapter 17 — Risks of apps that use AI.
+// The "Assistant" page of the customer portal (/portal/assistant) sends each question to one of the two
+// assistant addresses, registered once per version:
+//   POST /assistant/ask      free answer, with the order notes          (case 17.1, prompt injection)
+//   POST /assistant/orders   a customer's orders                        (case 17.2, excessive access)
+// The version chosen by the trial cookie answers; outside a trial, the secure one.
 public sealed class Ch17Module : ILabChapterModule
 {
     public int Chapter => 17;

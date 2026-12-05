@@ -1,5 +1,5 @@
 {
-    // Impostazioni per registrare le lezioni del corso (solo in questa cartella, non nel repository).
+    // Settings for recording the course lessons (only in this folder).
     "editor.fontSize": 21,
     "editor.minimap.enabled": false,
     "editor.stickyScroll.enabled": false,
