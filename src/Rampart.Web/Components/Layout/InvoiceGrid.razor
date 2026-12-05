@@ -1,0 +1,60 @@
+<MudDataGrid T="Invoice" Items="Items" Dense="true" Hover="true" Elevation="0" Outlined="true">
+    <Columns>
+        <TemplateColumn Title="Numero">
+            <CellTemplate>
+                @if (LinkToDetail && context.Item.Status != InvoiceStatus.Draft)
+                {
+                    <MudLink Href="@($"/invoices/{context.Item.Id}")">@context.Item.DisplayNumber</MudLink>
+                }
+                else
+                {
+                    @context.Item.DisplayNumber
+                }
+            </CellTemplate>
+        </TemplateColumn>
+        <TemplateColumn Title="Data">
+            <CellTemplate>@(context.Item.IssueDate?.ToString("dd/MM/yyyy") ?? "—")</CellTemplate>
+        </TemplateColumn>
+        @if (ShowCustomer)
+        {
+            <PropertyColumn Property="x => x.CustomerName" Title="Cliente" />
+        }
+        <TemplateColumn Title="Totale">
+            <CellTemplate>@Labels.Money(context.Item.Total)</CellTemplate>
+        </TemplateColumn>
+        @if (PaymentIbans is not null)
+        {
+            <TemplateColumn Title="IBAN su cui pagare">
+                <CellTemplate>@(PaymentIbans.GetValueOrDefault(context.Item.Id) ?? "—")</CellTemplate>
+            </TemplateColumn>
+        }
+        <TemplateColumn Title="Stato">
+            <CellTemplate>
+                @{ var (text, color) = Labels.Invoice(context.Item.Status); }
+                <MudChip T="string" Size="Size.Small" Color="color" Variant="Variant.Text">@text</MudChip>
+            </CellTemplate>
+        </TemplateColumn>
+        @if (LinkToDetail)
+        {
+            @* Il collegamento «Modifica» c'è solo per le bozze: una fattura emessa non si tocca.
+               L'interfaccia però non basta (caso 7.1 del Laboratorio): l'indirizzo si scrive anche a mano. *@
+            <TemplateColumn Title="">
+                <CellTemplate>
+                    @if (context.Item.Status == InvoiceStatus.Draft)
+                    {
+                        <MudLink Href="@($"/invoices/{context.Item.Id}/modifica")">Modifica</MudLink>
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+        }
+    </Columns>
+</MudDataGrid>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Invoice> Items { get; set; } = [];
+    [Parameter] public bool ShowCustomer { get; set; }
+    // Il numero diventa un collegamento al dettaglio della fattura (solo per lo staff).
+    [Parameter] public bool LinkToDetail { get; set; }
+    // L'IBAN stampato sul documento di ogni fattura emessa (caso 7.2 del Laboratorio).
+    [Parameter] public IReadOnlyDictionary<int, string>? PaymentIbans { get; set; }
+}

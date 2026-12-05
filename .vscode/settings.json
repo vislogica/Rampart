@@ -1,0 +1,19 @@
+{
+    // Impostazioni per registrare le lezioni del corso (solo in questa cartella, non nel repository).
+    "editor.fontSize": 21,
+    "editor.minimap.enabled": false,
+    "editor.stickyScroll.enabled": false,
+    "editor.hover.delay": 300,
+    "editor.inlayHints.enabled": "off",
+    "editor.codeLens": false,
+    "debug.openDebug": "neverOpen",
+    "debug.internalConsoleOptions": "neverOpen",
+    "debug.toolBarLocation": "commandCenter",
+    "debug.focusWindowOnBreak": true,
+    "workbench.startupEditor": "none",
+    "workbench.tips.enabled": false,
+    "chat.commandCenter.enabled": false,
+    "workbench.secondarySideBar.defaultVisibility": "hidden",
+    "extensions.ignoreRecommendations": true,
+    "window.commandCenter": true
+}

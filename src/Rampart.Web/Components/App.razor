@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <ResourcePreloader />
+    <link rel="stylesheet" href="_content/MudBlazor/MudBlazor.min.css" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <ImportMap />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <title>Rampart · Carta &amp; Co.</title>
+    <HeadOutlet />
+</head>
+
+<body>
+    <Routes @rendermode="InteractiveServer" TrialCookie="@_trialCookie" />
+    @if (Environment.IsDevelopment())
+    {
+        @* Solo per le prove col debugger: il browser aspetta 10 minuti prima di dare il server per perso
+           (normalmente 30 secondi), così una pausa sul punto di interruzione non stacca la pagina. *@
+        <script src="@Assets["_framework/blazor.web.js"]" autostart="false"></script>
+        <script>
+            Blazor.start({
+                circuit: { configureSignalR: builder => builder.withServerTimeout(600000) }
+            });
+        </script>
+    }
+    else
+    {
+        <script src="@Assets["_framework/blazor.web.js"]"></script>
+    }
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    <script src="@Assets["lab/ch11.js"]"></script>
+    <script src="@Assets["lab/ch13.js"]"></script>
+    <script src="@Assets["lab/ch17.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    // Disponibile solo durante il primo disegno sul server, non nel circuito interattivo:
+    // per questo il cookie della prova si legge qui e si passa a Routes come parametro.
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [Inject] private IWebHostEnvironment Environment { get; set; } = default!;
+
+    private string? _trialCookie;
+
+    protected override void OnInitialized() =>
+        _trialCookie = HttpContext?.Request.Cookies[ActiveTrial.CookieName];
+}

@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build Rampart",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/src/Rampart.Web/Rampart.Web.csproj", "-c", "Debug"],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}
