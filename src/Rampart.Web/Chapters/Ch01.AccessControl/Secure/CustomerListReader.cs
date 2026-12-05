@@ -27,7 +27,7 @@ public sealed class CustomerListReader(DbConnectionFactory factory)
         // STEP 3: read the customer list.
         IReadOnlyList<CustomerRow> customers = await Ch01Shared.AllCustomersAsync(factory);
 
-        // STEP 4: si restituisce l'elenco.
+        // STEP 4: return the list.
         CustomerListResult result = new CustomerListResult(AccessDenied: false, Customers: customers);
         return result;
     }

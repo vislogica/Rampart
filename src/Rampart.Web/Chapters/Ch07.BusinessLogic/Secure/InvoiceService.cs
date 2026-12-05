@@ -41,7 +41,7 @@ public sealed class InvoiceService(DbConnectionFactory db) : IInvoiceService
             {
                 throw new KeyNotFoundException();
             }
-            throw new BusinessRuleException("The invoice is already issued: it is not edited, it is corrected with a credit note.");
+            throw new BusinessRuleException("The invoice has already been issued: it cannot be edited, only corrected with a credit note.");
         }
 
         // STEP 4: recalculate the invoice total and commit the transaction.

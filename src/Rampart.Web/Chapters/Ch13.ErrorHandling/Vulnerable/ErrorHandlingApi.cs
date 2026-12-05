@@ -13,7 +13,7 @@ public static class ErrorHandlingApi
     {
         #region book: error-details-vulnerable
         // If the operation fails, the technical message of the exception (with the text of the database
-        // error, that is table and column names) is shown to the user in the error dialog.
+        // error, that is, table and column names) is shown to the user in the error dialog.
         group.MapPost("/invoices/issue", async ([FromForm] IssueInvoiceRequest request, DbConnectionFactory factory) =>
         {
             try

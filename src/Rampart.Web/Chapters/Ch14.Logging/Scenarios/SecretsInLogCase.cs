@@ -28,7 +28,7 @@ public sealed class SecretsInLogCase : Ch14Case
         Vulnerable: new TrialInstructions(
             Steps,
             Expected: "There is the line \"Sign-in attempt: user=anna, password=…\": the password you typed to get in is in the log in clear text.",
-            Proves: "The sign-in password, written into the message \"to investigate sign-ins better\", ends up in the log: anyone who reads it (a colleague, a backup, a collection service) sees it.",
+            Proves: "The sign-in password, written into the message \"to investigate sign-ins better\", ends up in the log: anyone who reads it (a colleague, a backup, a log collection service) sees it.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch14.Logging/Vulnerable/LoggingApi.cs",
                 Line: "on the `logger.LogInformation(\"Sign-in attempt: ... password={Password}\", ...)` line, in the `secrets-in-logs-vulnerable` region",

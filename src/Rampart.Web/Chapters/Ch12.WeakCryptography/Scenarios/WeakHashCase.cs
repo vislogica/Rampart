@@ -10,7 +10,7 @@ public sealed class WeakHashCase : Ch12Case
     public override IReadOnlyList<string> LabUsers => ["anna"];
     public override string Title => "Password with a weak hash";
     public override string Summary =>
-        "You add two users with the same password and look at their fingerprints in the database: with MD5 (vulnerable version) they are identical, so a ready-made list (rainbow table) finds them.";
+        "You add two users with the same password and look at their hashes in the database: with MD5 (vulnerable version) they are identical, so a ready-made list (rainbow table) finds them.";
     public override string BookReference => "chapter 12, case 12.1";
     public override CodeLocation VulnerableCode => new("Ch12.WeakCryptography/Vulnerable/WeakPasswordHashing.cs", "weak-hash-vulnerable");
     public override CodeLocation SecureCode => new("Ch12.WeakCryptography/Secure/PasswordHashing.cs", "password-hash-secure");
@@ -28,7 +28,7 @@ public sealed class WeakHashCase : Ch12Case
         StartPath: "/users",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "The two fingerprints are identical (`482C811DA5D5B4BC6D497FFA98491E38`): with MD5 the same password always gives the same result, for every user and on every site.",
+            Expected: "The two hashes are identical (`482C811DA5D5B4BC6D497FFA98491E38`): with MD5 the same password always gives the same result, for every user and on every site.",
             Proves: "An attacker can prepare, once, a list of common passwords with their MD5 hash (a rainbow table) and, after stealing the hash from the database, find the password with a simple lookup, without computing anything.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch12.WeakCryptography/Vulnerable/WeakPasswordHashing.cs",
@@ -39,7 +39,7 @@ public sealed class WeakHashCase : Ch12Case
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "The two fingerprints are different: each has the form `600000.salt.fingerprint`, with a different random salt. The same password gives different results for every user.",
+            Expected: "The two hashes are different: each has the form `600000.salt.hash`, with a different random salt. The same password gives different results for every user.",
             Proves: "With PBKDF2 and a random salt for every hash, a list prepared in advance finds nothing: the only way is to recompute, and PBKDF2 is slow on purpose (600,000 iterations).",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch12.WeakCryptography/Secure/PasswordHashing.cs",

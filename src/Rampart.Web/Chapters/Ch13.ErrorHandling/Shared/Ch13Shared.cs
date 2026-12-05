@@ -61,7 +61,7 @@ public static class Ch13Shared
         // STEP 1: open the database connection.
         await using DbConnection connection = await factory.OpenAsync();
 
-        // STEP 2: ask whether an order exists with that number AND of that customer.
+        // STEP 2: ask whether an order with that number exists AND belongs to that customer.
         string sql = "SELECT EXISTS(SELECT 1 FROM SalesOrder WHERE Id = @orderId AND CustomerId = @customerId);";
         object parameters = new { orderId, customerId };
         bool isOwner = await connection.ExecuteScalarAsync<bool>(sql, parameters);

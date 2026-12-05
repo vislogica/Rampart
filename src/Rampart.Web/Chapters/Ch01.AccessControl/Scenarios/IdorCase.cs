@@ -8,7 +8,7 @@ public sealed class IdorCase : Ch01Case
     public override string Slug => "idor";
     public override string Title => "Another customer's order";
     public override string Summary =>
-        "Lumen Optics opens one of its orders in the portal, changes the number in the address bar and tries to read an order of Greenfield Studio.";
+        "Lumen Optics opens one of its orders in the portal, changes the number in the address bar and tries to read one of Greenfield Studio's orders.";
     public override string BookReference => "chapter 1, case 1.1";
     public override CodeLocation VulnerableCode => new("Ch01.AccessControl/Vulnerable/OrderDetailReader.cs", "idor-vulnerable");
     public override CodeLocation SecureCode => new("Ch01.AccessControl/Secure/OrderDetailReader.cs", "idor-secure");
@@ -26,7 +26,7 @@ public sealed class IdorCase : Ch01Case
         StartPath: "/portal",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Order `ORD-2026-0101` of Greenfield Studio opens, with its lines and total. It is not a Lumen Optics order.",
+            Expected: "Greenfield Studio's order `ORD-2026-0101` opens, with its lines and total. It is not a Lumen Optics order.",
             Proves: "The code has a vulnerability: it reads the order by number only and does not check which customer it belongs to. Changing a number in the address is enough to read another customer's data.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch01.AccessControl/Vulnerable/OrderDetailReader.cs",

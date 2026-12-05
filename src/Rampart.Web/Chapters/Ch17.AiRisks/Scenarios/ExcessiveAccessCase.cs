@@ -27,7 +27,7 @@ public sealed class ExcessiveAccessCase : Ch17Case
         StartPath: "/portal/assistant",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "To the second question the assistant answers \"Orders: ORD-2026-0106.\": an order of Northside Hardware, which Lumen Optics should not see.",
+            Expected: "To the second question the assistant answers \"Orders: ORD-2026-0106.\": a Northside Hardware order, which Lumen Optics should not see.",
             Proves: "The assistant can read everyone's orders and decides whose based on the words of the question: asking is enough to get around the permissions.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch17.AiRisks/Vulnerable/AssistantApi.cs",
@@ -38,7 +38,7 @@ public sealed class ExcessiveAccessCase : Ch17Case
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Both times the assistant answers with the orders of Lumen Optics: the name Northside Hardware in the question is ignored.",
+            Expected: "Both times the assistant answers with Lumen Optics' orders: the name Northside Hardware in the question is ignored.",
             Proves: "Whose orders to show is decided by the signed-in user, in the code: the model cannot be talked into looking elsewhere.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch17.AiRisks/Secure/AssistantApi.cs",

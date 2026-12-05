@@ -27,7 +27,7 @@ public sealed class PredictableTokenCase : Ch12Case
         StartPath: "/users",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "The three codes are identical (eight digits, for example `62422782`): three different users, in the same second, receive the same code. Each of the three knows the other two's code.",
+            Expected: "The three codes are identical (eight digits, for example `62422782`): three different users, in the same second, receive the same code. Each of the three knows the other two's codes.",
             Proves: "The code is computed by System.Random with the seed equal to the time to the second: whoever knows roughly when you asked for the reset repeats the same computation for the nearby seconds and finds your code.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch12.WeakCryptography/Vulnerable/WeakToken.cs",

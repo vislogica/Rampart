@@ -39,14 +39,14 @@ public sealed class XxeCase : Ch18Case
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "It shows in red \"The file contains a DTD: for security it is not read.\" and no customer is added.",
-            Proves: "With the DTD prohibited and no resolver, an XML cannot make the server open files or addresses.",
+            Expected: "The red message \"The file contains a DTD: for security reasons it is not read.\" appears and no customer is added.",
+            Proves: "With the DTD prohibited and no resolver, an XML file cannot make the server open files or addresses.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch18.Deserialization/Secure/SafeXmlImport.cs",
                 Line: "on the `document.Load(reader);` line, in the `xml-secure` region",
                 Watch:
                 [
-                    "Pressing F10 the line throws an `XmlException`: the DTD is prohibited and reading stops before opening any file.",
+                    "When you press F10, the line throws an `XmlException`: the DTD is prohibited and reading stops before opening any file.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)

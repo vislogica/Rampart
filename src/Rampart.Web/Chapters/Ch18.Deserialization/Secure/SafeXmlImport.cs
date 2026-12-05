@@ -3,15 +3,15 @@ using System.Xml;
 namespace Rampart.Web.Chapters.Ch18.Secure;
 
 // SECURE VERSION (case 18.1).
-// Reads an XML safely: document type definitions (DTDs) are prohibited and no
-// external resource is resolved. That way an XML cannot make the server read files or addresses.
+// Reads an XML document safely: document type definitions (DTDs) are prohibited and no
+// external resource is resolved. That way an XML file cannot make the server read files or addresses.
 public static class SafeXmlImport
 {
     #region book: xml-secure
     // Safe settings: no DTD, no resolver for external resources.
     private static readonly XmlReaderSettings SafeSettings = new()
     {
-        DtdProcessing = DtdProcessing.Prohibit,   // external entities are defined in the DTD: prohibiting it, they vanish
+        DtdProcessing = DtdProcessing.Prohibit,   // external entities are defined in the DTD: with it prohibited, they vanish
         XmlResolver = null,                        // no external resource is ever opened
         MaxCharactersFromEntities = 1024,
     };

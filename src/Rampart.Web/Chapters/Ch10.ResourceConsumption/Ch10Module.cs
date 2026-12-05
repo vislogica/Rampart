@@ -7,7 +7,7 @@ namespace Rampart.Web.Chapters.Ch10;
 // The addresses are the application's real ones, registered once per version; the one chosen
 // by the trial cookie answers, outside a trial the secure one:
 //   POST /documents/check-image   "Check an image", Documents page   (case 10.1)
-//   POST /notes/validate          "Check a text", Documents page     (case 10.2)
+//   POST /notes/validate          "Check text", Documents page       (case 10.2)
 //   GET  /orders/export?count=N   "Export to ZIP", Orders page       (case 10.3)
 // The three cases are tried from the page forms; the page shows the effect (memory, time, size).
 public sealed class Ch10Module : ILabChapterModule

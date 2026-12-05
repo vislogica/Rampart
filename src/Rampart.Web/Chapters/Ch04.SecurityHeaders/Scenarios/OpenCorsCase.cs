@@ -34,7 +34,7 @@ public sealed class OpenCorsCase : Ch04Case
                 Watch:
                 [
                     "`origin` is `https://localhost:5002`, the attacker's site: the code gives that same address back as the permission.",
-                    "In the developer tools (F12), Network tab, the response of `/portal/api/status` carries `Access-Control-Allow-Origin: https://localhost:5002`.",
+                    "In the developer tools (F12), Network tab, the response for `/portal/api/status` carries `Access-Control-Allow-Origin: https://localhost:5002`.",
                 ])),
         Secure: new TrialInstructions(
             Steps,

@@ -42,7 +42,7 @@ and press **Clone**.
 - Nothing else: the database is SQLite and is created on first run in `src/Rampart.Web/App_Data/`.
 
 ## How to start
-1. Once only, trust the HTTPS development certificate:
+1. Trust the HTTPS development certificate (one time only):
    ```
    dotnet dev-certs https --trust
    ```

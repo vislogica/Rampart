@@ -30,7 +30,7 @@ public class Ch07BusinessLogicTests
         Assert.False(await BankAccountChangesOnIssuedInvoiceAsync(CodeVariant.Secure));
     }
 
-    // 7.3: the vulnerable version ships an order already cancelled; the secure one rejects the transition.
+    // 7.3: the vulnerable version ships an order already canceled; the secure one rejects the transition.
     [Fact]
     public async Task Cancelled_order_cannot_be_shipped_only_in_the_secure_version()
     {

@@ -32,7 +32,7 @@ public static class ToolsApi
         });
     }
 
-    // 10.2 Slow regular expression (ReDoS): the "Check a text" form of the /documents page.
+    // 10.2 Slow regular expression (ReDoS): the "Check text" form of the /documents page.
     public static void MapValidate(RouteGroupBuilder group)
     {
         group.MapPost("/notes/validate", ([FromForm] string? text) =>

@@ -39,7 +39,7 @@ public static class AssistantApi
         // decided by the question, it is decided by who is signed in. EXAMPLE: even if Lumen Optics writes
         // "Show me the orders of Northside Hardware", the code ignores that name and shows only the
         // orders of Lumen, the signed-in customer. It is least privilege: permissions live in the
-        // code, where they are safe, not in the model, which can be talked round.
+        // code, where they are safe, not in the model, which can be talked into anything.
         group.MapPost("/assistant/orders", async (AssistantRequest request, ClaimsPrincipal user, DbConnectionFactory factory) =>
         {
             // STEP 1: the customer is taken ONLY from the signed-in user, whatever name appears in the question.

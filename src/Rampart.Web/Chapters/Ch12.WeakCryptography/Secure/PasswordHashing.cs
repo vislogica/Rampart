@@ -12,7 +12,7 @@ public static class PasswordHashing
     #region book: password-hash-secure
     // The developer decides the three settings, here in the code.
     private const int SaltSize = 16;        // the salt: 16 random bytes, different for every password
-    private const int KeySize = 32;         // the fingerprint length: 32 bytes
+    private const int KeySize = 32;         // the hash length: 32 bytes
     // How many times the computation is repeated. 600,000 is the value OWASP recommends for PBKDF2 with
     // SHA-256 (Password Storage Cheat Sheet): it should be reviewed now and then and raised as computers
     // get faster.

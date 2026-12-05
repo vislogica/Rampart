@@ -3,8 +3,8 @@ using System.Xml;
 namespace Rampart.Web.Chapters.Ch18.Vulnerable;
 
 // VULNERABLE VERSION. Deliberately insecure code, for the Lab only.
-// Reads an XML with permissive settings: document type definitions (DTDs) are
-// allowed and external resources are resolved. That way an XML can make the server open
+// Reads an XML document with permissive settings: document type definitions (DTDs) are
+// allowed and external resources are resolved. That way an XML file can make the server open
 // a file or an address named by the XML itself.
 public static class UnsafeXmlImport
 {

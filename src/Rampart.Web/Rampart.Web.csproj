@@ -9,11 +9,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Lo schema del database viaggia dentro l'assembly. -->
+    <!-- The database schema travels inside the assembly. -->
     <EmbeddedResource Include="Data\Schema.sql" LogicalName="Rampart.Schema.sql" />
-    <!-- Il Laboratorio mostra a video il codice dei capitoli: i sorgenti viaggiano dentro l'assembly. -->
+    <!-- The Lab shows the chapters' code on screen: the source files travel inside the assembly. -->
     <EmbeddedResource Include="Chapters\**\*.cs" LogicalName="Chapters/%(RecursiveDir)%(Filename)%(Extension)" />
-    <!-- Le righe da evidenziare nel codice mostrato, le stesse del libro. -->
+    <!-- The lines to highlight in the code shown, the same as in the book. -->
     <EmbeddedResource Include="Lab\Highlights.json" LogicalName="Rampart.Highlights.json" />
   </ItemGroup>
 

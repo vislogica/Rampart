@@ -30,7 +30,7 @@ public sealed class VulnerableComponentsCase : LabCaseBase
     [
         "Open a terminal in the project's samples/Ch05.SupplyChain folder (in Visual Studio: right-click the VulnerableSample project, then \"Open in Terminal\"). You do not need to run the project.",
         "Run the check: dotnet list package --vulnerable --include-transitive. System.Text.Encodings.Web 4.7.1 appears, with Critical severity and the link to the advisory.",
-        "See which version is current: dotnet list package --outdated. The \"Latest\" column shows the newest available.",
+        "See which version is current: dotnet list package --outdated. The \"Latest\" column shows the newest available version.",
         "Fix it: open VulnerableSample.csproj and change Version=\"4.7.1\" to the latest version.",
         "Run the first command again: now it says the project has no vulnerable packages.",
         "Put version 4.7.1 back if you want to repeat the trial from the start.",

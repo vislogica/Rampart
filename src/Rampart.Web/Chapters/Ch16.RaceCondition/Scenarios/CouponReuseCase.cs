@@ -27,7 +27,7 @@ public sealed class CouponReuseCase : Ch16Case
         StartPath: "/portal/orders/5",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Both tabs say \"Coupon WELCOME10 applied\" and, reloading the order, there are two \"Coupon discount WELCOME10 (10%)\" lines: the single-use coupon counted twice.",
+            Expected: "Both tabs say \"Coupon WELCOME10 applied\" and, after you reload the order, there are two \"Coupon discount WELCOME10 (10%)\" lines: the single-use coupon counted twice.",
             Proves: "The check \"is the coupon free?\" and the write \"now it is used\" are two separate steps. Two requests arriving together both pass the check before either of them writes.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch16.RaceCondition/Vulnerable/RaceApi.cs",

@@ -3,7 +3,7 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch17;
 
-// Chapter 17 — Risks of apps that use AI.
+// Chapter 17 — Risks of AI-powered apps.
 // The "Assistant" page of the customer portal (/portal/assistant) sends each question to one of the two
 // assistant addresses, registered once per version:
 //   POST /assistant/ask      free answer, with the order notes          (case 17.1, prompt injection)

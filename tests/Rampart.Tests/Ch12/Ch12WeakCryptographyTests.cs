@@ -106,7 +106,7 @@ public class Ch12WeakCryptographyTests
         return (hashes[0], hashes[1]);
     }
 
-    // Ticks the users and presses "Send the reset code to the selected users"; then reads the codes in the fake mailbox emails.
+    // Checks the users and presses "Send the reset code to the selected users"; then reads the codes in the fake mailbox emails.
     private static async Task<List<string>> SendResetCodesAsync(RampartFactory factory, HttpClient anna, params string[] usernames)
     {
         await using var db = await factory.Services.GetRequiredService<DbConnectionFactory>().OpenAsync();

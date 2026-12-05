@@ -31,7 +31,7 @@ public sealed class OrderLine
 }
 #endregion
 
-// Of orders and products only a few columns are needed.
+// Only a few columns of orders and products are needed.
 public sealed class Order
 {
     public int Id { get; set; }

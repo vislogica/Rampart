@@ -2,7 +2,7 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch13;
 
-// Chapter 13 — Handling errors and exceptions.
+// Chapter 13 — Error and exception handling.
 // The addresses are the application's real ones, registered once per version; the one chosen
 // by the trial cookie answers, outside a trial the secure one:
 //   POST /invoices/issue         "Issue the invoice", edit page of a draft (case 13.1)

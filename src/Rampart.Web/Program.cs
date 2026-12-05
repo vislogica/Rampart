@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using MudBlazor.Services;
 
 // Rampart is an American English app: dates, numbers and amounts always use the US format,
-// whatever the language of the computer it runs on.
+// regardless of the language of the computer it runs on.
 System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
 System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
 

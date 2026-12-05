@@ -34,7 +34,7 @@ public sealed class ClientPriceCase : Ch08Case
                 Line: "on the `db.OrderLines.Add(line);` line, in the `order-line-vulnerable` region",
                 Watch:
                 [
-                    "`line.UnitPrice` is 0.01: it is the price that came from the form, that is from the address you changed, not the list price.",
+                    "`line.UnitPrice` is 0.01: it is the price that came from the form, that is, from the address you changed, not the list price.",
                 ])),
         Secure: new TrialInstructions(
             Steps,

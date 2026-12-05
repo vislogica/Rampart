@@ -24,7 +24,7 @@ public sealed class DataProtectionKeysCase : Ch06Case
         "Start Rampart and sign in, for example as anna.",
         "Open the folder where ASP.NET Core stores the Data Protection keys: on Windows %LOCALAPPDATA%\\ASP.NET\\DataProtection-Keys. You find some key-....xml files: they are the keys that sign your session cookie.",
         "Restart Rampart and reload the page: you stay signed in, because the keys were saved on disk and did not change.",
-        "Simulate the vulnerable case: stop Rampart, rename that folder (as if the keys were gone), restart and reload. Now you have been signed out: new keys, the old cookie is no longer valid. This is what happens when there is no stable location, typical in containers without a dedicated volume.",
+        "Simulate the vulnerable case: stop Rampart, rename that folder (as if the keys were gone), restart and reload. Now you have been signed out: new keys, the old cookie is no longer valid. This is what happens when there is no stable location, as is typical in containers without a dedicated volume.",
         "To pin the keys explicitly and share them across several servers, use PersistKeysToFileSystem and SetApplicationName: that is the secure version in src/Rampart.Web/Chapters/Ch06.Secrets/Secure/DataProtectionConfig.cs.",
     ];
 

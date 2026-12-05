@@ -126,7 +126,7 @@ public class Ch10ResourceConsumptionTests
         return BackToPage(response, "/documents");
     }
 
-    // "Check a text" on the Documents page.
+    // "Check text" on the Documents page.
     private static async Task<Dictionary<string, StringValues>> ValidateAsync(HttpClient client, string text)
     {
         using var response = await client.PostAsync("/notes/validate", new FormUrlEncodedContent(new Dictionary<string, string>

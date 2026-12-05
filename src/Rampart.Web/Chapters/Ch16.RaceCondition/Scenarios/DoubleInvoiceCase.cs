@@ -18,7 +18,7 @@ public sealed class DoubleInvoiceCase : Ch16Case
     [
         "After signing in you are in the business app as Mark Bishop (Operator), in the detail of Greenfield Studio's order ORD-2026-0103, approved. At the bottom, \"Invoices for this order\" says it has no invoice yet.",
         "Open the same order in a second tab: right-click the browser tab › \"Duplicate\". Picture two colleagues, or an impatient double click.",
-        "Press \"Create invoice\" in the first tab and, within 3 seconds, in the second. In the Lab preparing the invoice takes 3 seconds, so you can open the window by hand.",
+        "Press \"Create invoice\" in the first tab and, within 3 seconds, in the second. In the Lab, preparing the invoice takes 3 seconds, so you can open the window by hand.",
     ];
 
     public override ManualTrial Trial => new(

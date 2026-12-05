@@ -13,8 +13,8 @@ public static class SlowRegex
     public static bool IsMatch(string input)
     {
         // No length limit and no timeout. With the Lab text,
-        //   aaaaaaaaaaaaaaaaaaaaaaaaaa!   (26 letters "a" and an exclamation mark)
-        // the engine tries about 33 million ways of splitting the letters before answering
+        //   aaaaaaaaaaaaaaaaaaaaaaaaaa!   (26 "a" characters and an exclamation mark)
+        // the engine tries about 33 million ways of splitting the characters before answering
         // "no match": this line keeps the CPU busy for seconds.
         bool matches = Pattern.IsMatch(input);
         return matches;

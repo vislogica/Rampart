@@ -15,7 +15,7 @@ public sealed class MyInvoicesService(AuthenticationStateProvider authentication
 {
     public async Task<IReadOnlyList<Invoice>> GetAsync()
     {
-        // STEP 1: ask who the user of THIS circuit is, that is of this browser tab.
+        // STEP 1: ask who the user of THIS circuit is, that is, of this browser tab.
         AuthenticationState state = await authentication.GetAuthenticationStateAsync();
         ClaimsPrincipal user = state.User;
 
@@ -34,7 +34,7 @@ public sealed class MyInvoicesService(AuthenticationStateProvider authentication
 
 public static class MyInvoicesRegistration
 {
-    // Scoped: in Blazor Server one instance per circuit, that is per browser tab.
+    // Scoped: in Blazor Server one instance per circuit, that is, per browser tab.
     public static IServiceCollection AddSecureMyInvoices(this IServiceCollection services)
     {
         services.AddScoped<MyInvoicesService>();

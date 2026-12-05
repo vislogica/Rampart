@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Rampart.Web.Chapters.Ch10.Secure;
 
 // SECURE VERSION (case 10.2).
-// Validating a text with a regular expression can become extremely slow on certain specially
+// Validating text with a regular expression can become extremely slow on certain specially
 // crafted inputs (the problem is known as ReDoS). Here the expression is the same as the vulnerable
 // version, ^(a+)+$, but protected by two defenses: a limit on the text length and a time
 // limit for the match, beyond which it gives up instead of hanging.
@@ -30,13 +30,13 @@ public static class SafeTextValidator
 
     public static Outcome Check(string? input)
     {
-        // STEP 1: an empty text is not valid.
+        // STEP 1: empty text is not valid.
         if (string.IsNullOrEmpty(input))
         {
             return Outcome.Empty;
         }
 
-        // STEP 2: length limit. A text over 100 characters is rejected at once,
+        // STEP 2: length limit. Text over 100 characters is rejected at once,
         // without even using the regular expression.
         bool isTooLong = input.Length > MaxLength;
         if (isTooLong)

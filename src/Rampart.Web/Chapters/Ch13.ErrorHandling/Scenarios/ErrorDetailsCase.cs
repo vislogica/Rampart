@@ -19,7 +19,7 @@ public sealed class ErrorDetailsCase : Ch13Case
     [
         "After signing in you are in the business app as Anna Reed (Administrator), on the \"Invoices\" page. Invoice 2026/014 already exists.",
         "Click \"Edit\" on the Sunrise Bakery draft. At the bottom of the page there is the \"Issue the invoice\" box, with the first free number already filled in.",
-        "Type 14 as the number, that is a number already in use, and press \"Issue\".",
+        "Type 14 as the number, that is, a number already in use, and press \"Issue\".",
         "An error dialog opens above the form, with the red icon: read the message.",
     ];
 
@@ -28,7 +28,7 @@ public sealed class ErrorDetailsCase : Ch13Case
         StartPath: "/invoices",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "The error dialog shows in red the technical text of the exception: `SqliteException`, \"UNIQUE constraint failed\", the name of the `Invoice` table and of its columns, the server's file paths. That is how an attacker learns what the database looks like.",
+            Expected: "The error dialog shows the technical text of the exception in red: `SqliteException`, \"UNIQUE constraint failed\", the name of the `Invoice` table and of its columns, the server's file paths. That is how an attacker learns what the database looks like.",
             Proves: "The technical error message, meant for the developer, is shown as is to whoever uses the program.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs",

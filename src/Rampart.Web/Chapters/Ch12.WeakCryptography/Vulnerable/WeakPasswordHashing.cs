@@ -18,7 +18,7 @@ public static class WeakPasswordHashing
         // STEP 2: compute the MD5 hash, with no salt and in an instant.
         byte[] hashBytes = MD5.HashData(passwordBytes);
 
-        // STEP 3: the hash is written in hexadecimal. The same password always gives the same text.
+        // STEP 3: the hash is written in hexadecimal. The same password always gives the same string.
         string hash = Convert.ToHexString(hashBytes);
         return hash;
     }

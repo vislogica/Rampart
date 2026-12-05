@@ -70,7 +70,7 @@ public static class ErrorHandlingApi
                 isOwner = false;
             }
 
-            // STEP 5: the note is shown only to whoever is surely the owner.
+            // STEP 5: the note is shown only to a confirmed owner.
             if (!isOwner)
             {
                 return Results.StatusCode(StatusCodes.Status403Forbidden);

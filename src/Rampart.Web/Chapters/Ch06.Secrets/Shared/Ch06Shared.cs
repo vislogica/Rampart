@@ -10,7 +10,7 @@ public sealed record SignedToken(string Payload, string Signature);
 
 public static class Ch06Shared
 {
-    // Signs a text with a key (HMAC-SHA256): whoever knows the key can produce the same signature.
+    // Signs text with a key (HMAC-SHA256): whoever knows the key can produce the same signature.
     public static string Sign(string payload, string key)
     {
         // STEP 1: key and text are turned into bytes.

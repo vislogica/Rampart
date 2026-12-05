@@ -8,7 +8,7 @@ public sealed class RoleEscalationCase : Ch08Case
     public override string Slug => "role-escalation";
     public override string Title => "Customer turned administrator";
     public override string Summary =>
-        "You sign in to the portal as the customer Lumen Optics. You send your profile back to the API from the console adding the field \"role\": 0, and the \"My profile\" page shows you as an administrator.";
+        "You sign in to the portal as the customer Lumen Optics. You send your profile back to the API from the console, adding the field \"role\": 0, and the \"My profile\" page shows you as an administrator.";
     public override string BookReference => "chapter 8, case 8.1";
     public override CodeLocation VulnerableCode => new("Ch08.MassAssignment/Vulnerable/ProfileApi.cs", "profile-vulnerable");
     public override CodeLocation SecureCode => new("Ch08.MassAssignment/Secure/ProfileApi.cs", "profile-secure");

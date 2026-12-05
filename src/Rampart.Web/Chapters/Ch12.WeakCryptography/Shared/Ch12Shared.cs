@@ -66,7 +66,7 @@ public sealed class Ch12Users(DbConnectionFactory factory, IEmailSender mail)
         {
             string code = codeFor(user.Id);
             await mail.SendAsync(user.Email, "Your code to reset your password",
-                $"Hi {user.DisplayName},\n\nyour code to reset your password is: {code}\n\n" +
+                $"Hi {user.DisplayName},\n\nYour code to reset your password is: {code}\n\n" +
                 "If you did not ask for it, ignore this message.");
             sent++;
         }

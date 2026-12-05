@@ -104,7 +104,7 @@ else
             {
                 var (invoiceText, _) = Labels.Invoice(invoice.Status);
                 <MudListItem T="string" Icon="@Icons.Material.Outlined.ReceiptLong">
-                    Invoice internal no. @invoice.Id · @invoiceText · @Labels.Money(invoice.Total)
+                    Internal invoice no. @invoice.Id · @invoiceText · @Labels.Money(invoice.Total)
                 </MudListItem>
             }
         </MudList>

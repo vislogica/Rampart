@@ -11,7 +11,7 @@ public static class UnboundedExport
     // export (or many together) uses as much memory as the exported data.
     public static async Task<long> ExportAllInMemory(IAsyncEnumerable<StreamingZipExport.ExportEntry> entries, CancellationToken ct)
     {
-        // STEP 1: the whole archive is built inside a MemoryStream, that is all in RAM.
+        // STEP 1: the whole archive is built inside a MemoryStream, that is, all in RAM.
         using MemoryStream memory = new MemoryStream();
 
         using (ZipArchive archive = new ZipArchive(memory, ZipArchiveMode.Create, leaveOpen: true))

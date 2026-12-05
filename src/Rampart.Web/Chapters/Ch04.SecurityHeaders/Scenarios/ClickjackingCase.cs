@@ -35,7 +35,7 @@ public sealed class ClickjackingCase : Ch04Case
                 Line: "on the STEP 1 line, `response.Headers.Remove(\"X-Frame-Options\");`",
                 Watch:
                 [
-                    "In the developer tools (F12), Network tab, open the response of `/users`: there is neither `X-Frame-Options` nor `Content-Security-Policy`. Without those two headers the browser agrees to show the page in a frame.",
+                    "In the developer tools (F12), Network tab, open the response for `/users`: there is neither `X-Frame-Options` nor `Content-Security-Policy`. Without those two headers the browser agrees to show the page in a frame.",
                 ])),
         Secure: new TrialInstructions(
             Steps,
@@ -46,7 +46,7 @@ public sealed class ClickjackingCase : Ch04Case
                 Line: "on the STEP 2 line, `response.Headers.ContentSecurityPolicy = \"frame-ancestors 'none'\";`",
                 Watch:
                 [
-                    "In the Network tab the response of `/users` now carries `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'`.",
+                    "In the Network tab the response for `/users` now carries `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'`.",
                     "In the Console tab of the attacker's site the browser's error appears, refusing to show the frame.",
                 ])));
 

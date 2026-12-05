@@ -30,7 +30,7 @@ public sealed class SecretInCodeCase : Ch06Case
         "Search for secrets written in the code with the command above: it lists the lines where words like password, secret, token, key appear.",
         "Among the results you find the signing key in the code: src/Rampart.Web/Chapters/Ch06.Secrets/Vulnerable/SecretApi.cs, SigningKey = \"k3y-signing-token-rampart-2026\". Anyone who reads the repository knows it and can sign fake tokens on their own.",
         "Compare with the secure version, Secure/SecretApi.cs: the code holds only the setting's name (Rampart:SigningKey), the value lives outside the code.",
-        "Keep a secret out of the code, in development, with user-secrets: in the Rampart.Web project run dotnet user-secrets init and then dotnet user-secrets set \"Rampart:SigningKey\" \"some-random-key\". The value ends up in a file outside the project folder, not in Git.",
+        "In development, keep secrets out of the code with user-secrets: in the Rampart.Web project run dotnet user-secrets init and then dotnet user-secrets set \"Rampart:SigningKey\" \"some-random-key\". The value ends up in a file outside the project folder, not in Git.",
         "Remember the history: a secret that already ended up in Git stays in the past even if you delete it. It must be considered compromised and rotated (replaced with a new one), not just removed.",
     ];
 

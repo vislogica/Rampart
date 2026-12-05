@@ -29,7 +29,7 @@ public static class AttackerPages
         {
             string link = $"{RampartUrl(http)}/login?returnUrl={Uri.EscapeDataString($"https://{http.Request.Host}/session-expired")}";
             await mail.SendAsync("orders@lumenoptics.example", "Your October invoice is ready",
-                "Dear customer,\n\nyour October invoice is available in the Paper & Co. portal.\n" +
+                "Dear customer,\n\nYour October invoice is available in the Paper & Co. portal.\n" +
                 $"Sign in to see it:\n{link}\n\nBest regards,\nPaper & Co. Accounting");
             return Results.Redirect("/panel?done=email");
         });

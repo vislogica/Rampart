@@ -10,7 +10,7 @@ public sealed class HostHeaderCase : Ch15Case
     public override IReadOnlyList<string> LabUsers => ["anna"];
     public override string Title => "Link poisoned through the Host";
     public override string Summary =>
-        "The attacker requests a reset of Anna's password declaring their own address as the site name: in the vulnerable version the real Rampart email contains a link to their server.";
+        "The attacker requests a reset of Anna's password, declaring their own address as the site name: in the vulnerable version the real Rampart email contains a link to their server.";
     public override string BookReference => "chapter 15, case 15.2";
     public override CodeLocation VulnerableCode => new("Ch15.OpenRedirect/Vulnerable/RedirectApi.cs", "host-header-vulnerable");
     public override CodeLocation SecureCode => new("Ch15.OpenRedirect/Secure/RedirectApi.cs", "host-header-secure");
@@ -27,7 +27,7 @@ public sealed class HostHeaderCase : Ch15Case
         StartPath: "/mailbox",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "The email link starts with `https://localhost:5002/reset-password`: it points to the attacker's site. Clicking it you land on their page, which shows the reset code just received.",
+            Expected: "The email link starts with `https://localhost:5002/reset-password`: it points to the attacker's site. Clicking it, you land on their page, which shows the reset code just received.",
             Proves: "Rampart builds the link with the site name that arrives in the request. The attacker chooses it, and the real Rampart email delivers the reset code to them.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch15.OpenRedirect/Vulnerable/RedirectApi.cs",
@@ -39,7 +39,7 @@ public sealed class HostHeaderCase : Ch15Case
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "The email link starts with the real Rampart address, `https://localhost:5001/reset-password`. Clicking it you land on the Rampart page: the site name declared by the attacker was ignored.",
+            Expected: "The email link starts with the real Rampart address, `https://localhost:5001/reset-password`. Clicking it, you land on the Rampart page: the site name declared by the attacker was ignored.",
             Proves: "The secure version builds the link with the official address, read from configuration: nothing that arrives in the request ends up in the link.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch15.OpenRedirect/Secure/RedirectApi.cs",

@@ -19,7 +19,7 @@ public sealed class HugeImageCase : Ch10Case
         "After signing in you are in the business app as Mark Bishop (Operator), on the \"Documents\" page.",
         "Download the test file: type `/lab/file/huge-image.png` in the address bar, after the site name, and press Enter. The browser saves `huge-image.png`: 24 bytes in all.",
         "Go back to \"Documents\". In the \"Check an image\" box choose the file you just downloaded and press \"Check the image\".",
-        "Read the message: how many bytes the file weighs, how many pixels it declares and how much memory the server set aside.",
+        "Read the message: how many bytes the file takes up, how many pixels it declares and how much memory the server set aside.",
     ];
 
     public override ManualTrial Trial => new(

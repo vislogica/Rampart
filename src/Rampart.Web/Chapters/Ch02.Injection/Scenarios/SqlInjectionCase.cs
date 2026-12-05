@@ -17,7 +17,7 @@ public sealed class SqlInjectionCase : Ch02Case
     // The steps are the same in both versions: only the server's answer changes.
     private static readonly IReadOnlyList<string> Steps =
     [
-        "After signing in you are in the customer portal, on the \"My orders\" page. At the top there is the \"Search an order by number\" box.",
+        "After signing in you are in the customer portal, on the \"My orders\" page. At the top there is the \"Search for an order by number\" box.",
         "Type `0105` and press \"Search\": only order `ORD-2026-0105` of Lumen Optics appears. The address bar ends with `/portal?search=0105`.",
         "Now type `zzz' OR '1'='1' --` in the box and press \"Search\". No order has zzz in its number.",
     ];
@@ -41,7 +41,7 @@ public sealed class SqlInjectionCase : Ch02Case
         Secure: new TrialInstructions(
             Steps,
             Expected: "The message \"No orders found.\" appears. The term was searched as is, quotes included, and no order number contains it.",
-            Proves: "With the parameter, the database receives the query text and the value to search separately. What the customer types stays data and cannot change the command.",
+            Proves: "With the parameter, the database receives the query text and the value to search for separately. What the customer types stays data and cannot change the command.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch02.Injection/Secure/OrderSearchReader.cs",
                 Line: "on the STEP 4 line, `IEnumerable<Order> rows = await connection.QueryAsync<Order>(sql, parameters);`",

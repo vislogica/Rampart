@@ -17,7 +17,7 @@ public sealed class IssuedInvoiceCase : Ch07Case
     private static readonly IReadOnlyList<string> Steps =
     [
         "After signing in you are in the business app as Mark Bishop (Operator), on the \"Invoices\" page. Note the total of Lumen Optics invoice 2026/015: it is already issued.",
-        "Look at the last column: the \"Edit\" link is there only on the Sunrise Bakery draft invoice. Issued invoices are not edited, and the interface does not offer it.",
+        "Look at the last column: the \"Edit\" link is there only on the Sunrise Bakery draft invoice. Issued invoices must not be edited, and the interface does not offer the option.",
         "Click \"Edit\" on the draft and look at the address bar: the address ends with `/invoices/3/edit`. The 3 is the invoice's internal number.",
         "In the address bar change the 3 to 2 (invoice 2026/015, already issued) and press Enter: the same edit page opens, for an issued invoice.",
         "In the pens line type 1.85 as the price and press \"Save line\".",
@@ -39,7 +39,7 @@ public sealed class IssuedInvoiceCase : Ch07Case
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "The red message \"The invoice is already issued: it is not edited, it is corrected with a credit note.\" appears and the total stays $91.80.",
+            Expected: "The red message \"The invoice has already been issued: it cannot be edited, only corrected with a credit note.\" appears and the total stays $91.80.",
             Proves: "The secure version checks that the invoice is still a draft before changing it: an issued invoice is frozen.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch07.BusinessLogic/Secure/InvoiceService.cs",

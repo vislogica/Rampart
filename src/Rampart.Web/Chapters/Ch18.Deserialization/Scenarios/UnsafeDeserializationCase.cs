@@ -2,8 +2,8 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Web.Chapters.Ch18.Scenarios;
 
-// Case 18.2: a JSON file, instead of an order, uses the "$type" field to ask for a class
-// chosen by whoever wrote it to be built. The vulnerable version does it.
+// Case 18.2: a JSON file, instead of an order, uses the "$type" field to have a class of its
+// author's choosing built. The vulnerable version does it.
 public sealed class UnsafeDeserializationCase : Ch18Case
 {
     public override string Slug => "unsafe-deserialization";
@@ -29,7 +29,7 @@ public sealed class UnsafeDeserializationCase : Ch18Case
         StartPath: "/orders",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "It shows in red that the server built the DangerousType class, chosen by the file, with a table: the computer name, the user the server runs as, the program folder and the path of the file left next to the database. The file really exists and contains the same information.",
+            Expected: "A red message says that the server built the DangerousType class, chosen by the file, with a table: the computer name, the user the server runs as, the program folder and the path of the file left next to the database. The file really exists and contains the same information.",
             Proves: "With TypeNameHandling.All the library reads from the file which class to build, and runs its constructor. Whoever writes the file chooses the code that runs on the server.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch18.Deserialization/Vulnerable/DangerousType.cs",
@@ -41,14 +41,14 @@ public sealed class UnsafeDeserializationCase : Ch18Case
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "It shows in red \"The file contains fields not expected for an order: it is not imported.\" and no foreign class is built.",
+            Expected: "The red message \"The file contains fields not expected for an order: it is not imported.\" appears and no foreign class is built.",
             Proves: "The secure version always reads into the fixed ImportedOrder type, written in the code: the $type field cannot change it, and an unexpected field gets the file rejected.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch18.Deserialization/Secure/SafeDeserialization.cs",
                 Line: "on the `ImportedOrder? order = JsonSerializer.Deserialize<ImportedOrder>(json, Options);` line, in the `deserialization-secure` region",
                 Watch:
                 [
-                    "Pressing F10 the line throws a `JsonException` for the unexpected `$type` field; the `DangerousType` constructor is never called.",
+                    "When you press F10, the line throws a `JsonException` for the unexpected `$type` field; the `DangerousType` constructor is never called.",
                 ])));
 
     public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)

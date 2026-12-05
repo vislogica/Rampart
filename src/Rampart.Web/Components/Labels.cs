@@ -21,7 +21,7 @@ public static class Labels
         OrderStatus.Draft => ("Draft", Color.Default),
         OrderStatus.Approved => ("Approved", Color.Info),
         OrderStatus.Shipped => ("Shipped", Color.Success),
-        _ => ("Cancelled", Color.Error),
+        _ => ("Canceled", Color.Error),
     };
 
     public static (string Text, Color Color) Invoice(InvoiceStatus status) => status switch

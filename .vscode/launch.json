@@ -15,7 +15,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ASPNETCORE_URLS": "https://localhost:5001;https://localhost:5002;http://localhost:5000",
         "ASPNETCORE_HTTPS_PORT": "5001",
-        // HTTP/1.1 only: with HTTP/2 Chrome sends the page search and connection over the same
+        // HTTP/1.1 only: with HTTP/2 Chrome sends the page requests and the connection over the same
         // channel and, while the debugger holds Rampart paused, closes it after about 30 seconds.
         "Kestrel__EndpointDefaults__Protocols": "Http1"
       }

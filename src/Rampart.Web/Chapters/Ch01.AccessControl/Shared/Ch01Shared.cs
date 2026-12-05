@@ -45,7 +45,7 @@ public static class Ch01Shared
     // An order read by number only, with no check on the customer (used by the vulnerable version).
     public static async Task<OrderDetail?> OrderByIdAsync(DbConnectionFactory factory, int orderId)
     {
-        // STEP 1: si apre la connessione al database.
+        // STEP 1: open the database connection.
         await using DbConnection connection = await factory.OpenAsync();
 
         // STEP 2: the query filters by order number only.
@@ -64,7 +64,7 @@ public static class Ch01Shared
     // An order read by number and customer: if it is not the customer's, nothing comes back (secure version).
     public static async Task<OrderDetail?> OrderForCustomerAsync(DbConnectionFactory factory, int orderId, int customerId)
     {
-        // STEP 1: si apre la connessione al database.
+        // STEP 1: open the database connection.
         await using DbConnection connection = await factory.OpenAsync();
 
         // STEP 2: the query filters by order number AND by customer.
@@ -83,7 +83,7 @@ public static class Ch01Shared
     // The list of all customers with their confidential data: only staff see it.
     public static async Task<IReadOnlyList<CustomerRow>> AllCustomersAsync(DbConnectionFactory factory)
     {
-        // STEP 1: si apre la connessione al database.
+        // STEP 1: open the database connection.
         await using DbConnection connection = await factory.OpenAsync();
 
         // STEP 2: read all the customers, ordered by name.

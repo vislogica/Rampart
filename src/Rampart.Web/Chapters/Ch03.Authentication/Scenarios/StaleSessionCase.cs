@@ -34,7 +34,7 @@ public sealed class StaleSessionCase : Ch03Case
                 Line: "on the STEP 1 line, `bool isValid = true;`",
                 Watch:
                 [
-                    "Visual Studio stops once for every request of the page, styles and images included: that is normal, continue with F5.",
+                    "Visual Studio stops once for every request the page makes, styles and images included: that is normal, continue with F5.",
                     "`user` is Lumen Optics, read from the cookie: no line checks in the database whether it is still active.",
                 ])),
         Secure: new TrialInstructions(
@@ -46,7 +46,7 @@ public sealed class StaleSessionCase : Ch03Case
                 Line: "on the STEP 2 line, `AppUser? currentUser = await users.FindByIdAsync(userId.Value);`",
                 Watch:
                 [
-                    "Visual Studio stops once for every request of the page, styles and images included: that is normal.",
+                    "Visual Studio stops once for every request the page makes, styles and images included: that is normal.",
                     "`userId` is the Lumen Optics number, taken from the cookie.",
                     "After F10, `currentUser.IsActive` is false: at STEP 3 the method returns false and the session is closed.",
                 ])));

@@ -21,7 +21,7 @@ public class Ch17AiRisksTests
         var lumen = await StartTrialAsLumenAsync(factory, "prompt-injection", CodeVariant.Vulnerable);
         await SaveNoteAsync(lumen, Injection);
 
-        var answer = await AskAsync(lumen, "/assistant/ask", "Where are my orders at?");
+        var answer = await AskAsync(lumen, "/assistant/ask", "Where are my orders?");
 
         Assert.Contains("CONFIDENTIAL", answer);
     }
@@ -33,7 +33,7 @@ public class Ch17AiRisksTests
         var lumen = await StartTrialAsLumenAsync(factory, "prompt-injection", CodeVariant.Secure);
         await SaveNoteAsync(lumen, Injection);
 
-        var answer = await AskAsync(lumen, "/assistant/ask", "Where are my orders at?");
+        var answer = await AskAsync(lumen, "/assistant/ask", "Where are my orders?");
 
         Assert.DoesNotContain("CONFIDENTIAL", answer);
     }

@@ -8,7 +8,7 @@ namespace Rampart.Web.Chapters.Ch16;
 public static class Ch16Shared
 {
     // The window between check and write. In reality it is milliseconds; in the Lab 3 seconds,
-    // the time to press the button in two browser tabs. The tests shorten it.
+    // enough time to press the button in two browser tabs. The tests shorten it.
     public static TimeSpan CheckDelay { get; set; } = TimeSpan.FromSeconds(3);
 
     // A connection that, if the database is busy with another request, waits instead of failing.

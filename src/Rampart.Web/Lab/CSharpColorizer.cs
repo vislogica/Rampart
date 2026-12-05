@@ -35,7 +35,7 @@ public static partial class CSharpColorizer
     {
         var result = new List<IReadOnlyList<CodeToken>>(lines.Count);
         var mode = Mode.Code;
-        var rawQuotes = 0;   // quante virgolette chiudono la stringa """ in corso
+        var rawQuotes = 0;   // how many quotes close the current """ string
         foreach (var line in lines)
         {
             var tokens = new List<CodeToken>();

@@ -9,7 +9,7 @@ public sealed class SlowRegexCase : Ch10Case
     public override string Slug => "slow-regex";
     public override string Title => "Slow regular expression";
     public override string Summary =>
-        "On the \"Documents\" page you check a text of 26 letters \"a\" and an exclamation mark: in the vulnerable version the validation keeps the CPU busy for seconds (ReDoS).";
+        "On the \"Documents\" page you check a string of 26 \"a\" characters followed by an exclamation mark: in the vulnerable version the validation keeps the CPU busy for seconds (ReDoS).";
     public override string BookReference => "chapter 10, case 10.2";
     public override CodeLocation VulnerableCode => new("Ch10.ResourceConsumption/Vulnerable/SlowRegex.cs", "regex-vulnerable");
     public override CodeLocation SecureCode => new("Ch10.ResourceConsumption/Secure/SafeTextValidator.cs", "validation-secure");
@@ -20,8 +20,8 @@ public sealed class SlowRegexCase : Ch10Case
     private static readonly IReadOnlyList<string> Steps =
     [
         "After signing in you are in the business app as Mark Bishop (Operator), on the \"Documents\" page.",
-        "In the \"Check a text\" box type `aaaa` and press \"Check the text\": the answer comes at once, valid.",
-        "Now type 26 letters \"a\" followed by an exclamation mark, that is `aaaaaaaaaaaaaaaaaaaaaaaaaa!`, and press \"Check the text\" again. Count how long you wait.",
+        "In the \"Check text\" box type `aaaa` and press \"Check the text\": the answer comes at once, valid.",
+        "Now type 26 \"a\" characters followed by an exclamation mark, that is, `aaaaaaaaaaaaaaaaaaaaaaaaaa!`, and press \"Check the text\" again. Count how long you wait.",
     ];
 
     public override ManualTrial Trial => new(
@@ -29,8 +29,8 @@ public sealed class SlowRegexCase : Ch10Case
         StartPath: "/documents",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "The page stays still for seconds, then the message says \"checked in\" a few thousand ms: not valid. The `^(a+)+$` match tried about 33 million ways of splitting the 26 letters before giving up.",
-            Proves: "A 27-character text kept the server CPU busy for seconds. A few such requests are enough to block the service.",
+            Expected: "The page freezes for several seconds, then the message says \"checked in\" a few thousand ms: not valid. The `^(a+)+$` match tried about 33 million ways of splitting the 26 characters before giving up.",
+            Proves: "A 27-character string kept the server CPU busy for seconds. A few such requests are enough to block the service.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch10.ResourceConsumption/Vulnerable/SlowRegex.cs",
                 Line: "on the `bool matches = Pattern.IsMatch(input);` line, in the `regex-vulnerable` region",

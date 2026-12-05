@@ -19,8 +19,8 @@ public static class ImportApi
             }
             catch (System.Xml.XmlException)
             {
-                // STEP 3: an XML that tries to use a DTD is rejected by the safe reader.
-                return Ch18Imports.Refused("/customers", "The file contains a DTD: for security it is not read.");
+                // STEP 3: an XML file that tries to use a DTD is rejected by the safe reader.
+                return Ch18Imports.Refused("/customers", "The file contains a DTD: for security reasons it is not read.");
             }
         });
     }

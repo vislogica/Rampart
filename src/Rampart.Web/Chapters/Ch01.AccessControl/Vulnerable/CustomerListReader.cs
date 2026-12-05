@@ -17,7 +17,7 @@ public sealed class CustomerListReader(DbConnectionFactory factory)
         // No check on who is asking: user is never used.
         IReadOnlyList<CustomerRow> customers = await Ch01Shared.AllCustomersAsync(factory);
 
-        // STEP 2: si restituisce l'elenco, a chiunque sia collegato.
+        // STEP 2: return the list to whoever is signed in.
         CustomerListResult result = new CustomerListResult(AccessDenied: false, Customers: customers);
         return result;
     }

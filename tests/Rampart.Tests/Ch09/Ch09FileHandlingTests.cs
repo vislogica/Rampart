@@ -94,7 +94,7 @@ public class Ch09FileHandlingTests
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    // A normal upload (secure version) ends up with a random name: nothing of the user's name.
+    // A normal upload (secure version) ends up with a random name: nothing from the user's name.
     [Fact]
     public async Task A_valid_upload_is_stored_with_a_server_chosen_name()
     {

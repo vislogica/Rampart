@@ -38,7 +38,7 @@ public sealed class NegativeQuantityCase : Ch07Case
         Secure: new TrialInstructions(
             Steps,
             Expected: "The red message \"The quantity must be between 1 and 1000.\" appears and the total does not change: the negative quantity is rejected by the server.",
-            Proves: "The secure version repeats the check on the server, where the user cannot reach: the quantity must be greater than zero, whatever the browser does.",
+            Proves: "The secure version repeats the check on the server, which the user cannot reach: the quantity must be greater than zero, whatever the browser does.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch07.BusinessLogic/Secure/OrderService.cs",
                 Line: "on the line that checks the quantity, in the `order-line-secure` region",

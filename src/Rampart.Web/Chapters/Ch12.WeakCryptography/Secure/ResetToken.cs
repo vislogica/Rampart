@@ -26,7 +26,7 @@ public static class ResetToken
         // possible codes are 2^256: a number with 78 digits.
         byte[] randomBytes = RandomNumberGenerator.GetBytes(TokenBytes);
 
-        // STEP 2: turn them into a text to put in the email link.
+        // STEP 2: turn them into a string to put in the email link.
         string token = Base64Url(randomBytes);
 
         // STEP 3: the database stores only the hash of the code, not the code.

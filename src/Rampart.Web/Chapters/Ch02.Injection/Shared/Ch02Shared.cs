@@ -15,7 +15,7 @@ public static class Ch02Shared
           FROM SalesOrder o JOIN Customer c ON c.Id = o.CustomerId
         """;
 
-    // The note of an order: a text written by the customer, so untrusted.
+    // The note of an order: text written by the customer, so untrusted.
     public static async Task<string> OrderNoteAsync(DbConnectionFactory factory, int orderId)
     {
         // STEP 1: open the database connection.
@@ -26,7 +26,7 @@ public static class Ch02Shared
         object parameters = new { orderId };
         string? note = await connection.ExecuteScalarAsync<string?>(sql, parameters);
 
-        // STEP 3: a missing note becomes an empty text.
+        // STEP 3: a missing note becomes an empty string.
         if (note is null)
         {
             return "";

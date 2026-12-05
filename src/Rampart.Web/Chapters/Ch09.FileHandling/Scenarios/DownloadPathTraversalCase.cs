@@ -5,7 +5,7 @@ namespace Rampart.Web.Chapters.Ch09.Scenarios;
 // Case 9.2: asking for a document with a name that climbs up a folder makes the server read a file
 // outside the documents folder. The secure version looks the document up by name among the order's
 // documents and reads from the name saved by the server.
-// It is tried from the address bar: the ".." after the "?" stay, in the path the browser would remove them.
+// It is tried from the address bar: the ".." after the "?" stay as they are; in the path, the browser would remove them.
 public sealed class DownloadPathTraversalCase : Ch09Case
 {
     public override string Slug => "download-path-traversal";

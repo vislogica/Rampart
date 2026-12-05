@@ -19,7 +19,7 @@ public sealed class Ch09Module : ILabChapterModule
     // The order and the document the 9.2 trial starts from.
     public const int TrialOrderId = 5;                       // ORD-2026-0105
     // An image (not a PDF): the browser shows it inside the tab, with the address in the bar,
-    // whatever the PDF setting. That way the reader sees ?name=... and can change it.
+    // regardless of the PDF setting. That way the reader sees ?name=... and can change it.
     public const string DemoDocumentName = "sample-invoice.png";
 
     // A valid 1x1 pixel PNG (base64): enough to show the address in the bar.
@@ -27,7 +27,7 @@ public sealed class Ch09Module : ILabChapterModule
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
     // The FAKE confidential file the Lab puts next to the documents folder:
-    // it only serves to show that a name with ".." reads a file out of place. It is not a real secret.
+    // it only exists to show that a name with ".." reads a file out of place. It is not a real secret.
     public const string SecretFileName = "fake-service-keys.txt";
     private const string SecretContent =
         "FAKE-SECRET (created by the Lab, it is not a real key)\n" +

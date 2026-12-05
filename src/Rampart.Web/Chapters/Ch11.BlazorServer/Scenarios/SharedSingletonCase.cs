@@ -29,8 +29,8 @@ public sealed class SharedSingletonCase : Ch11Case
         StartPath: "/portal/invoices",
         Vulnerable: new TrialInstructions(
             Steps,
-            Expected: "Lumen Optics, pressing \"Refresh\", sees Greenfield Studio's invoices: the last customer who opened the page in the other window.",
-            Proves: "The service that remembers the customer is a singleton, that is one for the whole application: the second user who opens the page takes the place of the first.",
+            Expected: "When Lumen Optics presses \"Refresh\", it sees Greenfield Studio's invoices: the last customer who opened the page in the other window.",
+            Proves: "The service that remembers the customer is a singleton, that is, one for the whole application: the second user who opens the page takes the place of the first.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch11.BlazorServer/Vulnerable/MyInvoicesService.cs",
                 Line: "on the `int? customerId = current.CustomerId;` line, in the `invoices-vulnerable` region",
@@ -40,14 +40,14 @@ public sealed class SharedSingletonCase : Ch11Case
                 ])),
         Secure: new TrialInstructions(
             Steps,
-            Expected: "Lumen Optics, pressing \"Refresh\", still sees only its own invoices: the second window does not change what the first one sees.",
-            Proves: "The secure version does not keep the customer in the service: it asks the circuit's user every time, that is the browser tab's. Each tab has its own.",
+            Expected: "When Lumen Optics presses \"Refresh\", it still sees only its own invoices: the second window does not change what the first one sees.",
+            Proves: "The secure version does not keep the customer in the service: it asks the circuit's user every time, that is, the browser tab's. Each tab has its own.",
             Breakpoint: new BreakpointHint(
                 File: "Chapters/Ch11.BlazorServer/Secure/MyInvoicesService.cs",
                 Line: "on the `AuthenticationState state = await authentication.GetAuthenticationStateAsync();` line, in the `invoices-secure` region",
                 Watch:
                 [
-                    "`state.User` is always the user of this tab: in Lumen Optics it stays Lumen Optics, even after another customer has opened the page elsewhere.",
+                    "`state.User` is always the user of this tab: in the Lumen Optics tab it stays Lumen Optics, even after another customer has opened the page elsewhere.",
                 ])));
 
     public override async Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)

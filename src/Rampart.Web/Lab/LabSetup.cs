@@ -40,7 +40,7 @@ public static class LabSetup
 
         // "Start the trial": sign out of the application, remember case and version in the trial
         // cookie and go to the sign-in page, like a user arriving from outside.
-        // It is a form with an antiforgery token: another site cannot start a trial (nor sign you out).
+        // It is a form with an antiforgery token: another site cannot start a trial (or sign you out).
         app.MapPost("/lab/trial/start", async ([FromForm] StartTrialForm form, HttpContext http, LabRegistry registry,
             IEnumerable<ILabStateReset> resets) =>
         {

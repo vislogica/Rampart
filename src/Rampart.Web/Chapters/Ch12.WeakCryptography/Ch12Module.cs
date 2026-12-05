@@ -7,7 +7,7 @@ namespace Rampart.Web.Chapters.Ch12;
 // per version; the one chosen by the trial cookie answers, outside a trial the secure one:
 //   POST /users/new              "Add a user"                    (case 12.1, weak hash)
 //   POST /users/reset-password   "Send the reset code"           (case 12.2, predictable code)
-// The result is seen on the "Database view" page (the password fingerprints) and in the
+// The result is seen on the "Database view" page (the password hashes) and in the
 // "Fake mailbox" (the codes that reached the users).
 public sealed class Ch12Module : ILabChapterModule
 {

@@ -49,7 +49,7 @@ public interface ILabCase
     // the chapter page shows the steps for both versions and the "Start the trial" button.
     ManualTrial? Trial => null;
 
-    // The users (username) the automatic trial signs in as on its own, whatever the user
+    // The users (usernames) the automated trial signs in as on its own, regardless of the user
     // chosen in the menu at the top. Empty: the trial does not sign in as any user.
     IReadOnlyList<string> LabUsers => [];
 
@@ -94,7 +94,7 @@ public sealed class LabContext(IServiceProvider services, ILabClientFactory clie
     public async Task ResetDataAsync(AttackRun run, CancellationToken ct)
     {
         await Services.GetRequiredService<Data.DatabaseInitializer>().ResetAsync(ct);
-        run.Log("Dati riportati allo stato iniziale.");
+        run.Log("Data reset to its initial state.");
     }
 
     // The two versions of each chapter have different addresses: /lab/ch07/vulnerable/... and /lab/ch07/secure/...

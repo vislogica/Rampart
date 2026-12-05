@@ -5,12 +5,12 @@
 
 <AuthorizeView Policy="@Policies.Staff">
     <Authorized>
-        <MudText Typo="Typo.h5" Class="mb-4">Good morning, @context.User.GetDisplayName()</MudText>
+        <MudText Typo="Typo.h5" Class="mb-4">Hello, @context.User.GetDisplayName()</MudText>
         @if (_figures is not null)
         {
             <MudGrid Class="mb-2">
                 <MudItem xs="12" sm="4"><KpiCard Value="@Labels.Money(_figures.Invoiced)" Label="2026 revenue" /></MudItem>
-                <MudItem xs="12" sm="4"><KpiCard Value="@Labels.Money(_figures.ToCollect)" Label="To be collected" /></MudItem>
+                <MudItem xs="12" sm="4"><KpiCard Value="@Labels.Money(_figures.ToCollect)" Label="Outstanding" /></MudItem>
                 <MudItem xs="12" sm="4"><KpiCard Value="@_figures.DraftOrders.ToString()" Label="Draft orders" /></MudItem>
             </MudGrid>
         }

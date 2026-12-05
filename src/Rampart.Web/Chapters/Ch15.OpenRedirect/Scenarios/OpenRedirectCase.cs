@@ -35,7 +35,7 @@ public sealed class OpenRedirectCase : Ch15Case
                 Line: "on the `IResult response = Results.Redirect(target);` line, in the `open-redirect-vulnerable` region",
                 Watch:
                 [
-                    "`target` is the attacker's address: it comes from the form's hidden ReturnUrl field, that is from the email link.",
+                    "`target` is the attacker's address: it comes from the form's hidden ReturnUrl field, that is, from the email link.",
                     "`Results.Redirect` sends the browser to any address, even outside the site.",
                 ])),
         Secure: new TrialInstructions(

@@ -19,7 +19,7 @@ public sealed class FailOpenCase : Ch13Case
     [
         "After signing in you are in the business app as Mark Bishop (Operator). His profile has no linked customer: he is a Paper & Co. employee.",
         "Open \"Orders\" and then Greenfield Studio's order ORD-2026-0101.",
-        "At the bottom there is \"Customer's private note\": only the customer who placed the order reads it. The button, though, is there for everyone, and the server decides who can read it. Press \"Show the private note\".",
+        "At the bottom there is \"Customer's private note\": only the customer who placed the order may read it. The button, though, is there for everyone, and the server decides who can read it. Press \"Show the private note\".",
     ];
 
     public override ManualTrial Trial => new(

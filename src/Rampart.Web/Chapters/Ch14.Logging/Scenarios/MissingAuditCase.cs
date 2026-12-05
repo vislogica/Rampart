@@ -17,7 +17,7 @@ public sealed class MissingAuditCase : Ch14Case
 
     private static readonly IReadOnlyList<string> Steps =
     [
-        "After signing in you are on the \"Users\" page (`/users`) as Anna Reed (administrator).",
+        "After signing in you are on the \"Users\" page (`/users`) as Anna Reed (Administrator).",
         "Find Lumen Optics in the list and press \"Deactivate\".",
         "Open the \"Log\" page (Tools menu › \"Log\") and look for a trace of the operation.",
     ];
