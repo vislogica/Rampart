@@ -7,12 +7,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Rampart.Tests.Ch14;
 
-// Capitolo 14 — Log e monitoraggio.
-// Le prove usano le pagine vere: 14.1 la maschera di login (l'accesso che fai per iniziare la prova
-// viene registrato), 14.2 il pulsante «Disattiva» della pagina Utenti. Poi si guarda il registro.
+// Chapter 14 — Logging and monitoring.
+// The tests use the real pages: 14.1 the sign-in form (the sign-in you do to start the trial
+// gets logged), 14.2 the "Deactivate" button on the Users page. Then they look at the log.
 public class Ch14LoggingTests
 {
-    // 14.1 — la versione vulnerabile scrive nel registro la password usata per il login.
+    // 14.1 — the vulnerable version writes the password used to sign in to the log.
     [Fact]
     public async Task Vulnerable_login_logs_the_password()
     {
@@ -33,7 +33,7 @@ public class Ch14LoggingTests
         Assert.Contains(log, r => r.Message.Contains("Password = ***"));
     }
 
-    // 14.2 — la versione vulnerabile disattiva l'utente senza lasciare una voce di audit.
+    // 14.2 — the vulnerable version deactivates the user without leaving an audit entry.
     [Fact]
     public async Task Vulnerable_deactivation_leaves_no_audit_trail()
     {
@@ -59,7 +59,7 @@ public class Ch14LoggingTests
     private static IReadOnlyList<LogRecord> Log(RampartFactory factory) =>
         factory.Services.GetRequiredService<InMemoryLogStore>().Snapshot();
 
-    // Preme «Disattiva» su Lumen Optics nella pagina /users, come farebbe l'amministratore.
+    // Presses "Deactivate" on Lumen Optics on the /users page, as the administrator would.
     private static async Task DeactivateLumenAsync(HttpClient anna)
     {
         var page = await anna.GetStringAsync("/users");

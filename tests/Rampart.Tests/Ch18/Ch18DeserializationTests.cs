@@ -9,12 +9,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Rampart.Tests.Ch18;
 
-// Capitolo 18 — Deserializzazione insicura e XXE.
-// Ogni prova rifà quello che fa il lettore come Anna Reed: inizia la prova, scarica il file di prova
-// del Laboratorio e lo carica con il modulo d'importazione della pagina.
+// Chapter 18 — Insecure deserialization and XXE.
+// Each test replays what the reader does as Anna Reed: starts the trial, downloads the Lab's test
+// file and uploads it with the page's import form.
 public class Ch18DeserializationTests
 {
-    // 18.1 — la versione vulnerabile apre il file del server indicato dall'XML.
+    // 18.1 — the vulnerable version opens the server file named by the XML.
     [Fact]
     public async Task Vulnerable_xml_import_reads_a_server_file()
     {
@@ -39,7 +39,7 @@ public class Ch18DeserializationTests
         Assert.Equal(0L, await ScalarAsync(factory, "SELECT COUNT(*) FROM Customer WHERE Name LIKE '%FAKE-SECRET%';"));
     }
 
-    // 18.2 — la versione vulnerabile costruisce la classe scelta dal file.
+    // 18.2 — the vulnerable version builds the class chosen by the file.
     [Fact]
     public async Task Vulnerable_json_import_builds_the_type_chosen_by_the_file()
     {
@@ -48,9 +48,9 @@ public class Ch18DeserializationTests
 
         var location = await ImportAsync(anna, "/lab/file/order.json", "/orders", "/import/json", "application/json");
 
-        Assert.EndsWith("DangerousType", QueryValue(location, "importato"));
+        Assert.EndsWith("DangerousType", QueryValue(location, "imported"));
         Assert.Equal(Environment.MachineName, QueryValue(location, "computer"));
-        Assert.True(File.Exists(QueryValue(location, "file")), "Il file lasciato da DangerousType non c'è.");
+        Assert.True(File.Exists(QueryValue(location, "file")), "The file left by DangerousType is not there.");
     }
 
     [Fact]
@@ -64,13 +64,13 @@ public class Ch18DeserializationTests
         Assert.Contains("import-error=", location);
     }
 
-    // Scarica il file di prova e lo carica con il modulo della pagina. Ritorna dove rimanda il server.
+    // Downloads the test file and uploads it with the page's form. Returns where the server redirects.
     private static async Task<string> ImportAsync(HttpClient client, string testFile, string page, string action, string contentType)
     {
         byte[] file = await client.GetByteArrayAsync(testFile);
         var html = await client.GetStringAsync(page);
         var token = Regex.Match(html, """name="__RequestVerificationToken"[^>]*?value="(?<t>[^"]+)"|value="(?<t>[^"]+)"[^>]*?name="__RequestVerificationToken" """);
-        Assert.True(token.Success, $"Nessun modulo con token nella pagina {page}.");
+        Assert.True(token.Success, $"No form with a token on the page {page}.");
 
         using var content = new MultipartFormDataContent();
         content.Add(new StringContent(WebUtility.HtmlDecode(token.Groups["t"].Value)), "__RequestVerificationToken");

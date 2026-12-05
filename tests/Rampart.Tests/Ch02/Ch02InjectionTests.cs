@@ -5,10 +5,10 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Tests.Ch02;
 
-// Capitolo 2 — Iniezioni.
-// Ogni test rifà la prova a mano del Laboratorio: inizia la prova, entra come Lumen Optics e fa
-// quello che farebbe il lettore. Sulla versione vulnerabile l'attacco riesce, su quella corretta no.
-// Ogni test ha il suo RampartFactory (database nuovo), perché il caso 2.2 cambia una nota.
+// Chapter 2 — Injection.
+// Each test replays the Lab's hands-on trial: starts the trial, signs in as Lumen Optics and does
+// what the reader would do. On the vulnerable version the attack succeeds, on the secure one it does not.
+// Each test has its own RampartFactory (new database), because case 2.2 changes a note.
 public class Ch02InjectionTests
 {
     private const string Payload = "zzz' OR '1'='1' --";
@@ -35,7 +35,7 @@ public class Ch02InjectionTests
 
         var html = await client.GetStringAsync($"/portal?search={Uri.EscapeDataString(Payload)}");
 
-        Assert.Contains("Nessun ordine trovato", html);
+        Assert.Contains("No orders found", html);
         Assert.DoesNotContain("ORD-2026-0101", html);
     }
 
@@ -80,7 +80,7 @@ public class Ch02InjectionTests
 
         var html = await client.GetStringAsync($"/portal?search={Uri.EscapeDataString(Payload)}");
 
-        Assert.Contains("Nessun ordine trovato", html);
+        Assert.Contains("No orders found", html);
     }
 
     [Fact]
@@ -89,14 +89,14 @@ public class Ch02InjectionTests
         using var factory = new RampartFactory();
         var client = await factory.CreateClientAsAsync("lumen");
 
-        // L'ordine 6 è una bozza di Northside Hardware.
-        var location = await SaveNoteAsync(client, 6, "nota di Lumen Optics");
+        // Order 6 is a Northside Hardware draft.
+        var location = await SaveNoteAsync(client, 6, "Lumen Optics note");
 
         Assert.EndsWith("note=rejected", location);
     }
 
-    // I passi del lettore nel caso 2.2: Lumen Optics scrive la nota dell'ordine 5 (ORD-2026-0105),
-    // poi si passa a Mark Bishop e si apre lo stesso ordine dalla pagina dello staff.
+    // The reader's steps in case 2.2: Lumen Optics writes the note of order 5 (ORD-2026-0105),
+    // then switches to Mark Bishop and opens the same order from the staff page.
     private static async Task<string> WriteNoteThenOpenAsMarioAsync(RampartFactory factory, CodeVariant variant)
     {
         var client = await StartTrialAsLumenAsync(factory, "xss", variant);
@@ -107,7 +107,7 @@ public class Ch02InjectionTests
         return await client.GetStringAsync("/orders/5");
     }
 
-    // Il form «Salva la nota» della pagina /portal/orders/{numero}, con il suo token antiforgery.
+    // The "Save note" form of the /portal/orders/{number} page, with its antiforgery token.
     private static async Task<string> SaveNoteAsync(HttpClient client, int orderId, string notes)
     {
         var page = await client.GetStringAsync($"/portal/orders/{orderId}");
@@ -123,7 +123,7 @@ public class Ch02InjectionTests
         return response.Headers.Location?.OriginalString ?? "";
     }
 
-    // "Inizia la prova" nella pagina del capitolo, poi accesso come lumen.
+    // "Start the trial" on the chapter page, then sign-in as lumen.
     private static async Task<HttpClient> StartTrialAsLumenAsync(RampartFactory factory, string caseSlug, CodeVariant variant)
     {
         var client = factory.CreateBrowserClient();

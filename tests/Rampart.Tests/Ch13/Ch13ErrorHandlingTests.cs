@@ -6,12 +6,12 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Tests.Ch13;
 
-// Capitolo 13 — Gestione di errori ed eccezioni.
-// Ogni prova rifà quello che fa il lettore nelle pagine: inizia la prova, entra con l'utente del caso
-// e usa il modulo vero (13.1) o la barra degli indirizzi (13.2).
+// Chapter 13 — Error and exception handling.
+// Each test replays what the reader does on the pages: starts the trial, signs in as the case's user
+// and uses the real form (13.1) or the address bar (13.2).
 public class Ch13ErrorHandlingTests
 {
-    // 13.1 — la versione vulnerabile mostra nella finestra di errore il testo tecnico dell'eccezione del database.
+    // 13.1 — the vulnerable version shows the technical text of the database exception in the error dialog.
     [Fact]
     public async Task Vulnerable_error_leaks_database_details()
     {
@@ -37,7 +37,7 @@ public class Ch13ErrorHandlingTests
         Assert.DoesNotContain("constraint", page, StringComparison.OrdinalIgnoreCase);
     }
 
-    // 13.1 — con il numero proposto (il primo libero) la bozza viene emessa e si torna all'elenco.
+    // 13.1 — with the suggested number (the first free one) the draft is issued and it goes back to the list.
     [Fact]
     public async Task Draft_is_issued_with_a_free_number()
     {
@@ -50,7 +50,7 @@ public class Ch13ErrorHandlingTests
         Assert.Contains("2026/016", await anna.GetStringAsync("/invoices"));
     }
 
-    // 13.2 — la versione vulnerabile, in caso di errore nel controllo, concede l'accesso (fail open).
+    // 13.2 — the vulnerable version, when the check fails with an error, grants access (fail open).
     [Fact]
     public async Task Vulnerable_note_is_served_on_a_failed_check()
     {
@@ -74,8 +74,8 @@ public class Ch13ErrorHandlingTests
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
-    // «Emetti la fattura» sulla bozza 3 (Sunrise Bakery) con il numero 14, già usato da 2026/014.
-    // Il server torna alla pagina della bozza, che apre la finestra con il messaggio: si legge quello.
+    // "Issue the invoice" on draft 3 (Sunrise Bakery) with number 14, already used by 2026/014.
+    // The server goes back to the draft page, which opens the dialog with the message: that is what is read.
     private static async Task<string> IssueDraftWithUsedNumberAsync(HttpClient client)
     {
         using var response = await IssueDraftAsync(client, 14);
@@ -91,7 +91,7 @@ public class Ch13ErrorHandlingTests
         var page = await client.GetStringAsync("/invoices/3/edit");
         var form = Regex.Match(page, """<form[^>]*action="/invoices/issue".*?</form>""", RegexOptions.Singleline).Value;
         var token = Regex.Match(form, """name="__RequestVerificationToken"[^>]*?value="(?<t>[^"]+)"|value="(?<t>[^"]+)"[^>]*?name="__RequestVerificationToken" """);
-        Assert.True(token.Success, "Il riquadro «Emetti la fattura» non c'è nella pagina della bozza.");
+        Assert.True(token.Success, "The \"Issue the invoice\" box is not on the draft page.");
 
         return await client.PostAsync("/invoices/issue", new FormUrlEncodedContent(new Dictionary<string, string>
         {

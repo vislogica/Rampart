@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Rampart.Tests.Skeleton;
 
-// Controlli validi per tutti i casi registrati dai capitoli.
+// Checks that apply to every case registered by the chapters.
 public class RegisteredCasesTests(RampartFactory factory) : IClassFixture<RampartFactory>
 {
     [Fact]
@@ -30,10 +30,10 @@ public class RegisteredCasesTests(RampartFactory factory) : IClassFixture<Rampar
         {
             var lines = SourceSnippets.Get(location)!.Lines;
             var fragments = CodeHighlights.For(location);
-            Assert.True(fragments.Count > 0, $"Nessuna riga evidenziata in {location.File}#{location.Region}");
-            // Un frammento che non trova righe vuol dire che il codice è cambiato e l'evidenziazione no.
+            Assert.True(fragments.Count > 0, $"No highlighted line in {location.File}#{location.Region}");
+            // A fragment that finds no lines means the code changed and the highlight did not.
             Assert.All(fragments, f => Assert.True(lines.Any(l => l.Contains(f, StringComparison.Ordinal)),
-                $"\"{f}\" non è in {location.File}#{location.Region}"));
+                $"\"{f}\" is not in {location.File}#{location.Region}"));
         });
     }
 
@@ -59,11 +59,11 @@ public class RegisteredCasesTests(RampartFactory factory) : IClassFixture<Rampar
         ILabCase supplyChain = registry.Find(5, "vulnerable-components")!;
         ILabCase idor = registry.Find(1, "idor")!;
 
-        // Il capitolo 5 non ha la versione vulnerabile: basta la prova sulla versione corretta.
+        // Chapter 5 has no vulnerable version: the trial on the secure version is enough.
         HashSet<string> onlySecure = [LabRegistry.ProgressKey(supplyChain, CodeVariant.Secure)];
         Assert.True(LabProgressStore.IsComplete(onlySecure, supplyChain));
 
-        // Un caso normale, invece, va provato su tutte e due le versioni.
+        // A normal case, instead, must be tried on both versions.
         HashSet<string> idorOnlySecure = [LabRegistry.ProgressKey(idor, CodeVariant.Secure)];
         Assert.False(LabProgressStore.IsComplete(idorOnlySecure, idor));
         idorOnlySecure.Add(LabRegistry.ProgressKey(idor, CodeVariant.Vulnerable));

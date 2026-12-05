@@ -10,7 +10,7 @@ public class DataTests(RampartFactory factory) : IClassFixture<RampartFactory>
     [Fact]
     public async Task Database_is_created_with_the_demo_data()
     {
-        _ = factory.Server;   // avvia l'applicazione, che crea il database
+        _ = factory.Server;   // starts the application, which creates the database
         var queries = factory.Services.GetRequiredService<RampartQueries>();
 
         var customers = await queries.GetCustomersAsync();
@@ -19,7 +19,7 @@ public class DataTests(RampartFactory factory) : IClassFixture<RampartFactory>
 
         Assert.Equal(4, customers.Count);
         Assert.Equal(3, invoices.Count);
-        Assert.Equal(647.80m, dashboard.Invoiced);   // 556,00 + 91,80
+        Assert.Equal(647.80m, dashboard.Invoiced);   // $556.00 + $91.80
         Assert.Equal(91.80m, dashboard.ToCollect);
     }
 
@@ -56,8 +56,8 @@ public class DataTests(RampartFactory factory) : IClassFixture<RampartFactory>
         _ = factory.Server;
         var mailbox = factory.Services.GetRequiredService<FakeMailbox>();
 
-        await mailbox.SendAsync("anna.reed@paperco.example", "Prova", "<p>Ciao</p>");
+        await mailbox.SendAsync("anna.reed@paperco.example", "Test", "<p>Hello</p>");
 
-        Assert.Contains(await mailbox.GetAllAsync(), m => m.Subject == "Prova");
+        Assert.Contains(await mailbox.GetAllAsync(), m => m.Subject == "Test");
     }
 }

@@ -201,8 +201,8 @@
     "Random random = new Random(seed);"
   ],
   "Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs#error-details-secure": [
-    "logger.LogWarning(ex, \"Emissione fattura non riuscita (rif. {Reference}).\", reference);",
-    "string message = $\"Operazione non riuscita. Riferimento per l'assistenza: {reference}.\";"
+    "logger.LogWarning(ex, \"Issuing the invoice failed (ref. {Reference}).\", reference);",
+    "string message = $\"The operation failed. Support reference: {reference}.\";"
   ],
   "Ch13.ErrorHandling/Secure/ErrorHandlingApi.cs#fail-open-secure": [
     "bool isOwner = false;",
@@ -215,7 +215,7 @@
   ],
   "Ch13.ErrorHandling/Vulnerable/ErrorHandlingApi.cs#fail-open-vulnerable": [
     "int customerId = int.Parse(customerIdText!);",
-    "si tira dritto invece di negare (fail open)."
+    "carry on instead of denying (fail open)."
   ],
   "Ch14.Logging/Secure/LoggingApi.cs#missing-audit-secure": [
     "logger.LogInformation(\"AUDIT: user {Actor} deactivated the user with id {TargetId}.\","
@@ -225,7 +225,7 @@
     "string requestText = SafeLog.Describe(request);"
   ],
   "Ch14.Logging/Vulnerable/LoggingApi.cs#missing-audit-vulnerable": [
-    "Nessuna voce di audit: l'operazione sensibile non si registra."
+    "No audit entry: the sensitive operation is not logged."
   ],
   "Ch14.Logging/Vulnerable/LoggingApi.cs#secrets-in-logs-vulnerable": [
     "logger.LogInformation(\"Sign-in attempt: user={Username}, password={Password}\","

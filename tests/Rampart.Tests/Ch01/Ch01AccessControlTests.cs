@@ -3,9 +3,9 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Tests.Ch01;
 
-// Capitolo 1 — Controllo degli accessi.
-// Ogni test rifà la prova a mano del Laboratorio: inizia la prova, entra come Lumen Optics e apre
-// l'indirizzo forzato. Sulla versione vulnerabile l'attacco riesce, su quella corretta no.
+// Chapter 1 — Access control.
+// Each test replays the Lab's hands-on trial: starts the trial, signs in as Lumen Optics and opens
+// the forced address. On the vulnerable version the attack succeeds, on the secure one it does not.
 public class Ch01AccessControlTests(RampartFactory factory) : IClassFixture<RampartFactory>
 {
     [Fact]
@@ -22,7 +22,7 @@ public class Ch01AccessControlTests(RampartFactory factory) : IClassFixture<Ramp
     {
         var html = await OpenAsLumenAsync("idor", CodeVariant.Secure, "/portal/orders/1");
 
-        Assert.Contains("Ordine non trovato", html);
+        Assert.Contains("Order not found", html);
         Assert.DoesNotContain("ORD-2026-0101", html);
     }
 
@@ -48,7 +48,7 @@ public class Ch01AccessControlTests(RampartFactory factory) : IClassFixture<Ramp
     {
         var html = await OpenAsLumenAsync("function-level", CodeVariant.Secure, "/customers");
 
-        Assert.Contains("Accesso negato", html);
+        Assert.Contains("Access denied", html);
         Assert.DoesNotContain("Northside Hardware", html);
     }
 
@@ -59,7 +59,7 @@ public class Ch01AccessControlTests(RampartFactory factory) : IClassFixture<Ramp
 
         var html = await client.GetStringAsync("/portal/orders/1");
 
-        Assert.Contains("Ordine non trovato", html);
+        Assert.Contains("Order not found", html);
     }
 
     [Fact]
@@ -72,8 +72,8 @@ public class Ch01AccessControlTests(RampartFactory factory) : IClassFixture<Ramp
         Assert.Contains("Northside Hardware", html);
     }
 
-    // I passi del lettore: "Inizia la prova" nella pagina del capitolo, accesso come lumen,
-    // poi l'indirizzo scritto a mano nella barra.
+    // The reader's steps: "Start the trial" on the chapter page, sign-in as lumen,
+    // then the address typed by hand in the bar.
     private async Task<string> OpenAsLumenAsync(string caseSlug, CodeVariant variant, string path)
     {
         var client = factory.CreateBrowserClient();

@@ -3,8 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Rampart.Tests.Ch11;
 
-// Capitolo 11 — Specificità di Blazor Server.
-// Per ogni caso: sulla versione vulnerabile l'attacco riesce, su quella corretta viene bloccato.
+// Chapter 11 — Blazor Server specifics.
+// For each case: on the vulnerable version the attack succeeds, on the secure one it is blocked.
 public class Ch11BlazorServerTests(RampartFactory factory) : IClassFixture<RampartFactory>
 {
     public static TheoryData<string> Cases => ["shared-singleton", "jsinvokable"];
@@ -35,7 +35,7 @@ public class Ch11BlazorServerTests(RampartFactory factory) : IClassFixture<Rampa
         return await scope.ServiceProvider.GetRequiredService<LabCaseRunner>().RunAsync(labCase, variant);
     }
 
-    // In caso di fallimento il messaggio mostra il diario completo della prova.
+    // On failure the message shows the full log of the trial.
     private static string Describe(AttackRun run) =>
-        $"Esito {run.Outcome}: {run.Verdict}{Environment.NewLine}" + string.Join(Environment.NewLine, run.Steps.Select(s => s.Text));
+        $"Outcome {run.Outcome}: {run.Verdict}{Environment.NewLine}" + string.Join(Environment.NewLine, run.Steps.Select(s => s.Text));
 }

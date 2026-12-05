@@ -27,7 +27,7 @@ public static class PortalEndpoints
             if (customerId is null) return Results.Forbid();
 
             var saved = await queries.UpdateDraftOrderNoteAsync(orderId, customerId.Value, form.Notes);
-            return Results.LocalRedirect($"/portal/orders/{orderId}?note={(saved ? "salvata" : "rifiutata")}");
+            return Results.LocalRedirect($"/portal/orders/{orderId}?note={(saved ? "saved" : "rejected")}");
         }).RequireAuthorization(Policies.Customer);
 
         // The summary of the signed-in customer (credit limit and invoices), as JSON. The public site of
@@ -50,14 +50,14 @@ public static class PortalEndpoints
             var invoices = await queries.GetInvoicesForCustomerAsync(customerId.Value);
             return Results.Ok(new
             {
-                cliente = customer!.Name,
-                partitaIva = customer.TaxId,
-                fido = customer.CreditLimit,
-                fatture = invoices.Select(i => new
+                customer = customer!.Name,
+                taxId = customer.TaxId,
+                creditLimit = customer.CreditLimit,
+                invoices = invoices.Select(i => new
                 {
-                    numero = $"{i.Number}/{i.Year}",
-                    totale = i.Total,
-                    pagata = i.Status == InvoiceStatus.Paid,
+                    number = $"{i.Number}/{i.Year}",
+                    total = i.Total,
+                    paid = i.Status == InvoiceStatus.Paid,
                 }),
             });
         }).RequireAuthorization(Policies.Customer);

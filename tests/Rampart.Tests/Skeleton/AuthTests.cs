@@ -4,7 +4,7 @@ using Rampart.Web.Data;
 
 namespace Rampart.Tests.Skeleton;
 
-// L'ossatura è scritta nel modo corretto: questi test lo verificano.
+// The skeleton is written the secure way: these tests check it.
 public class AuthTests(RampartFactory factory) : IClassFixture<RampartFactory>
 {
     [Fact]
@@ -58,8 +58,8 @@ public class AuthTests(RampartFactory factory) : IClassFixture<RampartFactory>
     }
 
     [Theory]
-    [InlineData("https://sito-esterno.example/", "/")]
-    [InlineData("//sito-esterno.example/", "/")]
+    [InlineData("https://external-site.example/", "/")]
+    [InlineData("//external-site.example/", "/")]
     [InlineData("/invoices", "/invoices")]
     public async Task Login_redirects_only_to_local_addresses(string returnUrl, string expected)
     {
@@ -97,7 +97,7 @@ public class AuthTests(RampartFactory factory) : IClassFixture<RampartFactory>
         var switched = await client.PostAsync("/lab/switch-user", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
-            ["UserId"] = "3",          // Greenfield Studio, cliente
+            ["UserId"] = "3",          // Greenfield Studio, customer
             ["ReturnUrl"] = "/portal",
         }));
         var portal = await client.GetAsync("/portal");
@@ -110,7 +110,7 @@ public class AuthTests(RampartFactory factory) : IClassFixture<RampartFactory>
     {
         var html = await client.GetStringAsync(page);
         var match = Regex.Match(html, """name="__RequestVerificationToken"[^>]*?value="(?<v>[^"]+)"|value="(?<v>[^"]+)"[^>]*?name="__RequestVerificationToken" """);
-        Assert.True(match.Success, "Token antiforgery non trovato.");
+        Assert.True(match.Success, "Antiforgery token not found.");
         return WebUtility.HtmlDecode(match.Groups["v"].Value);
     }
 }

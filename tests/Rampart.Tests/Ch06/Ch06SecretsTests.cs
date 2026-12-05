@@ -3,8 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Rampart.Tests.Ch06;
 
-// Capitolo 6 — Segreti e chiavi di Data Protection.
-// Per ogni caso: sulla versione vulnerabile l'attacco riesce, su quella corretta viene bloccato.
+// Chapter 6 — Secrets and Data Protection keys.
+// For each case: on the vulnerable version the attack succeeds, on the secure one it is blocked.
 public class Ch06SecretsTests(RampartFactory factory) : IClassFixture<RampartFactory>
 {
     public static TheoryData<string> Cases => ["secret-in-code", "data-protection-keys"];

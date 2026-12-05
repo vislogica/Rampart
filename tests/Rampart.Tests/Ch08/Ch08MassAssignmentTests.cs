@@ -9,13 +9,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Rampart.Tests.Ch08;
 
-// Capitolo 8 — Mass assignment e overposting.
-// Ogni prova rifà quello che fa il lettore dal browser: inizia la prova (così il Laboratorio sa quale
-// versione del codice usare), entra come Lumen Optics e fa quello che fa lui: per il profilo (8.1) chiama
-// l'API come dalla console, per la riga d'ordine (8.2) apre la pagina di conferma e invia il suo modulo.
+// Chapter 8 — Mass assignment and overposting.
+// Each test replays what the reader does in the browser: starts the trial (so the Lab knows which
+// version of the code to use), signs in as Lumen Optics and does what the reader does: for the profile (8.1) it calls
+// the API as from the console, for the order line (8.2) it opens the confirmation page and submits its form.
 public class Ch08MassAssignmentTests
 {
-    // 8.1: nella versione vulnerabile il campo "role" passa e il cliente diventa amministratore.
+    // 8.1: in the vulnerable version the "role" field gets through and the customer becomes an administrator.
     [Fact]
     public async Task Role_field_is_ignored_only_in_the_secure_version()
     {
@@ -23,22 +23,22 @@ public class Ch08MassAssignmentTests
         Assert.Equal((HttpStatusCode.BadRequest, 2L), await SendRoleAsync(CodeVariant.Secure));
     }
 
-    // 8.1: la pagina «Il mio profilo» legge il ruolo dal database: dopo l'attacco riuscito dice «Amministratore».
+    // 8.1: the "My profile" page reads the role from the database: after the successful attack it says "Administrator".
     [Fact]
     public async Task Profile_page_shows_the_new_role_after_the_vulnerable_update()
     {
         using var factory = new RampartFactory();
         var lumen = await StartTrialAsLumenAsync(factory, "role-escalation", CodeVariant.Vulnerable);
-        Assert.Contains("Cliente", await lumen.GetStringAsync("/account"));
+        Assert.Contains("Customer", await lumen.GetStringAsync("/account"));
 
         var profile = await lumen.GetFromJsonAsync<JsonObject>("/account/profile");
         profile!["role"] = 0;
         using var response = await lumen.PutAsJsonAsync("/account/profile", profile);
 
-        Assert.Contains("Amministratore", await lumen.GetStringAsync("/account"));
+        Assert.Contains("Administrator", await lumen.GetStringAsync("/account"));
     }
 
-    // 8.1: la versione vulnerabile restituisce anche l'hash della password; la corretta solo nome ed e-mail.
+    // 8.1: the vulnerable version also returns the password hash; the secure one only name and email.
     [Fact]
     public async Task Profile_exposes_the_password_hash_only_in_the_vulnerable_version()
     {
@@ -46,8 +46,8 @@ public class Ch08MassAssignmentTests
         Assert.Equal(["displayName", "email"], await ReadProfileFieldsAsync(CodeVariant.Secure));
     }
 
-    // 8.2: nella versione vulnerabile il prezzo scritto dal cliente finisce nell'ordine; nella corretta
-    // la riga entra lo stesso, ma al prezzo di listino.
+    // 8.2: in the vulnerable version the price written by the customer ends up in the order; in the secure one
+    // the line still goes in, but at the list price.
     [Fact]
     public async Task Client_price_is_ignored_only_in_the_secure_version()
     {
@@ -55,7 +55,7 @@ public class Ch08MassAssignmentTests
         Assert.Equal(64.00m, await SendClientPriceAsync(CodeVariant.Secure));
     }
 
-    // Fuori da una prova risponde la versione corretta.
+    // Outside a trial the secure version answers.
     [Fact]
     public async Task Outside_a_trial_the_secure_version_answers()
     {
@@ -76,7 +76,7 @@ public class Ch08MassAssignmentTests
         return profile!.Select(p => p.Key).ToArray();
     }
 
-    // 8.1 — si legge il profilo, si rimanda con "role": 0; ritorna la risposta e il ruolo nel database.
+    // 8.1 — reads the profile, sends it back with "role": 0; returns the response and the role in the database.
     private static async Task<(HttpStatusCode, long)> SendRoleAsync(CodeVariant variant)
     {
         using var factory = new RampartFactory();
@@ -91,8 +91,8 @@ public class Ch08MassAssignmentTests
         return (response.StatusCode, role);
     }
 
-    // 8.2 — ordine 5 (ORD-2026-0105) di Lumen Optics: la pagina di conferma aperta con price=0.01 nell'indirizzo,
-    // poi «Conferma». Ritorna il prezzo con cui la riga dei 50 toner è finita nell'ordine.
+    // 8.2 — Lumen Optics order 5 (ORD-2026-0105): the confirmation page opened with price=0.01 in the address,
+    // then "Confirm". Returns the price at which the line of 50 toners ended up in the order.
     private static async Task<decimal> SendClientPriceAsync(CodeVariant variant)
     {
         using var factory = new RampartFactory();
@@ -116,10 +116,10 @@ public class Ch08MassAssignmentTests
     private static async Task<T> QueryAsync<T>(RampartFactory factory, string sql)
     {
         await using var db = await factory.Services.GetRequiredService<DbConnectionFactory>().OpenAsync();
-        return await db.ExecuteScalarAsync<T>(sql) ?? throw new InvalidOperationException("Nessun valore.");
+        return await db.ExecuteScalarAsync<T>(sql) ?? throw new InvalidOperationException("No value.");
     }
 
-    // "Inizia la prova" nella pagina del capitolo, poi l'accesso come Lumen Optics.
+    // "Start the trial" on the chapter page, then the sign-in as Lumen Optics.
     private static async Task<HttpClient> StartTrialAsLumenAsync(RampartFactory factory, string caseSlug, CodeVariant variant)
     {
         var client = factory.CreateBrowserClient();

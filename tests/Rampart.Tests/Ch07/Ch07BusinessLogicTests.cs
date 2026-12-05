@@ -7,14 +7,14 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Tests.Ch07;
 
-// Capitolo 7 — Logica di business e progettazione insicura.
-// Ogni prova rifà quello che fa il lettore dal browser: inizia la prova (così il Laboratorio sa quale
-// versione del codice usare), entra con l'utente del caso, apre la pagina vera e invia il suo modulo.
-// Il server risponde rimandando alla pagina: con "result=saved" se ha accettato, con "error=" se no.
+// Chapter 7 — Business logic and insecure design.
+// Each test replays what the reader does in the browser: starts the trial (so the Lab knows which
+// version of the code to use), signs in as the case's user, opens the real page and submits its form.
+// The server answers by redirecting to the page: with "result=saved" if it accepted, with "error=" if not.
 public class Ch07BusinessLogicTests
 {
     #region book: test-casi-abuso
-    // 7.1: la versione vulnerabile accetta la modifica di una fattura già emessa; la corretta la rifiuta.
+    // 7.1: the vulnerable version accepts a change to an invoice already issued; the secure one rejects it.
     [Fact]
     public async Task Issued_invoice_is_frozen_only_in_the_secure_version()
     {
@@ -22,7 +22,7 @@ public class Ch07BusinessLogicTests
         Assert.Contains("error=", await ChangeIssuedInvoiceLineAsync(CodeVariant.Secure));
     }
 
-    // 7.2: nella versione vulnerabile il nuovo IBAN cambia anche una fattura già emessa; nella corretta no.
+    // 7.2: in the vulnerable version the new bank account also changes an invoice already issued; in the secure one it does not.
     [Fact]
     public async Task Issued_invoice_document_keeps_its_bank_account_only_in_the_secure_version()
     {
@@ -30,7 +30,7 @@ public class Ch07BusinessLogicTests
         Assert.False(await BankAccountChangesOnIssuedInvoiceAsync(CodeVariant.Secure));
     }
 
-    // 7.3: la versione vulnerabile spedisce un ordine già annullato; la corretta rifiuta il passaggio.
+    // 7.3: the vulnerable version ships an order already cancelled; the secure one rejects the transition.
     [Fact]
     public async Task Cancelled_order_cannot_be_shipped_only_in_the_secure_version()
     {
@@ -38,7 +38,7 @@ public class Ch07BusinessLogicTests
         Assert.Contains("error=", await ShipCancelledOrderAsync(CodeVariant.Secure));
     }
 
-    // 7.4: la versione vulnerabile accetta una riga con quantità negativa; la corretta la rifiuta.
+    // 7.4: the vulnerable version accepts a line with a negative quantity; the secure one rejects it.
     [Fact]
     public async Task Negative_quantity_is_rejected_only_in_the_secure_version()
     {
@@ -47,7 +47,7 @@ public class Ch07BusinessLogicTests
     }
     #endregion
 
-    // 7.2: una nuova prova riparte dall'IBAN iniziale, anche se la prova precedente l'ha cambiato.
+    // 7.2: a new trial starts again from the initial bank account, even if the previous trial changed it.
     [Fact]
     public async Task New_trial_restores_the_initial_bank_account()
     {
@@ -63,7 +63,7 @@ public class Ch07BusinessLogicTests
         Assert.Contains(SeedData.PaymentAccount, document);
     }
 
-    // Le transizioni di stato ammesse per un ordine (la tabella usata dalla versione corretta).
+    // The status transitions allowed for an order (the table used by the secure version).
     [Theory]
     [InlineData(OrderStatus.Draft, OrderStatus.Approved, true)]
     [InlineData(OrderStatus.Approved, OrderStatus.Shipped, true)]
@@ -76,8 +76,8 @@ public class Ch07BusinessLogicTests
 
     private const string NewBankAccount = "IT00X0000000000000000000000";
 
-    // 7.1 — fattura 2 (2026/015), riga 3 (le penne): dalla pagina di modifica aperta a mano
-    // si prova a portarne il prezzo a $1.85. Ritorna dove rimanda il server.
+    // 7.1 — invoice 2 (2026/015), line 3 (the pens): from the edit page opened by hand
+    // it tries to set its price to $1.85. Returns where the server redirects.
     private static async Task<string> ChangeIssuedInvoiceLineAsync(CodeVariant variant)
     {
         using var factory = new RampartFactory();
@@ -88,8 +88,8 @@ public class Ch07BusinessLogicTests
             new() { ["Quantity"] = "2", ["UnitPrice"] = "1.85" });
     }
 
-    // 7.2 — si legge l'IBAN sul documento della fattura 1 (2026/014), si cambia l'IBAN aziendale dalla
-    // pagina «Impostazioni», si rilegge il documento: ritorna true se l'IBAN della fattura emessa è cambiato.
+    // 7.2 — reads the bank account on the document of invoice 1 (2026/014), changes the company bank account from the
+    // "Settings" page, reads the document again: returns true if the bank account of the issued invoice changed.
     private static async Task<bool> BankAccountChangesOnIssuedInvoiceAsync(CodeVariant variant)
     {
         using var factory = new RampartFactory();
@@ -101,8 +101,8 @@ public class Ch07BusinessLogicTests
         return (await anna.GetStringAsync("/invoices/1")).Contains(NewBankAccount);
     }
 
-    // 7.3 — ordine 6 (ORD-2026-0106): lo si approva, un collega lo annulla da un'altra scheda, poi dalla
-    // prima scheda (rimasta a «Approvato») si preme «Spedisci». Ritorna dove rimanda il server.
+    // 7.3 — order 6 (ORD-2026-0106): it is approved, a colleague cancels it from another tab, then from the
+    // first tab (still showing "Approved") "Ship" is pressed. Returns where the server redirects.
     private static async Task<string> ShipCancelledOrderAsync(CodeVariant variant)
     {
         using var factory = new RampartFactory();
@@ -115,8 +115,8 @@ public class Ch07BusinessLogicTests
         return await PostFormAsync(mark, "/orders/6/status", token, new() { ["Status"] = "Shipped" });
     }
 
-    // 7.4 — ordine 5 (ORD-2026-0105) di Lumen Optics: si prova ad aggiungere -50 toner (prodotto 2),
-    // come dopo aver tolto min="1" dal campo. Ritorna dove rimanda il server.
+    // 7.4 — Lumen Optics order 5 (ORD-2026-0105): it tries to add -50 toner (product 2),
+    // as after removing min="1" from the field. Returns where the server redirects.
     private static async Task<string> AddNegativeQuantityLineAsync(CodeVariant variant)
     {
         using var factory = new RampartFactory();
@@ -127,7 +127,7 @@ public class Ch07BusinessLogicTests
             new() { ["ProductId"] = "2", ["Quantity"] = "-50" });
     }
 
-    // Apre la pagina, prende il token antiforgery del suo modulo e invia i campi all'azione.
+    // Opens the page, takes the antiforgery token of its form and sends the fields to the action.
     private static async Task<string> SubmitFormAsync(HttpClient client, string page, string action, Dictionary<string, string> fields) =>
         await PostFormAsync(client, action, await PageTokenAsync(client, page), fields);
 
@@ -135,7 +135,7 @@ public class Ch07BusinessLogicTests
     {
         var html = await client.GetStringAsync(page);
         var token = Regex.Match(html, """name="__RequestVerificationToken"[^>]*?value="(?<t>[^"]+)"|value="(?<t>[^"]+)"[^>]*?name="__RequestVerificationToken" """);
-        Assert.True(token.Success, $"Nessun modulo con token nella pagina {page}.");
+        Assert.True(token.Success, $"No form with a token on the page {page}.");
         return WebUtility.HtmlDecode(token.Groups["t"].Value);
     }
 
@@ -147,8 +147,8 @@ public class Ch07BusinessLogicTests
         return response.Headers.Location?.OriginalString ?? "";
     }
 
-    // "Inizia la prova" nella pagina del capitolo: scrive il cookie della prova e dice al Laboratorio
-    // quale versione del codice far rispondere.
+    // "Start the trial" on the chapter page: writes the trial cookie and tells the Lab
+    // which version of the code should answer.
     private static async Task<HttpClient> StartTrialAsync(RampartFactory factory, string caseSlug, CodeVariant variant)
     {
         var client = factory.CreateBrowserClient();

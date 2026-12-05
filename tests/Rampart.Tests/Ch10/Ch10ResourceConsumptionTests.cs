@@ -11,13 +11,13 @@ using Microsoft.Extensions.Primitives;
 
 namespace Rampart.Tests.Ch10;
 
-// Capitolo 10 — Consumo di risorse e blocco del servizio.
-// Ogni prova rifà quello che fa il lettore nelle pagine: inizia la prova, entra come operatore e usa
-// il modulo vero. Il server torna alla pagina con la misura dell'effetto nell'indirizzo: è quella che
-// si guarda. Non si misura il tempo (dipende dalla macchina).
+// Chapter 10 — Resource consumption and denial of service.
+// Each test replays what the reader does on the pages: starts the trial, signs in as an operator and uses
+// the real form. The server goes back to the page with the measured effect in the address: that is what
+// is checked. Time is not measured (it depends on the machine).
 public class Ch10ResourceConsumptionTests
 {
-    // 10.1 — l'immagine di 24 byte che dichiara 5000×5000, presa dall'indirizzo del file di prova.
+    // 10.1 — the 24-byte image that declares 5000×5000, taken from the test file's address.
     [Fact]
     public async Task Vulnerable_image_check_allocates_memory_from_a_tiny_file()
     {
@@ -42,8 +42,8 @@ public class Ch10ResourceConsumptionTests
         Assert.False(result.ContainsKey("mb"));
     }
 
-    // 10.2 — il testo d'attacco: la versione vulnerabile lo confronta (lentamente), la corretta lo
-    // interrompe con il tempo massimo.
+    // 10.2 — the attack text: the vulnerable version matches it (slowly), the secure one
+    // stops it with the timeout.
     [Fact]
     public async Task Vulnerable_validation_runs_the_regex_on_the_attack_text()
     {
@@ -66,7 +66,7 @@ public class Ch10ResourceConsumptionTests
         Assert.Equal("TimedOut", result["result"]);
     }
 
-    // 10.3 — l'esportazione oltre il limite, chiesta dalla barra degli indirizzi.
+    // 10.3 — the export beyond the limit, requested from the address bar.
     [Fact]
     public async Task Vulnerable_export_builds_everything_in_memory()
     {
@@ -89,7 +89,7 @@ public class Ch10ResourceConsumptionTests
         Assert.Contains("too large", result["error"].ToString());
     }
 
-    // La validazione corretta, a parte gli indirizzi, usa la difesa giusta in ogni caso.
+    // The secure validation, apart from the addresses, uses the right defense in every case.
     [Fact]
     public void Safe_validation_uses_the_right_defense()
     {
@@ -102,7 +102,7 @@ public class Ch10ResourceConsumptionTests
         Assert.Equal(SafeTextValidator.Outcome.NotValid, SafeTextValidator.Check("abc"));
     }
 
-    // Il file di prova scaricato dal Laboratorio è un'intestazione PNG di 24 byte che dichiara 5000×5000.
+    // The test file downloaded from the Lab is a 24-byte PNG header that declares 5000×5000.
     [Fact]
     public void Test_image_declares_a_huge_size_in_24_bytes()
     {
@@ -112,7 +112,7 @@ public class Ch10ResourceConsumptionTests
         Assert.Equal(ImageSizeGuard.Result.TooManyPixels, ImageSizeGuard.Check(new MemoryStream(file), file.Length));
     }
 
-    // Scarica il file di prova e lo carica con «Controlla un'immagine» della pagina Documenti.
+    // Downloads the test file and uploads it with "Check an image" on the Documents page.
     private static async Task<Dictionary<string, StringValues>> UploadTestImageAsync(HttpClient client)
     {
         byte[] image = await client.GetByteArrayAsync("/lab/file/huge-image.png");
@@ -126,7 +126,7 @@ public class Ch10ResourceConsumptionTests
         return BackToPage(response, "/documents");
     }
 
-    // «Controlla un testo» della pagina Documenti.
+    // "Check a text" on the Documents page.
     private static async Task<Dictionary<string, StringValues>> ValidateAsync(HttpClient client, string text)
     {
         using var response = await client.PostAsync("/notes/validate", new FormUrlEncodedContent(new Dictionary<string, string>
@@ -137,14 +137,14 @@ public class Ch10ResourceConsumptionTests
         return BackToPage(response, "/documents");
     }
 
-    // L'esportazione con il numero scritto nella barra degli indirizzi.
+    // The export with the number written in the address bar.
     private static async Task<Dictionary<string, StringValues>> ExportAsync(HttpClient client, int count)
     {
         using var response = await client.GetAsync($"/orders/export?count={count}");
         return BackToPage(response, "/orders");
     }
 
-    // Il server torna alla pagina con la misura nell'indirizzo: la si legge da lì.
+    // The server goes back to the page with the measurement in the address: it is read from there.
     private static Dictionary<string, StringValues> BackToPage(HttpResponseMessage response, string page)
     {
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
@@ -157,7 +157,7 @@ public class Ch10ResourceConsumptionTests
     {
         var html = await client.GetStringAsync(page);
         var token = Regex.Match(html, """name="__RequestVerificationToken"[^>]*?value="(?<t>[^"]+)"|value="(?<t>[^"]+)"[^>]*?name="__RequestVerificationToken" """);
-        Assert.True(token.Success, $"Nessun modulo con token nella pagina {page}.");
+        Assert.True(token.Success, $"No form with a token on the page {page}.");
         return WebUtility.HtmlDecode(token.Groups["t"].Value);
     }
 

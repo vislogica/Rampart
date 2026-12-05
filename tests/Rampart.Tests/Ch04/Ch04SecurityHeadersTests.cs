@@ -4,14 +4,14 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Tests.Ch04;
 
-// Capitolo 4 — Configurazione e header di sicurezza.
-// Ogni test rifà la prova a mano del Laboratorio: inizia la prova e fa quello che farebbe il
-// browser del lettore. Sulla versione vulnerabile l'attacco riesce, su quella corretta no.
+// Chapter 4 — Configuration and security headers.
+// Each test replays the Lab's hands-on trial: starts the trial and does what the reader's
+// browser would do. On the vulnerable version the attack succeeds, on the secure one it does not.
 public class Ch04SecurityHeadersTests
 {
     private const string AttackerOrigin = "https://localhost:5002";
 
-    // Caso 4.1: senza gli header sulle cornici, la pagina «Utenti» può essere incorniciata.
+    // Case 4.1: without the framing headers, the "Users" page can be framed.
     [Fact]
     public async Task Clickjacking_vulnerable_page_has_no_anti_framing_headers()
     {
@@ -26,7 +26,7 @@ public class Ch04SecurityHeadersTests
         Assert.DoesNotContain("frame-ancestors", csp);
     }
 
-    // Caso 4.1: la versione corretta vieta a ogni sito di mostrare la pagina in una cornice.
+    // Case 4.1: the secure version forbids every site from showing the page in a frame.
     [Fact]
     public async Task Clickjacking_secure_page_forbids_framing()
     {
@@ -40,7 +40,7 @@ public class Ch04SecurityHeadersTests
         Assert.Contains("frame-ancestors 'none'", string.Join("", response.Headers.GetValues("Content-Security-Policy")));
     }
 
-    // Caso 4.2: la versione vulnerabile dà il permesso CORS al sito del truffatore.
+    // Case 4.2: the vulnerable version grants the CORS permission to the attacker's site.
     [Fact]
     public async Task Open_cors_vulnerable_lets_the_attacker_site_read_the_data()
     {
@@ -49,7 +49,7 @@ public class Ch04SecurityHeadersTests
         Assert.Equal(AttackerOrigin, allowOrigin);
     }
 
-    // Caso 4.2: la versione corretta non dà il permesso a un'origine non ammessa.
+    // Case 4.2: the secure version does not grant the permission to an origin that is not allowed.
     [Fact]
     public async Task Open_cors_secure_denies_the_attacker_site()
     {
@@ -58,8 +58,8 @@ public class Ch04SecurityHeadersTests
         Assert.True(string.IsNullOrEmpty(allowOrigin), allowOrigin);
     }
 
-    // Lumen Optics collegata; una pagina del sito del truffatore chiede il riepilogo con il suo
-    // Origin. Restituisce il permesso CORS (Access-Control-Allow-Origin) che il server concede.
+    // Lumen Optics signed in; a page of the attacker's site requests the summary with its
+    // Origin. Returns the CORS permission (Access-Control-Allow-Origin) the server grants.
     private static async Task<string> ReadSummaryAsAttackerAsync(RampartFactory factory, CodeVariant variant)
     {
         var lumen = await StartTrialAsync(factory, "open-cors", variant);
@@ -73,7 +73,7 @@ public class Ch04SecurityHeadersTests
         return response.Headers.TryGetValues("Access-Control-Allow-Origin", out var v) ? string.Join("", v) : "";
     }
 
-    // "Inizia la prova" nella pagina del capitolo: si arriva alla pagina di accesso.
+    // "Start the trial" on the chapter page: it lands on the sign-in page.
     private static async Task<HttpClient> StartTrialAsync(RampartFactory factory, string caseSlug, CodeVariant variant)
     {
         var client = factory.CreateBrowserClient();

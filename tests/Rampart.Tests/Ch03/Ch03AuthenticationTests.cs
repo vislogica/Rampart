@@ -5,10 +5,10 @@ using Rampart.Web.Lab;
 
 namespace Rampart.Tests.Ch03;
 
-// Capitolo 3 — Autenticazione e sessioni.
-// Ogni test rifà la prova a mano del Laboratorio: inizia la prova e fa quello che farebbe il
-// lettore. Sulla versione vulnerabile l'attacco riesce, su quella corretta no.
-// Ogni test ha il suo RampartFactory (database e contatore nuovi): i casi bloccano o disattivano lumen.
+// Chapter 3 — Authentication and sessions.
+// Each test replays the Lab's hands-on trial: starts the trial and does what the
+// reader would do. On the vulnerable version the attack succeeds, on the secure one it does not.
+// Each test has its own RampartFactory (new database and counter): the cases lock or deactivate lumen.
 public class Ch03AuthenticationTests
 {
     [Fact]
@@ -18,7 +18,7 @@ public class Ch03AuthenticationTests
         var client = await StartTrialAsync(factory, "brute-force", CodeVariant.Vulnerable);
 
         for (var i = 1; i <= 5; i++)
-            Assert.Contains("error=1", await PostLoginAsync(client, "lumen", $"prova{i}"));
+            Assert.Contains("error=1", await PostLoginAsync(client, "lumen", $"attempt{i}"));
 
         Assert.Equal("/portal", await PostLoginAsync(client, "lumen", SeedData.DemoPassword));
     }
@@ -30,11 +30,11 @@ public class Ch03AuthenticationTests
         var client = await StartTrialAsync(factory, "brute-force", CodeVariant.Secure);
 
         for (var i = 1; i <= 5; i++)
-            Assert.Contains("error=1", await PostLoginAsync(client, "lumen", $"prova{i}"));
+            Assert.Contains("error=1", await PostLoginAsync(client, "lumen", $"attempt{i}"));
 
         Assert.Contains("error=2", await PostLoginAsync(client, "lumen", SeedData.DemoPassword));
         var page = await client.GetStringAsync("/login?error=2");
-        Assert.Contains("Troppi tentativi sbagliati", page);
+        Assert.Contains("Too many failed attempts", page);
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public class Ch03AuthenticationTests
         using var factory = new RampartFactory();
         var client = await StartTrialAsync(factory, "brute-force", CodeVariant.Secure);
         for (var i = 1; i <= 5; i++)
-            await PostLoginAsync(client, "lumen", $"prova{i}");
+            await PostLoginAsync(client, "lumen", $"attempt{i}");
 
         var again = await StartTrialAsync(factory, "brute-force", CodeVariant.Secure);
 
@@ -61,7 +61,7 @@ public class Ch03AuthenticationTests
         using var response = await lumen.GetAsync("/portal");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("I miei ordini", await response.Content.ReadAsStringAsync());
+        Assert.Contains("My orders", await response.Content.ReadAsStringAsync());
     }
 
     [Fact]
@@ -101,14 +101,14 @@ public class Ch03AuthenticationTests
         Assert.NotEqual(HttpStatusCode.OK, page.StatusCode);
     }
 
-    // Il secondo protagonista del caso 3.2: Anna Reed, da un'altra finestra, preme «Disattiva»
-    // sulla riga di Lumen Optics nella pagina /users.
+    // The second actor of case 3.2: Anna Reed, from another window, presses "Deactivate"
+    // on the Lumen Optics row of the /users page.
     private static async Task DisableLumenAsAnnaAsync(RampartFactory factory)
     {
         var anna = await factory.CreateClientAsAsync("anna");
         var page = await anna.GetStringAsync("/users");
 
-        // La riga della tabella con il nome utente lumen, e dentro il suo modulo «Disattiva».
+        // The table row with the username lumen, and inside it its "Deactivate" form.
         var row = Regex.Matches(page, "<tr>.*?</tr>", RegexOptions.Singleline)
             .Select(m => m.Value)
             .Single(r => r.Contains("<td>lumen</td>"));
@@ -123,7 +123,7 @@ public class Ch03AuthenticationTests
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
     }
 
-    // Il modulo della pagina di accesso, con il suo token antiforgery. Restituisce dove rimanda il server.
+    // The sign-in page form, with its antiforgery token. Returns where the server redirects.
     private static async Task<string> PostLoginAsync(HttpClient client, string username, string password)
     {
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
@@ -138,7 +138,7 @@ public class Ch03AuthenticationTests
         return response.Headers.Location?.OriginalString ?? "";
     }
 
-    // "Inizia la prova" nella pagina del capitolo: si arriva alla pagina di accesso.
+    // "Start the trial" on the chapter page: it lands on the sign-in page.
     private static async Task<HttpClient> StartTrialAsync(RampartFactory factory, string caseSlug, CodeVariant variant)
     {
         var client = factory.CreateBrowserClient();

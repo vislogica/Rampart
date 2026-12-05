@@ -6,13 +6,13 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Rampart.Tests;
 
-// Avvia Rampart in memoria, con un database SQLite tutto suo in una cartella temporanea.
+// Starts Rampart in memory, with its own SQLite database in a temporary folder.
 public class RampartFactory : WebApplicationFactory<Program>
 {
     private readonly string _databasePath =
         Path.Combine(Path.GetTempPath(), "rampart-tests", $"{Guid.NewGuid():N}.db");
 
-    // I test possono aggiungere servizi, per esempio un caso del Laboratorio finto.
+    // Tests can add services, for example a fake Lab case.
     public Action<IServiceCollection>? ExtraServices { get; init; }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -21,14 +21,14 @@ public class RampartFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Rampart", $"Data Source={_databasePath}");
         builder.ConfigureServices(services =>
         {
-            // Nei test gli attacchi del Laboratorio passano dal server in memoria, non dalla rete.
+            // In the tests the Lab attacks go through the in-memory server, not the network.
             services.RemoveAll<ILabClientFactory>();
             services.AddSingleton<ILabClientFactory>(new TestLabClientFactory(this));
             ExtraServices?.Invoke(services);
         });
     }
 
-    // Client "da browser": https, cookie conservati, reindirizzamenti non seguiti.
+    // "Browser-like" client: https, cookies kept, redirects not followed.
     public HttpClient CreateBrowserClient() => CreateClient(new WebApplicationFactoryClientOptions
     {
         BaseAddress = new Uri("https://localhost"),

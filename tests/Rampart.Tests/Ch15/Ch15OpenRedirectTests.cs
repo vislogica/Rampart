@@ -6,14 +6,14 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Rampart.Tests.Ch15;
 
-// Capitolo 15 — Open redirect e Host header.
-// Ogni prova rifà quello che fa il lettore: inizia la prova, poi usa il login vero di Rampart
-// (15.1) o la richiesta di «Password dimenticata?» con il nome host falsificato (15.2).
+// Chapter 15 — Open redirect and Host header.
+// Each test replays what the reader does: starts the trial, then uses Rampart's real sign-in
+// (15.1) or the "Forgot your password?" request with the forged host name (15.2).
 public class Ch15OpenRedirectTests
 {
     private const string AttackerPage = "https://localhost:5002/session-expired";
 
-    // 15.1 — dopo l'accesso, la versione vulnerabile manda il browser all'indirizzo esterno.
+    // 15.1 — after sign-in, the vulnerable version sends the browser to the external address.
     [Fact]
     public async Task Vulnerable_login_redirects_outside_the_site()
     {
@@ -32,7 +32,7 @@ public class Ch15OpenRedirectTests
         Assert.Equal("/", await LoginWithReturnUrlAsync(client, AttackerPage));
     }
 
-    // Fuori dalla prova del 15.1 il login torna solo a indirizzi interni.
+    // Outside the 15.1 trial the sign-in only goes back to internal addresses.
     [Fact]
     public async Task Outside_the_trial_the_login_stays_inside_the_site()
     {
@@ -42,7 +42,7 @@ public class Ch15OpenRedirectTests
         Assert.Equal("/", await LoginWithReturnUrlAsync(client, AttackerPage));
     }
 
-    // 15.2 — con l'Host falsificato, l'email della versione vulnerabile punta al sito del truffatore.
+    // 15.2 — with the forged Host, the email of the vulnerable version points to the attacker's site.
     [Fact]
     public async Task Vulnerable_reset_link_uses_the_forged_host()
     {
@@ -66,8 +66,8 @@ public class Ch15OpenRedirectTests
         Assert.DoesNotContain("5002", body);
     }
 
-    // Il modulo della pagina di accesso con ReturnUrl preso dal link dell'email trappola.
-    // Ritorna dove il server manda il browser dopo l'accesso.
+    // The sign-in page form with ReturnUrl taken from the link in the bait email.
+    // Returns where the server sends the browser after sign-in.
     private static async Task<string> LoginWithReturnUrlAsync(HttpClient client, string returnUrl)
     {
         var token = await LabLogin.GetAntiforgeryTokenAsync(client);
@@ -82,8 +82,8 @@ public class Ch15OpenRedirectTests
         return response.Headers.Location?.OriginalString ?? "";
     }
 
-    // Quello che fa il pannello del truffatore: «Password dimenticata?» per anna, con X-Forwarded-Host.
-    // Ritorna il testo dell'email arrivata nella posta finta.
+    // What the attacker's panel does: "Forgot your password?" for anna, with X-Forwarded-Host.
+    // Returns the text of the email that arrived in the fake mailbox.
     private static async Task<string> RequestResetWithForgedHostAsync(RampartFactory factory, HttpClient client)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/forgot-password")
@@ -99,7 +99,7 @@ public class Ch15OpenRedirectTests
             "SELECT HtmlBody FROM MailMessage WHERE Subject = 'Reset your password' ORDER BY Id DESC LIMIT 1;") ?? "";
     }
 
-    // "Inizia la prova" nella pagina del capitolo: il cookie della prova sceglie la versione del codice.
+    // "Start the trial" on the chapter page: the trial cookie chooses the version of the code.
     private static async Task<HttpClient> StartTrialAsync(RampartFactory factory, string caseSlug, CodeVariant variant)
     {
         var client = factory.CreateBrowserClient();

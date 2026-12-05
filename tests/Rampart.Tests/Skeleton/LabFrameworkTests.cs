@@ -5,30 +5,30 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Rampart.Tests.Skeleton;
 
-// Verifica la parte comune del Laboratorio con un caso finto, senza vulnerabilità vere.
+// Checks the common part of the Lab with a fake case, with no real vulnerabilities.
 public class LabFrameworkTests
 {
     private sealed class FakeCase : ILabCase
     {
         public int Chapter => 1;
         public string Slug => "fake";
-        public string Title => "Caso finto";
-        public string Summary => "Serve solo ai test dell'ossatura.";
-        public string BookReference => "nessuno";
+        public string Title => "Fake case";
+        public string Summary => "Used only by the skeleton tests.";
+        public string BookReference => "none";
         public string Owasp => "—";
         public string Iso27001 => "—";
-        public CodeLocation VulnerableCode => new("Ch00/Fake.cs", "vulnerabile");
-        public CodeLocation SecureCode => new("Ch00/Fake.cs", "corretto");
+        public CodeLocation VulnerableCode => new("Ch00/Fake.cs", "vulnerable");
+        public CodeLocation SecureCode => new("Ch00/Fake.cs", "secure");
         public string TestClass => nameof(LabFrameworkTests);
 
         public async Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
         {
-            // Il caso usa il client HTTP del Laboratorio, entrando come operatore.
+            // The case uses the Lab's HTTP client, signing in as an operator.
             var client = await context.Clients.CreateAsync("mark", ct);
             var response = await client.GetAsync("/lab", ct);
-            run.Log($"Pagina del Laboratorio: {(int)response.StatusCode}");
-            if (variant == CodeVariant.Vulnerable) run.Succeeded("finto successo");
-            else run.Blocked("finto blocco");
+            run.Log($"Lab page: {(int)response.StatusCode}");
+            if (variant == CodeVariant.Vulnerable) run.Succeeded("fake success");
+            else run.Blocked("fake block");
         }
     }
 
@@ -50,7 +50,7 @@ public class LabFrameworkTests
 
         Assert.Equal(AttackOutcome.Succeeded, vulnerable.Outcome);
         Assert.Equal(AttackOutcome.Blocked, secure.Outcome);
-        Assert.Contains(vulnerable.Steps, s => s.Text == "Pagina del Laboratorio: 200");
+        Assert.Contains(vulnerable.Steps, s => s.Text == "Lab page: 200");
     }
 
     [Fact]
@@ -63,8 +63,8 @@ public class LabFrameworkTests
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("Caso finto", html);
-        Assert.Contains("Prova codice vulnerabile", html);
+        Assert.Contains("Fake case", html);
+        Assert.Contains("Try vulnerable code", html);
     }
 
     [Fact]
@@ -85,11 +85,11 @@ public class LabFrameworkTests
         await client.PostAsync("/auth/login", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
-            ["Username"] = "mark\nAccesso riuscito per l'utente anna.",
+            ["Username"] = "mark\nSigned in successfully as anna.",
             ["Password"] = "x",
         }));
 
         var records = factory.Services.GetRequiredService<InMemoryLogStore>().Snapshot();
-        Assert.Contains(records, r => r.Message.Contains("Accesso fallito") && !r.Message.Contains('\n'));
+        Assert.Contains(records, r => r.Message.Contains("Sign-in failed") && !r.Message.Contains('\n'));
     }
 }

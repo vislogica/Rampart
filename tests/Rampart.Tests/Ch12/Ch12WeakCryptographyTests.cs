@@ -9,13 +9,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Rampart.Tests.Ch12;
 
-// Capitolo 12 — Crittografia debole.
-// Le prove rifanno quello che fa il lettore nella pagina «Utenti»: inizia la prova, entra come Anna
-// Rossi e usa i moduli veri; poi guarda il database (le impronte) e la posta finta (i codici).
-// Più due controlli diretti sui generatori.
+// Chapter 12 — Weak cryptography.
+// The tests replay what the reader does on the "Users" page: starts the trial, signs in as Anna
+// Reed and uses the real forms; then looks at the database (the hashes) and the fake mailbox (the codes).
+// Plus two direct checks on the generators.
 public class Ch12WeakCryptographyTests
 {
-    // 12.1 — con MD5 due utenti con la stessa password hanno la stessa impronta.
+    // 12.1 — with MD5 two users with the same password have the same hash.
     [Fact]
     public async Task Vulnerable_hash_is_the_same_for_two_users()
     {
@@ -28,7 +28,7 @@ public class Ch12WeakCryptographyTests
         Assert.Equal("482C811DA5D5B4BC6D497FFA98491E38", first);
     }
 
-    // 12.1 — con PBKDF2 e salt casuale, le due impronte della stessa password sono diverse.
+    // 12.1 — with PBKDF2 and a random salt, the two hashes of the same password are different.
     [Fact]
     public async Task Secure_hash_is_different_for_two_users()
     {
@@ -40,7 +40,7 @@ public class Ch12WeakCryptographyTests
         Assert.NotEqual(first, second);
     }
 
-    // 12.2 — i codici vulnerabili mandati insieme sono uguali, di sole 8 cifre (System.Random).
+    // 12.2 — the vulnerable codes sent together are identical, only 8 digits long (System.Random).
     [Fact]
     public async Task Vulnerable_reset_codes_sent_together_are_identical()
     {
@@ -54,7 +54,7 @@ public class Ch12WeakCryptographyTests
         Assert.Matches("^[0-9]{8}$", codes[0]);
     }
 
-    // 12.2 — i codici corretti sono lunghi e tutti diversi (RandomNumberGenerator).
+    // 12.2 — the secure codes are long and all different (RandomNumberGenerator).
     [Fact]
     public async Task Secure_reset_codes_are_long_and_all_different()
     {
@@ -67,7 +67,7 @@ public class Ch12WeakCryptographyTests
         Assert.All(codes, c => Assert.True(c.Length > 8, c));
     }
 
-    // L'esempio del libro: con lo stesso seme System.Random dà sempre lo stesso codice.
+    // The book's example: with the same seed System.Random always gives the same code.
     [Fact]
     public void Same_seed_gives_the_same_reset_code_as_in_the_book()
     {
@@ -77,7 +77,7 @@ public class Ch12WeakCryptographyTests
         Assert.Equal("14665313", WeakToken.Create(1792750531));
     }
 
-    // RandomNumberGenerator, invece, dà ogni volta un codice diverso.
+    // RandomNumberGenerator, instead, gives a different code every time.
     [Fact]
     public void Secure_reset_codes_are_always_different()
     {
@@ -87,7 +87,7 @@ public class Ch12WeakCryptographyTests
         Assert.NotEqual(first, second);
     }
 
-    // «Aggiungi un utente» due volte, test1 e test2 con password123; poi le due impronte nel database.
+    // "Add a user" twice, test1 and test2 with password123; then the two hashes in the database.
     private static async Task<(string, string)> AddTwoUsersWithTheSamePasswordAsync(RampartFactory factory, HttpClient anna)
     {
         foreach (var username in new[] { "test1", "test2" })
@@ -106,7 +106,7 @@ public class Ch12WeakCryptographyTests
         return (hashes[0], hashes[1]);
     }
 
-    // Spunta gli utenti e preme «Invia il codice di reset»; poi legge i codici nelle email della posta finta.
+    // Ticks the users and presses "Send the reset code to the selected users"; then reads the codes in the fake mailbox emails.
     private static async Task<List<string>> SendResetCodesAsync(RampartFactory factory, HttpClient anna, params string[] usernames)
     {
         await using var db = await factory.Services.GetRequiredService<DbConnectionFactory>().OpenAsync();
@@ -135,7 +135,7 @@ public class Ch12WeakCryptographyTests
     {
         var html = await client.GetStringAsync(page);
         var token = Regex.Match(html, """name="__RequestVerificationToken"[^>]*?value="(?<t>[^"]+)"|value="(?<t>[^"]+)"[^>]*?name="__RequestVerificationToken" """);
-        Assert.True(token.Success, $"Nessun modulo con token nella pagina {page}.");
+        Assert.True(token.Success, $"No form with a token on the page {page}.");
         return WebUtility.HtmlDecode(token.Groups["t"].Value);
     }
 

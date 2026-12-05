@@ -4,36 +4,36 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Rampart.Tests.Skeleton;
 
-// Verifica il percorso della prova a mano con un caso finto: pagina del capitolo senza login,
-// "Inizia la prova", pagina di accesso con le istruzioni, "Ho fatto la prova".
+// Checks the hands-on trial flow with a fake case: chapter page without sign-in,
+// "Start the trial", sign-in page with the instructions, "I did the trial".
 public class ManualTrialTests
 {
     private sealed class FakeTrialCase : LabCaseBase
     {
         public override int Chapter => 1;
         public override string Slug => "fake-trial";
-        public override string Title => "Caso finto con prova a mano";
-        public override string Summary => "Serve solo ai test dell'ossatura.";
-        public override string BookReference => "capitolo 1, caso finto";
+        public override string Title => "Fake case with a hands-on trial";
+        public override string Summary => "Used only by the skeleton tests.";
+        public override string BookReference => "chapter 1, fake case";
         public override string Owasp => "—";
         public override string Iso27001 => "—";
-        public override CodeLocation VulnerableCode => new("Ch00/Fake.cs", "vulnerabile");
-        public override CodeLocation SecureCode => new("Ch00/Fake.cs", "corretto");
+        public override CodeLocation VulnerableCode => new("Ch00/Fake.cs", "vulnerable");
+        public override CodeLocation SecureCode => new("Ch00/Fake.cs", "secure");
         public override string TestClass => nameof(ManualTrialTests);
 
         public override ManualTrial Trial => new(
             Username: "lumen",
             StartPath: "/portal",
-            Vulnerable: Instructions("Passo finto vulnerabile con `/indirizzo/1`."),
-            Secure: Instructions("Passo finto corretto."));
+            Vulnerable: Instructions("Fake vulnerable step with `/address/1`."),
+            Secure: Instructions("Fake secure step."));
 
         private static TrialInstructions Instructions(string step) => new(
-            [step], "Succede qualcosa.", "Dimostra qualcosa.",
-            new BreakpointHint("Chapters/Ch00/Fake.cs", "sulla riga del STEP 1", ["`x` vale 1"]));
+            [step], "Something happens.", "It proves something.",
+            new BreakpointHint("Chapters/Ch00/Fake.cs", "on the STEP 1 line", ["`x` is 1"]));
 
         public override Task RunAsync(CodeVariant variant, AttackRun run, LabContext context, CancellationToken ct)
         {
-            run.Blocked("non usato");
+            run.Blocked("not used");
             return Task.CompletedTask;
         }
     }
@@ -51,9 +51,9 @@ public class ManualTrialTests
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("Inizia la prova sulla versione vulnerabile", html);
-        Assert.Contains("Inizia la prova sulla versione corretta", html);
-        Assert.Contains("Passo finto vulnerabile", html);
+        Assert.Contains("Start the trial on the vulnerable version", html);
+        Assert.Contains("Start the trial on the secure version", html);
+        Assert.Contains("Fake vulnerable step", html);
     }
 
     [Fact]
@@ -69,9 +69,9 @@ public class ManualTrialTests
         var cookies = string.Join(";", response.Headers.GetValues("Set-Cookie"));
         Assert.Contains($"{ActiveTrial.CookieName}=1%7Cfake-trial%7CVulnerable", cookies);
 
-        // La pagina di accesso dice con chi entrare e quale versione risponde.
+        // The sign-in page says who to sign in as and which version answers.
         var login = await client.GetStringAsync("/login?returnUrl=%2Fportal");
-        Assert.Contains("versione vulnerabile", login);
+        Assert.Contains("vulnerable version", login);
         Assert.Contains("lumen", login);
     }
 
