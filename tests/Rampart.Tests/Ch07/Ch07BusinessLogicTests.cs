@@ -13,7 +13,7 @@ namespace Rampart.Tests.Ch07;
 // The server answers by redirecting to the page: with "result=saved" if it accepted, with "error=" if not.
 public class Ch07BusinessLogicTests
 {
-    #region book: test-casi-abuso
+    #region book: abuse-case-tests
     // 7.1: the vulnerable version accepts a change to an invoice already issued; the secure one rejects it.
     [Fact]
     public async Task Issued_invoice_is_frozen_only_in_the_secure_version()
