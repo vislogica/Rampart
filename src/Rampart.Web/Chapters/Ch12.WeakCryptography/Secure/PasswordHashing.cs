@@ -38,7 +38,7 @@ public static class PasswordHashing
     }
 
     // Verifies a password against a saved hash, comparing the bytes in constant time,
-    // so the response time does not reveal how many characters were right.
+    // so the response time does not reveal how many bytes were right.
     public static bool Verify(string password, string stored)
     {
         // STEP 1: split the three saved parts: iterations, salt and hash. The number of

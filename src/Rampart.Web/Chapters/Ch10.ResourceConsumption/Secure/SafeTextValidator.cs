@@ -44,7 +44,7 @@ public static class SafeTextValidator
             return Outcome.TooLong;
         }
 
-        // STEP 3: the text goes to the match, which however has a time limit.
+        // STEP 3: the text is matched, but with a time limit.
         try
         {
             bool matches = Pattern.IsMatch(input);

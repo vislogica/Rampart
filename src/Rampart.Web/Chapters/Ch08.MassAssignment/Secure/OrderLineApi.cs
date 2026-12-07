@@ -21,7 +21,7 @@ public static class OrderLineApi
         group.MapPost("/orders/{orderId:int}/lines", async (int orderId, [FromForm] AddOrderLineRequest request,
             ClaimsPrincipal principal, Ch08DbContext db) =>
         {
-            // STEP 1: the quantity must be between 1 and the maximum that is really sold.
+            // STEP 1: the quantity must be between 1 and the maximum actually allowed.
             int quantity = request.Quantity;
             bool quantityIsValid = quantity >= 1 && quantity <= MaxQuantity;
             if (!quantityIsValid)

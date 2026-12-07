@@ -8,7 +8,7 @@ public sealed class SessionValidator
 {
     #region book: session-vulnerable
     // Case 3.2. The session cookie is trusted: as long as it is valid, the user is inside, even if
-    // in the meantime it has been deactivated or has changed its password.
+    // in the meantime it has been deactivated or its password has been changed.
     public Task<bool> IsStillValidAsync(ClaimsPrincipal user)
     {
         // STEP 1: the cookie is signed by the server and has not expired: for this code that is enough.

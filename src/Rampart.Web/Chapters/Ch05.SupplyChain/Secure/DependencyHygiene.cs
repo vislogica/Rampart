@@ -6,7 +6,7 @@ public static class DependencyHygiene
 {
     #region book: dependency-check
     // Lists packages with known vulnerabilities, direct and pulled in by others (transitive).
-    // To run on every build and in the continuous integration (CI) pipeline:
+    // Run on every build and in the continuous integration (CI) pipeline:
     public const string CheckVulnerable = "dotnet list package --vulnerable --include-transitive";
 
     // Lists packages for which a newer version exists:

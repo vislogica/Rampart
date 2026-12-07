@@ -9,7 +9,7 @@ namespace Rampart.Web.Chapters.Ch11.Secure;
 // SECURE VERSION.
 
 #region book: invoices-secure
-// No user data kept in the service: the customer is asked every time from the
+// No user data kept in the service: the customer is requested every time from the
 // AuthenticationStateProvider, which in Blazor Server belongs to the user's circuit.
 public sealed class MyInvoicesService(AuthenticationStateProvider authentication, RampartQueries queries)
 {

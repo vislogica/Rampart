@@ -13,7 +13,7 @@ public sealed class SessionValidator(UserStore users)
     // has been deactivated, the old cookie is no longer valid.
     public async Task<bool> IsStillValidAsync(ClaimsPrincipal user)
     {
-        // STEP 1: from the session cookie we take only the user's number.
+        // STEP 1: from the session cookie we take only the user's ID.
         int? userId = user.GetUserId();
         if (userId is null)
         {

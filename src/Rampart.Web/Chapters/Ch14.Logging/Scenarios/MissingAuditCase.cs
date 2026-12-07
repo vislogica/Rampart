@@ -10,7 +10,7 @@ public sealed class MissingAuditCase : Ch14Case
     public override IReadOnlyList<string> LabUsers => ["anna"];
     public override string Title => "Untracked sensitive action";
     public override string Summary =>
-        "From the Users page you deactivate a user with the \"Deactivate\" button. The vulnerable version writes nothing in the log: afterwards, nobody can know who did it.";
+        "From the Users page you deactivate a user with the \"Deactivate\" button. The vulnerable version writes nothing in the log: afterward, nobody can know who did it.";
     public override string BookReference => "chapter 14, case 14.2";
     public override CodeLocation VulnerableCode => new("Ch14.Logging/Vulnerable/LoggingApi.cs", "missing-audit-vulnerable");
     public override CodeLocation SecureCode => new("Ch14.Logging/Secure/LoggingApi.cs", "missing-audit-secure");

@@ -20,7 +20,7 @@ public sealed class OrderNoteRenderer(DbConnectionFactory factory)
         // If noteText is  <img src=x onerror="alert('XSS')">  the command becomes part of the page.
         string html = $"<div class=\"note\">{noteText}</div>";
 
-        // STEP 3: MarkupString tells Blazor "this is ready-made HTML, do not encode it".
+        // STEP 3: MarkupString tells Blazor "this is ready-made HTML, do not encode it."
         // The browser interprets it, and runs the command hidden in the note.
         MarkupString markup = new MarkupString(html);
         return markup;

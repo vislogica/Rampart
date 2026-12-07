@@ -30,7 +30,7 @@ public static class RedirectApi
         group.MapPost("/forgot-password", async ([FromForm] ForgotPasswordForm form, UserStore users,
             IEmailSender mail, IConfiguration config) =>
         {
-            // STEP 1: look up the user. If it does not exist the answer is the same, so as not to
+            // STEP 1: look up the user. If the user does not exist, the response is the same, so as not to
             // reveal which usernames exist.
             AppUser? user = await users.FindByUsernameAsync(form.Username ?? "");
             if (user is null)
@@ -44,7 +44,7 @@ public static class RedirectApi
             string link = $"{officialUrl}/reset-password?token={Guid.NewGuid():N}";
 
             // STEP 3: send the email with the link.
-            string body = $"Hi {user.DisplayName},\n\nto reset your password open this link:\n{link}";
+            string body = $"Hi {user.DisplayName},\n\nTo reset your password, open this link:\n{link}";
             await mail.SendAsync(user.Email, "Reset your password", body);
             return Results.LocalRedirect("/lost-password?sent=1");
         }).DisableAntiforgery();

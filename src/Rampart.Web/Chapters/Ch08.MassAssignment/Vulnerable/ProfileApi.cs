@@ -35,7 +35,7 @@ public static class ProfileApi
             // Note: "changes" contains ALL the fields the client sent in the JSON, including
             // those the page does not show. For example "role": 0 (Admin).
 
-            // STEP 1: force the user's number: you change only your own profile...
+            // STEP 1: force the user ID: you can change only your own profile...
             int? userId = principal.GetUserId();
             changes.Id = userId!.Value;
 

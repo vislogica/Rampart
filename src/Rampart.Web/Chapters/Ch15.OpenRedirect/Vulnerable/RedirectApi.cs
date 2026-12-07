@@ -33,7 +33,7 @@ public static class RedirectApi
         group.MapPost("/forgot-password", async ([FromForm] ForgotPasswordForm form, HttpRequest http,
             UserStore users, IEmailSender mail) =>
         {
-            // STEP 1: look up the user. If it does not exist the answer is the same, so as not to
+            // STEP 1: look up the user. If the user does not exist, the response is the same, so as not to
             // reveal which usernames exist.
             AppUser? user = await users.FindByUsernameAsync(form.Username ?? "");
             if (user is null)
@@ -50,7 +50,7 @@ public static class RedirectApi
             string link = $"https://{host}/reset-password?token={Guid.NewGuid():N}";
 
             // STEP 4: the email really comes from Rampart, so the user trusts it and clicks.
-            string body = $"Hi {user.DisplayName},\n\nto reset your password open this link:\n{link}";
+            string body = $"Hi {user.DisplayName},\n\nTo reset your password, open this link:\n{link}";
             await mail.SendAsync(user.Email, "Reset your password", body);
             return Results.LocalRedirect("/lost-password?sent=1");
         }).DisableAntiforgery();

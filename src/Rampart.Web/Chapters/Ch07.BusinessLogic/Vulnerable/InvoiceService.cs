@@ -45,7 +45,7 @@ public sealed class InvoiceService(DbConnectionFactory db) : IInvoiceService
         await using DbConnection connection = await db.OpenAsync();
 
         // STEP 2: read the document data. Customer and bank account are taken from today's data,
-        // not from the data of the issue date: if someone changes the bank account, it also changes
+        // not from the data as of the issue date: if someone changes the bank account, it also changes
         // on the invoices already issued.
         string sql =
             """

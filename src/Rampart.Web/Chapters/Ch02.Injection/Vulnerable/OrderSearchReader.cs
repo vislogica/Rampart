@@ -26,7 +26,7 @@ public sealed class OrderSearchReader(DbConnectionFactory factory)
         // STEP 2: build the query text by concatenating the term typed by the customer.
         // If term is  zzz' OR '1'='1' --  the condition becomes:
         // WHERE o.CustomerId = @customerId AND o.Number LIKE '%zzz' OR '1'='1' -- %';
-        // AND is evaluated before OR: it is enough that '1'='1' is true, and anyone's order comes back.
+        // AND is evaluated before OR: '1'='1' being true is enough, and anyone's order comes back.
         string sql = Ch02Shared.OrderSelect +
                      $" WHERE o.CustomerId = @customerId AND o.Number LIKE '%{term}%';";
         object parameters = new { customerId };

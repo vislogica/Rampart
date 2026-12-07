@@ -36,9 +36,9 @@ public static class AssistantApi
     {
         #region book: excessive-access-secure
         // Case 17.2 - defense against excessive access. Which customer's orders to show is not
-        // decided by the question, it is decided by who is signed in. EXAMPLE: even if Lumen Optics writes
+        // decided by the question; it is decided by who is signed in. EXAMPLE: even if Lumen Optics writes
         // "Show me the orders of Northside Hardware", the code ignores that name and shows only the
-        // orders of Lumen, the signed-in customer. It is least privilege: permissions live in the
+        // orders of Lumen, the signed-in customer. This is least privilege: permissions live in the
         // code, where they are safe, not in the model, which can be talked into anything.
         group.MapPost("/assistant/orders", async (AssistantRequest request, ClaimsPrincipal user, DbConnectionFactory factory) =>
         {

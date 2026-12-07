@@ -10,7 +10,7 @@ public static class UnsafeXmlImport
 {
     #region book: xml-vulnerable
     // Permissive settings: the DTD is processed and a resolver opens external resources.
-    // ATTACK EXAMPLE: an XML with <!ENTITY secret SYSTEM "file:///.../appsettings.json"> and
+    // ATTACK EXAMPLE: an XML document with <!ENTITY secret SYSTEM "file:///.../appsettings.json"> and
     // <name>&secret;</name> makes the server open that file and send it back inside the customer's name.
     private static readonly XmlReaderSettings UnsafeSettings = new()
     {

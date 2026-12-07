@@ -27,7 +27,7 @@ public sealed class OrderSearchReader(DbConnectionFactory factory)
         string sql = Ch02Shared.OrderSelect +
                      " WHERE o.CustomerId = @customerId AND o.Number LIKE @pattern;";
 
-        // STEP 3: the value to search for is prepared separately, with the % signs to search for "contains".
+        // STEP 3: the value to search for is prepared separately, with the % wildcards for a "contains" search.
         string pattern = $"%{term}%";
         object parameters = new { customerId, pattern };
 

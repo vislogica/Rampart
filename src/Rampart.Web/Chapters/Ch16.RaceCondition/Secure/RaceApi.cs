@@ -24,7 +24,7 @@ public static class RaceApi
         object parameters = new { code, orderId };
         int changedRows = await connection.ExecuteAsync(sql, parameters);
 
-        // STEP 3: count the changed rows. Of two simultaneous requests, only one finds
+        // STEP 3: count the changed rows. When two requests arrive at the same time, only one finds
         // the coupon free and changes the row; the other changes zero rows and is rejected.
         bool couponRedeemed = changedRows == 1;
         return couponRedeemed;

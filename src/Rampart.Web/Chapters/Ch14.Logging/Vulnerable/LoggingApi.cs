@@ -6,9 +6,9 @@ namespace Rampart.Web.Chapters.Ch14.Vulnerable;
 public static class LoggingApi
 {
     #region book: secrets-in-logs-vulnerable
-    // Case 14.1. To "investigate sign-ins better" the whole content of the sign-in
+    // Case 14.1. To "investigate sign-ins better," the entire contents of the sign-in
     // request is logged, password included: the secret ends up in clear text in the log.
-    // Anyone who reads the logs (colleagues, suppliers, an outside service) sees it in clear text.
+    // Anyone who reads the logs (colleagues, vendors, an outside service) sees it in clear text.
     public static void LogLoginAttempt(ILogger logger, string username, string password)
     {
         logger.LogInformation("Sign-in attempt: user={Username}, password={Password}",
@@ -17,7 +17,7 @@ public static class LoggingApi
     #endregion
 
     #region book: missing-audit-vulnerable
-    // Case 14.2. Deactivating a user leaves no trace at all: afterwards it is impossible
+    // Case 14.2. Deactivating a user leaves no trace at all: afterward it is impossible
     // to know who deactivated whom, and when. Nothing is written to the log here.
     public static void LogDeactivation(ILogger logger, string actorName, int userId)
     {
